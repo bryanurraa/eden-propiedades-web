@@ -3,6 +3,10 @@ name: Publicar vista previa en GitHub Pages
 on:
   push:
     branches: ["main"]
+  # Sincronizacion automatica cada 30 minutos (cuando DATA_SOURCE=google)
+  schedule:
+    - cron: "*/30 * * * *"
+  # Permite disparar al instante desde el boton "Publicar" en Google Sheets
   workflow_dispatch:
 
 permissions:
@@ -16,6 +20,8 @@ concurrency:
 
 jobs:
   build:
+    # Si es ejecucion programada (cron) y todavia no conectan Google Sheets, se omite sin gastar recursos
+    if: github.event_name != 'schedule' || vars.DATA_SOURCE == 'google'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout del código
@@ -29,6 +35,32 @@ jobs:
 
       - name: Instalar dependencias
         run: npm ci
+
+      - name: Restaurar caché de fotos de Google Drive
+        if: vars.DATA_SOURCE == 'google'
+        uses: actions/cache@v4
+        with:
+          path: .drive-cache
+          key: drive-media-v1-${{ github.run_id }}
+          restore-keys: |
+            drive-media-v1-
+
+      - name: Sincronizar Google Sheets y Google Drive (fotos WebP)
+        if: vars.DATA_SOURCE == 'google'
+        env:
+          DATA_SOURCE: google
+          GOOGLE_SHEET_ID: ${{ vars.GOOGLE_SHEET_ID }}
+          GOOGLE_SHEET_TAB: ${{ vars.GOOGLE_SHEET_TAB || 'Propiedades' }}
+          GOOGLE_SHEET_CSV_URL: ${{ vars.GOOGLE_SHEET_CSV_URL }}
+          GOOGLE_DRIVE_ROOT_FOLDER_ID: ${{ vars.GOOGLE_DRIVE_ROOT_FOLDER_ID }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME }}
+          R2_PUBLIC_URL: ${{ vars.R2_PUBLIC_URL }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: npm run sync:google
 
       - name: Compilar Astro para GitHub Pages
         env:

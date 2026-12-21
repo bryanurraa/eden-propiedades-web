@@ -3,6 +3,7 @@ import path from 'node:path';
 import seedProperties from '../data/properties.seed.json';
 import { buildWhatsAppUrl, SITE } from '../config/site';
 import { loadPropertiesFromGoogleSheets } from './sheets';
+import { getSiteMedia } from './siteMedia';
 import { formatPrimaryPrice } from './uf';
 import type { Property } from './types';
 
@@ -30,6 +31,20 @@ export async function getProperties(): Promise<Property[]> {
 
   const source = (process.env.DATA_SOURCE || 'seed').toLowerCase();
   const manifest = readMediaManifest();
+
+  // Si `npm run sync:google` ya sincronizo Google Sheets + Drive, leemos directo el snapshot vivo
+  const liveFile = path.resolve(process.cwd(), 'src/data/properties.live.json');
+  if (source === 'google' && fs.existsSync(liveFile)) {
+    try {
+      const liveProps = JSON.parse(fs.readFileSync(liveFile, 'utf8')) as Property[];
+      if (Array.isArray(liveProps) && liveProps.length > 0) {
+        cachedProperties = liveProps;
+        return cachedProperties;
+      }
+    } catch (err) {
+      console.warn('[Eden] Error leyendo properties.live.json:', err);
+    }
+  }
 
   if (source === 'google') {
     try {
@@ -119,14 +134,17 @@ export function getZoneForComuna(comuna: string): string {
 }
 
 export function getZonesSummary(properties: Property[]): ZoneSummary[] {
+  const siteMedia = getSiteMedia();
   return ZONE_DEFS.map((def) => {
     const matching = properties.filter((p) => def.comunas.includes(p.comuna));
-    let cover = matching[0]?.fotoPortada || SITE.heroImagePath;
-    for (const pid of def.preferredPropIds) {
-      const pref = matching.find((p) => p.id === pid && p.fotoPortada);
-      if (pref) {
-        cover = pref.fotoPortada;
-        break;
+    let cover = siteMedia.zonas[def.id] || matching[0]?.fotoPortada || siteMedia.hero;
+    if (!siteMedia.zonas[def.id]) {
+      for (const pid of def.preferredPropIds) {
+        const pref = matching.find((p) => p.id === pid && p.fotoPortada);
+        if (pref) {
+          cover = pref.fotoPortada;
+          break;
+        }
       }
     }
     return {

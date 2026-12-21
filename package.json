@@ -9,6 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "sync:wp": "node scripts/migrate-from-wp.mjs",
+    "sync:google": "node scripts/sync-from-google.mjs",
     "sync:drive-r2": "node scripts/sync-drive-to-r2.mjs",
     "download:photos": "node scripts/download-all-photos.mjs"
   },
@@ -17,5 +18,8 @@
     "@astrojs/sitemap": "^3.6.0",
     "@tailwindcss/vite": "^4.1.0",
     "tailwindcss": "^4.1.0"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.34.5"
   }
 }

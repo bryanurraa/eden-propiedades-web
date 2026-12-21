@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
 import { SITE, buildWhatsAppUrl, withBase } from '../config/site';
+import { getSiteMedia } from '../lib/siteMedia';
+
+const siteMedia = getSiteMedia();
 
 interface Props {
   title: string;
@@ -13,7 +16,7 @@ interface Props {
 const {
   title,
   description = SITE.description,
-  ogImage = `${SITE.url}${SITE.heroImagePath}`,
+  ogImage = siteMedia.hero,
   canonicalPath = Astro.url.pathname,
 } = Astro.props;
 
@@ -44,7 +47,7 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/png" href={withBase(SITE.logoPath)} />
+    <link rel="icon" type="image/png" href={withBase(siteMedia.logo)} />
 
     <!-- OpenGraph / WhatsApp Link Preview -->
     <meta property="og:type" content="website" />
@@ -88,7 +91,7 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
         <a href={withBase('/')} class="flex items-center gap-2 shrink-0 group" aria-label={SITE.name}>
           <img
-            src={withBase(SITE.logoPath)}
+            src={withBase(siteMedia.logo)}
             alt={SITE.name}
             class="h-14 sm:h-16 w-auto object-contain transition-opacity group-hover:opacity-90"
             loading="eager"
@@ -176,7 +179,7 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         <div>
           <div class="mb-4">
-            <img src={withBase(SITE.logoPath)} alt={SITE.name} class="h-12 w-auto rounded-xl bg-white px-3 py-1.5 shadow-xs" />
+            <img src={withBase(siteMedia.logo)} alt={SITE.name} class="h-12 w-auto rounded-xl bg-white px-3 py-1.5 shadow-xs" />
           </div>
           <p class="text-sm leading-relaxed text-eden-100/75">
             {SITE.tagline}. Asesoría cercana, gestión confiable y acompañamiento profesional en Papudo, La Ligua, Los Molles, Región de Valparaíso y RM.

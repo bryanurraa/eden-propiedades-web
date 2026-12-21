@@ -2,8 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, buildWhatsAppUrl, withBase } from '../config/site';
 import { getComunasSummary, getProperties } from '../lib/properties';
+import { getSiteMedia } from '../lib/siteMedia';
 
 const properties = await getProperties();
+const siteMedia = getSiteMedia();
 const comunas = getComunasSummary(properties);
 const wa = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría conocer más sobre cómo trabajan.');
 ---
@@ -28,7 +30,7 @@ const wa = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría conocer más so
       </div>
       <div class="lg:col-span-5">
         <img
-          src={withBase('/images/nosotros-papudo.jpg')}
+          src={withBase(siteMedia.nosotros)}
           alt="Playa de Papudo, base de operaciones de Eden Propiedades"
           class="w-full h-72 object-cover rounded-2xl border border-sand-200 shadow-sm"
         />

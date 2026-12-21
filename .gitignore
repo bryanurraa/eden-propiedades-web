@@ -5,5 +5,11 @@ dist/
 .env.*
 !.env.example
 media_migrada/
+para_subir_a_google_drive/
+.drive-cache/
+public/media/
+src/data/properties.live.json
+src/data/media-manifest.json
+src/data/site-media.json
 .DS_Store
 Thumbs.db

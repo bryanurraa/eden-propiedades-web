@@ -3,9 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PropertyCard from '../components/PropertyCard.astro';
 import { SITE, buildWhatsAppUrl, withBase } from '../config/site';
 import { getComunasSummary, getProperties, getUniqueTypes, getZonesSummary } from '../lib/properties';
+import { getSiteMedia } from '../lib/siteMedia';
 import { formatNumberCL, getUfValue } from '../lib/uf';
 
 const [properties, uf] = await Promise.all([getProperties(), getUfValue()]);
+const siteMedia = getSiteMedia();
 const comunas = getComunasSummary(properties);
 const zones = getZonesSummary(properties);
 const tipos = getUniqueTypes(properties);
@@ -31,7 +33,7 @@ const waPublish = buildWhatsAppUrl('Hola Eden Propiedades, tengo una propiedad y
   <!-- HERO INMERSIVO + BUSCADOR REAL -->
   <section class="relative bg-eden-950 text-white overflow-hidden">
     <img
-      src={withBase(SITE.heroImagePath)}
+      src={withBase(siteMedia.hero)}
       alt="Vista costera de Papudo, Chile"
       class="absolute inset-0 w-full h-full object-cover opacity-40"
       loading="eager"
