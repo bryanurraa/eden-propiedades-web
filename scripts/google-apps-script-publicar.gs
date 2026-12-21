@@ -24,10 +24,6 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('🏡 Eden Propiedades')
     .addItem('🚀 Publicar cambios en la página web', 'publicarCambiosWeb')
-    .addItem('🔎 Validar planilla antes de publicar', 'validarPlanilla')
-    .addSeparator()
-    .addItem('✨ Simplificar y ordenar planilla (4 pestañas)', 'simplificarPlanilla4Pestanas')
-    .addItem('🔧 Reparar fórmulas (#ERROR!)', 'repararFormulasSimplificadas')
     .addToUi();
 }
 
