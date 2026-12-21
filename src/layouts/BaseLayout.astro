@@ -27,8 +27,6 @@ const waGeneral = buildWhatsAppUrl('Hola Eden Propiedades, vengo desde la págin
 const navLinks = [
   { href: withBase('/'), raw: '/', label: 'Inicio' },
   { href: withBase('/propiedades'), raw: '/propiedades', label: 'Propiedades' },
-  { href: withBase('/venta'), raw: '/venta', label: 'Venta' },
-  { href: withBase('/arriendo'), raw: '/arriendo', label: 'Arriendo' },
   { href: withBase('/vende-o-arrienda'), raw: '/vende-o-arrienda', label: 'Vende o Arrienda' },
   { href: withBase('/servicios'), raw: '/servicios', label: 'Servicios' },
   { href: withBase('/nosotros'), raw: '/nosotros', label: 'Nosotros' },
@@ -88,21 +86,13 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
     <!-- Header principal -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-sand-200/80 shadow-xs">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
-        <a href={withBase('/')} class="flex items-center gap-3 shrink-0 group">
+        <a href={withBase('/')} class="flex items-center gap-2 shrink-0 group" aria-label={SITE.name}>
           <img
             src={withBase(SITE.logoPath)}
             alt={SITE.name}
-            class="h-12 w-auto object-contain rounded-sm"
+            class="h-14 sm:h-16 w-auto object-contain transition-opacity group-hover:opacity-90"
             loading="eager"
           />
-          <div class="leading-tight">
-            <span class="block font-display text-lg font-semibold text-eden-900 group-hover:text-eden-700 transition-colors">
-              {SITE.name}
-            </span>
-            <span class="block text-[11px] uppercase tracking-wider text-neutral-500">
-              Gestión Inmobiliaria
-            </span>
-          </div>
         </a>
 
         <!-- Navegacion escritorio -->
@@ -185,9 +175,8 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
     <footer class="bg-eden-950 text-eden-100/85 mt-20">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         <div>
-          <div class="flex items-center gap-3 mb-4">
-            <img src={withBase(SITE.logoPath)} alt={SITE.name} class="h-11 w-auto rounded bg-white/95 p-1" />
-            <span class="font-display text-xl font-semibold text-white">{SITE.name}</span>
+          <div class="mb-4">
+            <img src={withBase(SITE.logoPath)} alt={SITE.name} class="h-12 w-auto rounded-xl bg-white px-3 py-1.5 shadow-xs" />
           </div>
           <p class="text-sm leading-relaxed text-eden-100/75">
             {SITE.tagline}. Asesoría cercana, gestión confiable y acompañamiento profesional en Papudo, La Ligua, Los Molles, Región de Valparaíso y RM.
@@ -197,9 +186,9 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
         <div>
           <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Explorar</h3>
           <ul class="space-y-2.5 text-sm">
-            <li><a href={withBase('/propiedades')} class="hover:text-white transition-colors">Todas las propiedades</a></li>
-            <li><a href={withBase('/venta')} class="hover:text-white transition-colors">Propiedades en venta</a></li>
-            <li><a href={withBase('/arriendo')} class="hover:text-white transition-colors">Propiedades en arriendo</a></li>
+            <li><a href={withBase('/propiedades')} class="hover:text-white transition-colors">Catálogo de propiedades</a></li>
+            <li><a href={withBase('/propiedades?op=Venta')} class="hover:text-white transition-colors">Propiedades en venta</a></li>
+            <li><a href={withBase('/propiedades?op=Arriendo')} class="hover:text-white transition-colors">Propiedades en arriendo</a></li>
             <li><a href={withBase('/vende-o-arrienda')} class="hover:text-white transition-colors">Vende o arrienda con nosotros</a></li>
             <li><a href={withBase('/servicios')} class="hover:text-white transition-colors">Servicios inmobiliarios</a></li>
           </ul>
@@ -252,7 +241,7 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
       </div>
 
       <div class="border-t border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-eden-100/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-20 sm:pb-6 lg:pr-40 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-eden-100/60">
           <span>© {new Date().getFullYear()} {SITE.name}. Todos los derechos reservados.</span>
           <span>Valores referenciales en UF/CLP sujetos a confirmación comercial.</span>
         </div>

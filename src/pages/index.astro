@@ -2,20 +2,28 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PropertyCard from '../components/PropertyCard.astro';
 import { SITE, buildWhatsAppUrl, withBase } from '../config/site';
-import { getComunasSummary, getProperties, getUniqueOperations, getUniqueTypes } from '../lib/properties';
+import { getComunasSummary, getProperties, getUniqueTypes, getZonesSummary } from '../lib/properties';
 import { formatNumberCL, getUfValue } from '../lib/uf';
 
 const [properties, uf] = await Promise.all([getProperties(), getUfValue()]);
 const comunas = getComunasSummary(properties);
+const zones = getZonesSummary(properties);
 const tipos = getUniqueTypes(properties);
-const operaciones = getUniqueOperations(properties);
 
 // Destacadas: prioriza marcadas como destacadas y mas recientes
 const featured = [...properties]
   .sort((a, b) => Number(b.destacada) - Number(a.destacada) || b.fechaPublicacion.localeCompare(a.fechaPublicacion))
   .slice(0, 6);
 
-const topZones = comunas.slice(0, 6);
+const quickChips = [
+  { label: 'Papudo', href: withBase('/propiedades?comuna=Papudo') },
+  { label: 'Punta Puyai', href: withBase('/propiedades?q=Punta%20Puyai') },
+  { label: 'Los Molles', href: withBase('/propiedades?comuna=Los%20Molles') },
+  { label: 'Parcelas', href: withBase('/propiedades?tipo=Parcela') },
+  { label: 'Con piscina', href: withBase('/propiedades?q=piscina') },
+  { label: 'Arriendo', href: withBase('/propiedades?op=Arriendo') },
+];
+
 const waPublish = buildWhatsAppUrl('Hola Eden Propiedades, tengo una propiedad y me gustaría publicarla con ustedes.');
 ---
 
@@ -25,10 +33,10 @@ const waPublish = buildWhatsAppUrl('Hola Eden Propiedades, tengo una propiedad y
     <img
       src={withBase(SITE.heroImagePath)}
       alt="Vista costera de Papudo, Chile"
-      class="absolute inset-0 w-full h-full object-cover opacity-35"
+      class="absolute inset-0 w-full h-full object-cover opacity-40"
       loading="eager"
     />
-    <div class="absolute inset-0 bg-gradient-to-b from-eden-950/75 via-eden-950/65 to-eden-950/90"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-eden-950/75 via-eden-950/60 to-eden-950/90"></div>
 
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-20 sm:pt-24 sm:pb-28">
       <div class="max-w-3xl">
@@ -43,24 +51,25 @@ const waPublish = buildWhatsAppUrl('Hola Eden Propiedades, tengo una propiedad y
         </p>
       </div>
 
-      <!-- Buscador principal (solo comunas y tipos reales activos en la planilla) -->
+      <!-- Buscador principal -->
       <form
         action={withBase('/propiedades')}
         method="get"
         class="mt-10 bg-white text-neutral-900 rounded-2xl p-4 sm:p-5 shadow-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
       >
         <div>
-          <label for="hero-op" class="block text-xs font-semibold text-neutral-500 mb-1">Operación</label>
+          <label for="hero-op" class="block text-xs font-semibold text-neutral-500 mb-1">Operación (Venta / Arriendo)</label>
           <select id="hero-op" name="op" class="w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-eden-700/30">
-            <option value="">Venta y Arriendo</option>
-            {operaciones.map((op) => <option value={op}>{op}</option>)}
+            <option value="">Todas (Venta y Arriendo)</option>
+            <option value="Venta">Venta</option>
+            <option value="Arriendo">Arriendo y Temporada</option>
           </select>
         </div>
 
         <div>
           <label for="hero-comuna" class="block text-xs font-semibold text-neutral-500 mb-1">Comuna / Sector</label>
           <select id="hero-comuna" name="comuna" class="w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-eden-700/30">
-            <option value="">Todas ({comunas.length} zonas)</option>
+            <option value="">Todas ({comunas.length} comunas)</option>
             {comunas.map((c) => (
               <option value={c.comuna}>{c.comuna} ({c.count})</option>
             ))}
@@ -96,11 +105,24 @@ const waPublish = buildWhatsAppUrl('Hola Eden Propiedades, tengo una propiedad y
         </div>
       </form>
 
+      <!-- Chips de acceso rapido -->
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-eden-100/75 mr-1">Búsquedas rápidas:</span>
+        {quickChips.map((chip) => (
+          <a
+            href={chip.href}
+            class="px-3 py-1 rounded-full bg-white/12 hover:bg-white/25 border border-white/15 text-white font-medium transition-colors backdrop-blur-xs"
+          >
+            {chip.label}
+          </a>
+        ))}
+      </div>
+
       <!-- Indicadores rapidos -->
-      <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-xs sm:text-sm text-eden-100/85">
+      <div class="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3 text-xs sm:text-sm text-eden-100/85">
         <span><strong class="text-white">{properties.length}</strong> propiedades activas</span>
         <span><strong class="text-white">{comunas.length}</strong> comunas y sectores</span>
-        <span>UF referencial del día: <strong class="text-white">CLP {formatNumberCL(uf.valor, 2)}</strong></span>
+        <span>UF referencial del día: <strong class="text-white">${formatNumberCL(uf.valor, 2)}</strong></span>
       </div>
     </div>
   </section>
@@ -122,35 +144,39 @@ const waPublish = buildWhatsAppUrl('Hola Eden Propiedades, tengo una propiedad y
     </div>
   </section>
 
-  <!-- EXPLORAR POR ZONA -->
+  <!-- EXPLORAR POR ZONA ESTRATEGICA -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24">
     <div class="mb-8">
       <span class="text-xs font-semibold uppercase tracking-widest text-gold-600">Cobertura real</span>
-      <h2 class="mt-1 text-3xl sm:text-4xl font-bold text-eden-950">Explora por comuna</h2>
-      <p class="mt-2 text-sm text-neutral-600">Zonas actualizadas automáticamente según nuestras propiedades vigentes.</p>
+      <h2 class="mt-1 text-3xl sm:text-4xl font-bold text-eden-950">Explora por zona</h2>
+      <p class="mt-2 text-sm text-neutral-600">Propiedades organizadas por nuestras principales zonas de operación en Chile.</p>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      {topZones.map((zone) => (
+    <div class="grid grid-cols-1 md:grid-cols-6 gap-5">
+      {zones.map((zone, idx) => (
         <a
-          href={withBase(`/propiedades?comuna=${encodeURIComponent(zone.comuna)}`)}
-          class="group relative h-52 rounded-2xl overflow-hidden bg-eden-900 shadow-xs hover:shadow-lg transition-all"
+          href={withBase(`/propiedades?zona=${encodeURIComponent(zone.id)}`)}
+          class:list={[
+            'group relative h-56 rounded-2xl overflow-hidden bg-eden-900 shadow-xs hover:shadow-lg transition-all',
+            idx < 2 ? 'md:col-span-3' : 'md:col-span-2',
+          ]}
         >
           <img
             src={withBase(zone.cover || SITE.heroImagePath)}
-            alt={`Propiedades en ${zone.comuna}`}
+            alt={`Propiedades en ${zone.label}`}
             loading="lazy"
-            class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500"
+            class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-eden-950/85 via-eden-950/25 to-transparent"></div>
-          <div class="absolute bottom-4 left-5 right-5 flex items-end justify-between">
+          <div class="absolute inset-0 bg-gradient-to-t from-eden-950/90 via-eden-950/30 to-transparent"></div>
+          <div class="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
             <div>
-              <h3 class="text-xl font-display font-bold text-white">{zone.comuna}</h3>
-              <p class="text-xs text-sand-100/90 mt-0.5">
-                {zone.count} {zone.count === 1 ? 'propiedad disponible' : 'propiedades disponibles'}
-              </p>
+              <h3 class="text-xl font-display font-bold text-white leading-tight">{zone.label}</h3>
+              <p class="text-xs text-sand-100/85 mt-1">{zone.subtitle}</p>
+              <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[11px] font-semibold backdrop-blur-xs">
+                {zone.count} {zone.count === 1 ? 'propiedad' : 'propiedades'}
+              </span>
             </div>
-            <span class="w-9 h-9 rounded-full bg-white/15 group-hover:bg-white text-white group-hover:text-eden-950 flex items-center justify-center transition-colors">
+            <span class="w-9 h-9 rounded-full bg-white/15 group-hover:bg-white text-white group-hover:text-eden-950 flex items-center justify-center shrink-0 transition-colors">
               →
             </span>
           </div>

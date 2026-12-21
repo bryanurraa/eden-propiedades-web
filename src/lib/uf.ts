@@ -76,7 +76,7 @@ export function formatEquivalentPrice(
   if (!precio || precio <= 0 || unidad === 'por noche') return null;
   if (moneda === 'UF') {
     const clp = Math.round((precio * ufValue) / 100000) * 100000;
-    return `≈ CLP ${formatNumberCL(clp, 0)} ref.`;
+    return `≈ $${formatNumberCL(clp, 0)} ref.`;
   }
   if (moneda === 'CLP' && precio >= 5_000_000) {
     const uf = Math.round(precio / ufValue);

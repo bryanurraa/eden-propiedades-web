@@ -1,8 +1,12 @@
 # Redirecciones 301 desde el antiguo WordPress de eden-propiedades.cl
-/status/venta/ /venta 301
-/status/venta /venta 301
-/status/arriendo/ /arriendo 301
-/status/arriendo /arriendo 301
+/status/venta/ /propiedades?op=Venta 301
+/status/venta /propiedades?op=Venta 301
+/status/arriendo/ /propiedades?op=Arriendo 301
+/status/arriendo /propiedades?op=Arriendo 301
+/venta /propiedades?op=Venta 301
+/venta/ /propiedades?op=Venta 301
+/arriendo /propiedades?op=Arriendo 301
+/arriendo/ /propiedades?op=Arriendo 301
 /property-type/prcelas/ /propiedades?tipo=Parcela 301
 /property-type/departamento/ /propiedades?tipo=Departamento 301
 /property-type/terrenos/ /propiedades?tipo=Terreno 301

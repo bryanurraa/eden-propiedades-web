@@ -66,6 +66,80 @@ export async function getPropertyBySlug(slug: string): Promise<Property | undefi
   return all.find((p) => p.slug === slug);
 }
 
+export interface ZoneSummary {
+  id: string;
+  label: string;
+  subtitle: string;
+  comunas: string[];
+  count: number;
+  cover: string;
+}
+
+const ZONE_DEFS: Array<{ id: string; label: string; subtitle: string; comunas: string[]; preferredPropIds: string[] }> = [
+  {
+    id: 'papudo',
+    label: 'Papudo y Punta Puyai',
+    subtitle: 'Casas, departamentos frente al mar y terrenos',
+    comunas: ['Papudo'],
+    preferredPropIds: ['EDEN-005', 'EDEN-006', 'EDEN-007', 'EDEN-008'],
+  },
+  {
+    id: 'petorca',
+    label: 'Los Molles y La Ligua',
+    subtitle: 'Parcelas con vista al mar, Pichicuy y Huaquén',
+    comunas: ['Los Molles', 'La Ligua', 'Pichicuy', 'Huaquén'],
+    preferredPropIds: ['EDEN-013', 'EDEN-022', 'EDEN-037'],
+  },
+  {
+    id: 'v-region',
+    label: 'Costa y Valle V Región',
+    subtitle: 'Puchuncaví, Viña del Mar y Villa Alemana',
+    comunas: ['Puchuncaví', 'Viña del Mar', 'Villa Alemana'],
+    preferredPropIds: ['EDEN-025', 'EDEN-035', 'EDEN-027'],
+  },
+  {
+    id: 'rm',
+    label: 'Región Metropolitana',
+    subtitle: 'Buin, San Miguel, Quinta Normal y Estación Central',
+    comunas: ['Buin', 'San Miguel', 'Quinta Normal', 'Estación Central', 'Santiago'],
+    preferredPropIds: ['EDEN-017', 'EDEN-020', 'EDEN-028'],
+  },
+  {
+    id: 'otras',
+    label: 'Centro y Sur de Chile',
+    subtitle: 'Paredones, San Javier y Los Muermos',
+    comunas: ['Paredones', 'San Javier', 'Los Muermos'],
+    preferredPropIds: ['EDEN-024', 'EDEN-023', 'EDEN-018'],
+  },
+];
+
+export function getZoneForComuna(comuna: string): string {
+  const found = ZONE_DEFS.find((z) => z.comunas.includes(comuna));
+  return found ? found.id : 'otras';
+}
+
+export function getZonesSummary(properties: Property[]): ZoneSummary[] {
+  return ZONE_DEFS.map((def) => {
+    const matching = properties.filter((p) => def.comunas.includes(p.comuna));
+    let cover = matching[0]?.fotoPortada || SITE.heroImagePath;
+    for (const pid of def.preferredPropIds) {
+      const pref = matching.find((p) => p.id === pid && p.fotoPortada);
+      if (pref) {
+        cover = pref.fotoPortada;
+        break;
+      }
+    }
+    return {
+      id: def.id,
+      label: def.label,
+      subtitle: def.subtitle,
+      comunas: def.comunas,
+      count: matching.length,
+      cover,
+    };
+  }).filter((z) => z.count > 0);
+}
+
 export function getComunasSummary(properties: Property[]): Array<{ comuna: string; count: number; cover: string }> {
   const map = new Map<string, { count: number; cover: string }>();
   for (const p of properties) {

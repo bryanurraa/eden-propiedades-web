@@ -9,7 +9,7 @@
     "tipo": "Departamento",
     "titulo": "Luminoso Depto. 2D (opción 3D) | Estacionamiento + Bodega | San Miguel",
     "comuna": "San Miguel",
-    "sector": "Gran Avenida José Miguel Carrera, Ciudad del Niño",
+    "sector": "Sector Ciudad del Niño",
     "precio": 3255,
     "moneda": "UF",
     "precioUnidad": "",
@@ -71,7 +71,8 @@
     "observacionesPublicas": "",
     "destacada": false,
     "fechaPublicacion": "2026-12-18",
-    "vistasWp": 18
+    "vistasWp": 18,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-002",
@@ -81,9 +82,9 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Departamento",
-    "titulo": "Departamento Muelle latorre",
+    "titulo": "Departamento Muelle Latorre",
     "comuna": "Papudo",
-    "sector": "85, Latorre",
+    "sector": "Mirador Punta Pite",
     "precio": 4300,
     "moneda": "UF",
     "precioUnidad": "",
@@ -105,13 +106,13 @@
     "disponibleDesde": "Inmediata",
     "descripcion": "✨ El equilibrio perfecto entre comodidad, estilo y calidad de vida.\n\nDescubre este encantador departamento de 67 m², con una distribución funcional y espacios pensados para disfrutar cada momento. Una excelente alternativa para quienes buscan un nuevo hogar, un lugar de descanso o una oportunidad de inversión inmobiliaria.\n\nCaracterísticas de la propiedad:\n\n– 🛏️ 2 dormitorios.\n\n– 🛁 2 baños.\n\n– 📐 67 m² de superficie.\n\n– 🍽️ Cocina integrada.\n\n– 🪟 Ventanas termopanel.\n\n– 🚗 1 estacionamiento.\n\n– 📦 1 bodega.\n\n– 🏊 Piscina.\n\n– 🔥 Quincho.\n\n– 🛗 Ascensor.\n\nDisfruta de la comodidad de tu hogar y de espacios comunes ideales para compartir en familia, relajarte y crear nuevos recuerdos.\n\n¡Haz de este departamento el escenario de tu próximo gran comienzo!\n\n📲 Agenda tu visita con nosotros.\n\nWhatsApp: +56 9 9410 0285\n\nEDEN PROPIEDADES\n\nConectamos personas con nuevos comienzos.\n\n#EdenPropiedades #DepartamentoEnVenta #InversionInmobiliaria #NuevoHogar #PropiedadesChile #BienesRaices",
     "carpetaFotosDrive": "EDEN-002",
-    "fotoPortada": "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441313-1024x777.jpg",
+    "fotoPortada": "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441321-1024x761.jpg",
     "fotos": [
+      "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441321-1024x761.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441313-1024x777.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441315-1024x775.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441317-1024x762.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441319-1024x772.jpg",
-      "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441321-1024x761.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441327-1024x764.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441323-1024x771.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441325-1024x771.jpg",
@@ -127,11 +128,11 @@
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441349-1024x762.jpg"
     ],
     "fotosOriginales": [
+      "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441321.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441313.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441315.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441317.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441319.jpg",
-      "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441321.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441327.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441323.jpg",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000441325.jpg",
@@ -153,7 +154,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-12-13",
-    "vistasWp": 53
+    "vistasWp": 53,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-003",
@@ -163,7 +165,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Casa",
-    "titulo": "Casa en Papudo 3D+2B+piscina",
+    "titulo": "Casa en Papudo · 3D + 2B + Piscina",
     "comuna": "Papudo",
     "sector": "",
     "precio": 80000000,
@@ -186,10 +188,10 @@
     "disponibleDesde": "Inmediata",
     "descripcion": "🔥 ¡OPORTUNIDAD EN PAPUDO! 🌊🏡\n\nCasa ideal para descansar o disfrutar en familia, a solo minutos de la costa y con espacios pensados para compartir al aire libre.\n\n✨ Características principales:\n\n• 🛏️ 3 habitaciones\n\n• 🚿 2 baños\n\n• 📐 90 m² construidos\n\n• 🌿 Terreno de 500 m²\n\n• 🏊 Piscina\n\n• 🔥 Quincho\n\n• 🚗 A solo 7 minutos del balneario de Papudo en vehículo\n\n📄 Modalidad de venta: Cesión de derechos con inscripción en el Conservador de Bienes Raíces.\n\n💰 Valor: $80.000.000\n\n📲 Contacto y consultas por WhatsApp: +569 9410 0285\n\n🌐 Web: www.eden-propiedades.cl\n\n🏢 Eden Propiedades\n\n#Papudo #CasaEnVenta #VentaDeCasas #OportunidadInmobiliaria #BienesRaicesChile #PropiedadesChile #CasaConPiscina #Quincho #VidaEnLaPlaya #BalnearioPapudo #InversionInmobiliaria #CesionDeDerechos #EdenPropiedades #ChileInmobiliario #CasaEnLaCosta",
     "carpetaFotosDrive": "EDEN-003",
-    "fotoPortada": "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438471-1024x576.png",
+    "fotoPortada": "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438470-1024x576.png",
     "fotos": [
-      "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438471-1024x576.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438470-1024x576.png",
+      "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438471-1024x576.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438469-1024x576.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438468-1024x576.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438449-1024x576.png",
@@ -198,8 +200,8 @@
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438444-1024x576.png"
     ],
     "fotosOriginales": [
-      "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438471.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438470.png",
+      "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438471.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438469.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438468.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/12/1000438449.png",
@@ -214,7 +216,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-12-11",
-    "vistasWp": 191
+    "vistasWp": 191,
+    "modalidadLegal": "Cesión de derechos"
   },
   {
     "id": "EDEN-004",
@@ -224,7 +227,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Casa",
-    "titulo": "Casa en Papudo 3D+2B+Tinaja",
+    "titulo": "Casa en Papudo · 3D + 2B + Tinaja",
     "comuna": "Papudo",
     "sector": "",
     "precio": 63000000,
@@ -289,7 +292,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-12-01",
-    "vistasWp": 591
+    "vistasWp": 591,
+    "modalidadLegal": "Cesión de derechos"
   },
   {
     "id": "EDEN-005",
@@ -299,9 +303,9 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Departamento",
-    "titulo": "Departamento en primera Linea en Papudo",
+    "titulo": "Departamento en Primera Línea en Papudo",
     "comuna": "Papudo",
-    "sector": "Condominio Costa Puyai, 950",
+    "sector": "Condominio Costa Puyai",
     "precio": 8100,
     "moneda": "UF",
     "precioUnidad": "",
@@ -361,7 +365,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-11-29",
-    "vistasWp": 99
+    "vistasWp": 99,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-006",
@@ -371,9 +376,9 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Casa",
-    "titulo": "Propiedad en Papudo 4D+3B a 100 metros de balneario",
+    "titulo": "Propiedad en Papudo · 4D + 3B a 100 m de la Playa",
     "comuna": "Papudo",
-    "sector": "Marítima, Casas Sol de Puyai",
+    "sector": "Casas Sol de Puyai",
     "precio": 8600,
     "moneda": "UF",
     "precioUnidad": "",
@@ -452,7 +457,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-11-26",
-    "vistasWp": 222
+    "vistasWp": 222,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-007",
@@ -462,9 +468,9 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Casa",
-    "titulo": "Casa en Punta Puyai 4D+3B 140 m2 construidos.",
+    "titulo": "Casa en Punta Puyai · 4D + 3B · 140 m² Construidos",
     "comuna": "Papudo",
-    "sector": "Paseo Punta Puyai, Punta Puyai",
+    "sector": "Punta Puyai",
     "precio": 6800,
     "moneda": "UF",
     "precioUnidad": "",
@@ -528,7 +534,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-11-24",
-    "vistasWp": 217
+    "vistasWp": 217,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-008",
@@ -538,7 +545,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Casa",
-    "titulo": "Casa en Papudo Punta Puyai 3D+2B+piscina temperada",
+    "titulo": "Casa en Papudo Punta Puyai · 3D + 2B + Piscina Temperada",
     "comuna": "Papudo",
     "sector": "Punta Puyai",
     "precio": 6750,
@@ -608,7 +615,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-11-21",
-    "vistasWp": 238
+    "vistasWp": 238,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-009",
@@ -618,7 +626,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Terreno",
-    "titulo": "TERRENO EN VENTA | BRISAS DE PAPUDO",
+    "titulo": "Terreno en Venta · Brisas de Papudo",
     "comuna": "Papudo",
     "sector": "Brisas de Papudo",
     "precio": 32000000,
@@ -662,7 +670,8 @@
     "observacionesPublicas": "",
     "destacada": false,
     "fechaPublicacion": "2026-10-14",
-    "vistasWp": 86
+    "vistasWp": 86,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-010",
@@ -738,7 +747,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-10-01",
-    "vistasWp": 841
+    "vistasWp": 841,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-011",
@@ -748,7 +758,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Casa",
-    "titulo": "CASA EN VENTA EN PAPUDO | 4D + 2B",
+    "titulo": "Casa en Venta en Papudo · 4D + 2B",
     "comuna": "Papudo",
     "sector": "Condominio Aire Mar",
     "precio": 68000000,
@@ -800,7 +810,8 @@
     "observacionesPublicas": "",
     "destacada": false,
     "fechaPublicacion": "2026-10-01",
-    "vistasWp": 896
+    "vistasWp": 896,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-012",
@@ -867,7 +878,8 @@
     "observacionesPublicas": "",
     "destacada": false,
     "fechaPublicacion": "2026-09-18",
-    "vistasWp": 566
+    "vistasWp": 566,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-013",
@@ -877,7 +889,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Parcela",
-    "titulo": "PARCELA CON VISTA AL MAR PANORÁMICA | LOS MOLLES",
+    "titulo": "Parcela con Vista al Mar Panorámica · Los Molles",
     "comuna": "Los Molles",
     "sector": "Condominio Rocas del Mar",
     "precio": 3200,
@@ -895,17 +907,17 @@
     "disponibleDesde": "Inmediata",
     "descripcion": "🌊 PARCELA CON VISTA AL MAR PANORÁMICA | LOS MOLLES\n\nParcela exclusiva de 5.036 m² en Condominio Rocas del Mar, uno de los proyectos costeros más destacados de la zona central de Chile.\n\n📍 Los Molles | Costa Central de Chile\n\n📐 Superficie: 5.036 m²\n\n💰 Precio: UF 3.200\n\n📄 Rol propio\n\nUn entorno privilegiado que combina naturaleza, privacidad y cercanía al océano, ideal para quienes buscan un lugar donde proyectar una propiedad única y disfrutar de una vida conectada con el paisaje.\n\n✦ Características\n\n• Luz y agua potable conectadas.\n\n• Quebrada natural con vista al mar.\n\n• Acceso a la playa a solo 5 minutos.\n\n• Acceso controlado y seguridad 24/7.\n\n• Urbanización soterrada.\n\n• Más de 540 hectáreas de entorno natural.\n\n• Pádel, fútbol y beach volley.\n\n• Senderos de trekking y MTB.\n\n• Observatorio astronómico.\n\n• Red húmeda contra incendios y helipuerto.\n\n📍 Ubicación privilegiada, entre Los Molles y Pichidangui, a aproximadamente 2 horas de Santiago.\n\nUn espacio donde el paisaje, la amplitud y la tranquilidad de la costa se convierten en una experiencia de vida.\n\nPara conocer esta propiedad y recibir información adicional:\n\n📲 WhatsApp: +56 9 9592 3033\n\nEDEN Propiedades",
     "carpetaFotosDrive": "EDEN-013",
-    "fotoPortada": "https://eden-propiedades.cl/wp-content/uploads/2026/09/04180827-700B-4739-A6D0-731307EAD705-1024x1024.png",
+    "fotoPortada": "https://eden-propiedades.cl/wp-content/uploads/2026/09/EA356FB8-BFD5-4BB0-8DA7-391FA35980B8-716x1024.png",
     "fotos": [
-      "https://eden-propiedades.cl/wp-content/uploads/2026/09/04180827-700B-4739-A6D0-731307EAD705-1024x1024.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/09/EA356FB8-BFD5-4BB0-8DA7-391FA35980B8-716x1024.png",
+      "https://eden-propiedades.cl/wp-content/uploads/2026/09/04180827-700B-4739-A6D0-731307EAD705-1024x1024.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/09/4BB3390B-8E42-4C51-B9C5-1FBD894FF349-768x1024.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/09/30536E76-E1BB-4BC5-A79A-DF02D62EF06A-768x1024.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/09/E207CDA9-4A74-4BC5-90B9-86920871E49A-1024x867.jpeg"
     ],
     "fotosOriginales": [
-      "https://eden-propiedades.cl/wp-content/uploads/2026/09/04180827-700B-4739-A6D0-731307EAD705.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/09/EA356FB8-BFD5-4BB0-8DA7-391FA35980B8.png",
+      "https://eden-propiedades.cl/wp-content/uploads/2026/09/04180827-700B-4739-A6D0-731307EAD705.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/09/4BB3390B-8E42-4C51-B9C5-1FBD894FF349.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/09/30536E76-E1BB-4BC5-A79A-DF02D62EF06A.png",
       "https://eden-propiedades.cl/wp-content/uploads/2026/09/E207CDA9-4A74-4BC5-90B9-86920871E49A.jpeg"
@@ -917,7 +929,8 @@
     "observacionesPublicas": "",
     "destacada": false,
     "fechaPublicacion": "2026-09-16",
-    "vistasWp": 243
+    "vistasWp": 243,
+    "modalidadLegal": "Rol propio"
   },
   {
     "id": "EDEN-014",
@@ -981,7 +994,8 @@
     "observacionesPublicas": "",
     "destacada": false,
     "fechaPublicacion": "2026-09-15",
-    "vistasWp": 818
+    "vistasWp": 818,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-015",
@@ -1045,7 +1059,8 @@
     "observacionesPublicas": "",
     "destacada": false,
     "fechaPublicacion": "2026-09-12",
-    "vistasWp": 585
+    "vistasWp": 585,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-016",
@@ -1055,7 +1070,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Casa",
-    "titulo": "Casa en Papudo 4D+1B a puertas cerrada",
+    "titulo": "Casa en Papudo · 4D + 1B a Puertas Cerradas",
     "comuna": "Papudo",
     "sector": "Comunidad Lomas del Mar",
     "precio": 45000000,
@@ -1101,7 +1116,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-09-10",
-    "vistasWp": 1071
+    "vistasWp": 1071,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-017",
@@ -1113,7 +1129,7 @@
     "tipo": "Casa",
     "titulo": "Casa en Buin con Piscina 4D+4B",
     "comuna": "Buin",
-    "sector": "Pastor José Molina, Jardines de Linderos",
+    "sector": "Jardines de Linderos",
     "precio": 7000,
     "moneda": "UF",
     "precioUnidad": "",
@@ -1186,7 +1202,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-09-10",
-    "vistasWp": 593
+    "vistasWp": 593,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-018",
@@ -1196,7 +1213,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Parcela",
-    "titulo": "Parcela 5.000 m2 en San Javier.",
+    "titulo": "Parcela 5.000 m² en San Javier",
     "comuna": "San Javier",
     "sector": "Ruta L-384, Purapel",
     "precio": 316,
@@ -1236,7 +1253,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-08-21",
-    "vistasWp": 343
+    "vistasWp": 343,
+    "modalidadLegal": "Rol propio"
   },
   {
     "id": "EDEN-019",
@@ -1246,7 +1264,7 @@
     "estado": "Disponible",
     "operacion": "Arriendo Temporada",
     "tipo": "Casa",
-    "titulo": "Arriendo por día casa en Papudo sector el romeral",
+    "titulo": "Arriendo por Día · Casa en Papudo (El Romeral)",
     "comuna": "Papudo",
     "sector": "El Romeral",
     "precio": 45000,
@@ -1306,7 +1324,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-08-21",
-    "vistasWp": 691
+    "vistasWp": 691,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-020",
@@ -1318,7 +1337,7 @@
     "tipo": "Departamento",
     "titulo": "Venta departamento en Santiago",
     "comuna": "Quinta Normal",
-    "sector": "750, Matucana",
+    "sector": "Sector Matucana",
     "precio": 2081,
     "moneda": "UF",
     "precioUnidad": "",
@@ -1374,7 +1393,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-07-17",
-    "vistasWp": 160
+    "vistasWp": 160,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-021",
@@ -1466,7 +1486,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-07-07",
-    "vistasWp": 3634
+    "vistasWp": 3634,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-022",
@@ -1476,7 +1497,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Parcela",
-    "titulo": "Parcela en los Molles 5000 m2 ruta 5 norte",
+    "titulo": "Parcela en Los Molles · 5.000 m² · Ruta 5 Norte",
     "comuna": "Los Molles",
     "sector": "La Ligua",
     "precio": 1592,
@@ -1521,7 +1542,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-07-05",
-    "vistasWp": 296
+    "vistasWp": 296,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-023",
@@ -1578,7 +1600,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-07-05",
-    "vistasWp": 162
+    "vistasWp": 162,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-024",
@@ -1695,7 +1718,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-07-02",
-    "vistasWp": 201
+    "vistasWp": 201,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-025",
@@ -1783,7 +1807,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2026-06-23",
-    "vistasWp": 339
+    "vistasWp": 339,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-026",
@@ -1793,7 +1818,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Casa",
-    "titulo": "2 Cabañas en papudo 4D+2B",
+    "titulo": "2 Cabañas en Papudo · 4D + 2B",
     "comuna": "Papudo",
     "sector": "",
     "precio": 1840,
@@ -1850,7 +1875,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2025-10-29",
-    "vistasWp": 727
+    "vistasWp": 727,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-027",
@@ -1860,7 +1886,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Terreno",
-    "titulo": "Terreno en viña del mar",
+    "titulo": "Terreno en Viña del Mar",
     "comuna": "Viña del Mar",
     "sector": "Gales y Hacienda",
     "precio": 5150,
@@ -1906,7 +1932,8 @@
     "observacionesPublicas": "",
     "destacada": false,
     "fechaPublicacion": "2025-10-06",
-    "vistasWp": 223
+    "vistasWp": 223,
+    "modalidadLegal": "Rol propio"
   },
   {
     "id": "EDEN-028",
@@ -1916,9 +1943,9 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Departamento",
-    "titulo": "Departamento en Estacion central.",
+    "titulo": "Departamento en Estación Central",
     "comuna": "Estación Central",
-    "sector": "Obispo Manuel Umana Salinas",
+    "sector": "Sector Metro Ecuador / Las Rejas",
     "precio": 1716,
     "moneda": "UF",
     "precioUnidad": "",
@@ -1984,7 +2011,8 @@
     "observacionesPublicas": "",
     "destacada": false,
     "fechaPublicacion": "2025-09-28",
-    "vistasWp": 242
+    "vistasWp": 242,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-029",
@@ -2066,7 +2094,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2025-08-05",
-    "vistasWp": 855
+    "vistasWp": 855,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-030",
@@ -2133,7 +2162,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2025-05-16",
-    "vistasWp": 769
+    "vistasWp": 769,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-031",
@@ -2190,7 +2220,8 @@
     "observacionesPublicas": "",
     "destacada": false,
     "fechaPublicacion": "2025-05-01",
-    "vistasWp": 223
+    "vistasWp": 223,
+    "modalidadLegal": "Rol propio"
   },
   {
     "id": "EDEN-032",
@@ -2249,7 +2280,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2025-04-11",
-    "vistasWp": 421
+    "vistasWp": 421,
+    "modalidadLegal": "Cesión de derechos"
   },
   {
     "id": "EDEN-033",
@@ -2261,7 +2293,7 @@
     "tipo": "Casa",
     "titulo": "Venta de propiedad en Papudo",
     "comuna": "Papudo",
-    "sector": "E-30-F él tome",
+    "sector": "Sector El Tomé",
     "precio": 1300,
     "moneda": "UF",
     "precioUnidad": "",
@@ -2314,7 +2346,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2025-04-09",
-    "vistasWp": 908
+    "vistasWp": 908,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-034",
@@ -2324,9 +2357,9 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Departamento",
-    "titulo": "Departamento en Papudo.",
+    "titulo": "Departamento en Papudo · Punta Puyai",
     "comuna": "Papudo",
-    "sector": "Punta puyai",
+    "sector": "Punta Puyai",
     "precio": 5400,
     "moneda": "UF",
     "precioUnidad": "",
@@ -2381,7 +2414,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2025-04-09",
-    "vistasWp": 580
+    "vistasWp": 580,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-035",
@@ -2391,7 +2425,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Proyecto / Loteo",
-    "titulo": "Proyecto Pinamar en Puchuncavi",
+    "titulo": "Proyecto Pinamar en Puchuncaví",
     "comuna": "Puchuncaví",
     "sector": "Los Pescadores",
     "precio": 368,
@@ -2463,7 +2497,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2025-04-09",
-    "vistasWp": 576
+    "vistasWp": 576,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-036",
@@ -2473,7 +2508,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Proyecto / Loteo",
-    "titulo": "Condominio campo valle",
+    "titulo": "Condominio Campo Valle",
     "comuna": "La Ligua",
     "sector": "E-255",
     "precio": 638,
@@ -2523,7 +2558,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2025-04-08",
-    "vistasWp": 302
+    "vistasWp": 302,
+    "modalidadLegal": "Rol propio"
   },
   {
     "id": "EDEN-037",
@@ -2533,7 +2569,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Parcela",
-    "titulo": "Parcela de 5000 M2 en Pichicuy",
+    "titulo": "Parcela de 5.000 m² en Pichicuy",
     "comuna": "Pichicuy",
     "sector": "La Ligua",
     "precio": 54000000,
@@ -2598,7 +2634,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2025-04-08",
-    "vistasWp": 682
+    "vistasWp": 682,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-038",
@@ -2608,7 +2645,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Terreno",
-    "titulo": "Terrenos en los Molles.",
+    "titulo": "Terrenos en Los Molles",
     "comuna": "Los Molles",
     "sector": "Ruta 5 Norte",
     "precio": 10800000,
@@ -2674,7 +2711,8 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2025-04-08",
-    "vistasWp": 709
+    "vistasWp": 709,
+    "modalidadLegal": ""
   },
   {
     "id": "EDEN-039",
@@ -2684,7 +2722,7 @@
     "estado": "Disponible",
     "operacion": "Venta",
     "tipo": "Terreno",
-    "titulo": "Terrenos En Huaquen",
+    "titulo": "Terrenos en Huaquén",
     "comuna": "Huaquén",
     "sector": "Los Quillayes",
     "precio": 1900000,
@@ -2761,6 +2799,7 @@
     "observacionesPublicas": "",
     "destacada": true,
     "fechaPublicacion": "2025-04-07",
-    "vistasWp": 644
+    "vistasWp": 644,
+    "modalidadLegal": ""
   }
 ]

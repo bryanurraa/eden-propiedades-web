@@ -9,7 +9,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "sync:wp": "node scripts/migrate-from-wp.mjs",
-    "sync:drive-r2": "node scripts/sync-drive-to-r2.mjs"
+    "sync:drive-r2": "node scripts/sync-drive-to-r2.mjs",
+    "download:photos": "node scripts/download-all-photos.mjs"
   },
   "dependencies": {
     "astro": "^5.16.0",

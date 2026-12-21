@@ -1,5 +1,6 @@
 ---
 import type { Property } from '../lib/types';
+import { getZoneForComuna } from '../lib/properties';
 import PropertyCard from './PropertyCard.astro';
 
 interface Props {
@@ -12,9 +13,16 @@ const { properties, ufValue, initialOperation = '' } = Astro.props;
 
 const comunas = Array.from(new Set(properties.map((p) => p.comuna))).sort((a, b) => a.localeCompare(b, 'es'));
 const tipos = Array.from(new Set(properties.map((p) => p.tipo))).sort((a, b) => a.localeCompare(b, 'es'));
-const operaciones = ['Venta', 'Arriendo', 'Arriendo Temporada'].filter((op) =>
-  properties.some((p) => p.operacion === op)
-);
+const ventaCount = properties.filter((p) => p.operacion === 'Venta').length;
+const arriendoCount = properties.filter((p) => p.operacion === 'Arriendo' || p.operacion === 'Arriendo Temporada').length;
+
+const zoneLabels: Record<string, string> = {
+  papudo: 'Papudo y Punta Puyai',
+  petorca: 'Los Molles y La Ligua',
+  'v-region': 'Costa y Valle V Región',
+  rm: 'Región Metropolitana',
+  otras: 'Centro y Sur de Chile',
+};
 
 const searchIndex = properties.map((p) => ({
   id: p.id,
@@ -22,17 +30,51 @@ const searchIndex = properties.map((p) => ({
   operacion: p.operacion,
   tipo: p.tipo,
   comuna: p.comuna,
+  zona: getZoneForComuna(p.comuna),
   dormitorios: p.dormitorios || 0,
   m2: p.m2Construidos || p.m2Terreno || 0,
   precioClpEq: p.moneda === 'UF' ? Math.round(p.precio * ufValue) : p.precio,
+  precioUfEq: p.moneda === 'UF' ? p.precio : Math.round(p.precio / ufValue),
   fecha: p.fechaPublicacion,
-  searchText: `${p.id} ${p.titulo} ${p.comuna} ${p.sector} ${p.tipo} ${p.operacion} ${p.caracteristicas.join(' ')} ${p.descripcion}`.toLowerCase(),
+  searchText: `${p.id} ${p.titulo} ${p.comuna} ${p.sector} ${p.tipo} ${p.operacion} ${p.modalidadLegal || ''} ${p.caracteristicas.join(' ')} ${p.descripcion}`.toLowerCase(),
 }));
 ---
 
-<section class="space-y-8">
-  <!-- Panel de filtros -->
-  <div class="bg-white rounded-2xl border border-sand-200 p-4 sm:p-6 shadow-xs">
+<section class="space-y-6">
+  <!-- Pildoras rapidas de Operacion Venta / Arriendo -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="inline-flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por operación">
+      <button
+        type="button"
+        data-op-pill=""
+        class="op-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer bg-eden-900 text-white border-eden-900"
+      >
+        Todas ({properties.length})
+      </button>
+      <button
+        type="button"
+        data-op-pill="Venta"
+        class="op-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer bg-white text-neutral-700 border-sand-200 hover:border-eden-700"
+      >
+        Venta ({ventaCount})
+      </button>
+      <button
+        type="button"
+        data-op-pill="Arriendo"
+        class="op-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer bg-white text-neutral-700 border-sand-200 hover:border-eden-700"
+      >
+        Arriendo y Temporada ({arriendoCount})
+      </button>
+    </div>
+
+    <div id="active-zone-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-eden-50 border border-eden-200 text-xs font-semibold text-eden-900">
+      <span id="active-zone-text"></span>
+      <button id="clear-zone-btn" type="button" class="text-eden-700 hover:text-eden-950 font-bold cursor-pointer">×</button>
+    </div>
+  </div>
+
+  <!-- Panel de filtros completo -->
+  <div class="bg-white rounded-2xl border border-sand-200 p-4 sm:p-6 shadow-xs space-y-4">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
       <div class="lg:col-span-2">
         <label for="f-query" class="block text-xs font-semibold text-neutral-600 mb-1">Buscar palabra clave</label>
@@ -45,15 +87,14 @@ const searchIndex = properties.map((p) => ({
       </div>
 
       <div>
-        <label for="f-operacion" class="block text-xs font-semibold text-neutral-600 mb-1">Operación</label>
+        <label for="f-operacion" class="block text-xs font-semibold text-neutral-600 mb-1">Operación (Venta / Arriendo)</label>
         <select
           id="f-operacion"
           class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-eden-700/30"
         >
-          <option value="">Todas</option>
-          {operaciones.map((op) => (
-            <option value={op} selected={op === initialOperation}>{op}</option>
-          ))}
+          <option value="">Todas las operaciones</option>
+          <option value="Venta" selected={initialOperation === 'Venta'}>Venta</option>
+          <option value="Arriendo" selected={initialOperation === 'Arriendo'}>Arriendo / Temporada</option>
         </select>
       </div>
 
@@ -93,30 +134,66 @@ const searchIndex = properties.map((p) => ({
       </div>
     </div>
 
-    <div class="mt-4 pt-4 border-t border-sand-100 flex flex-wrap items-center justify-between gap-3">
-      <div class="text-sm text-neutral-600">
-        Mostrando <strong id="catalog-count" class="text-eden-900">{properties.length}</strong> de {properties.length} propiedades activas
+    <!-- Segunda fila: Rango de precio y orden -->
+    <div class="pt-4 border-t border-sand-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+      <div class="lg:col-span-2">
+        <label for="f-currency" class="block text-xs font-semibold text-neutral-600 mb-1">Rango de precio en</label>
+        <select
+          id="f-currency"
+          class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+        >
+          <option value="UF">UF</option>
+          <option value="CLP">Pesos (CLP)</option>
+        </select>
       </div>
 
-      <div class="flex items-center gap-3">
-        <label for="f-sort" class="text-xs font-semibold text-neutral-600">Ordenar:</label>
-        <select
-          id="f-sort"
-          class="rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-eden-700/30"
-        >
-          <option value="recientes">Más recientes</option>
-          <option value="precio-asc">Menor precio</option>
-          <option value="precio-desc">Mayor precio</option>
-          <option value="m2-desc">Mayor superficie</option>
-        </select>
+      <div class="lg:col-span-2">
+        <label for="f-min" class="block text-xs font-semibold text-neutral-600 mb-1">Precio mínimo</label>
+        <input
+          id="f-min"
+          type="number"
+          min="0"
+          placeholder="Ej: 1500"
+          class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+        />
+      </div>
 
-        <button
-          id="f-reset"
-          type="button"
-          class="text-xs font-semibold text-eden-800 hover:underline px-2 py-1"
-        >
-          Limpiar filtros
-        </button>
+      <div class="lg:col-span-2">
+        <label for="f-max" class="block text-xs font-semibold text-neutral-600 mb-1">Precio máximo</label>
+        <input
+          id="f-max"
+          type="number"
+          min="0"
+          placeholder="Ej: 7000"
+          class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+        />
+      </div>
+
+      <div class="lg:col-span-6 flex flex-wrap items-center justify-between lg:justify-end gap-3 pt-1">
+        <div class="text-sm text-neutral-600">
+          Mostrando <strong id="catalog-count" class="text-eden-900">{properties.length}</strong> de {properties.length} propiedades
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="f-sort" class="text-xs font-semibold text-neutral-600">Ordenar:</label>
+          <select
+            id="f-sort"
+            class="rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+          >
+            <option value="recientes">Más recientes</option>
+            <option value="precio-asc">Menor precio</option>
+            <option value="precio-desc">Mayor precio</option>
+            <option value="m2-desc">Mayor superficie</option>
+          </select>
+
+          <button
+            id="f-reset"
+            type="button"
+            class="text-xs font-semibold text-eden-800 hover:underline px-2 py-1 cursor-pointer"
+          >
+            Limpiar
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -137,44 +214,90 @@ const searchIndex = properties.map((p) => ({
     <button
       id="empty-reset"
       type="button"
-      class="mt-4 inline-flex items-center px-4 py-2 rounded-xl bg-eden-800 text-white text-sm font-semibold hover:bg-eden-700"
+      class="mt-4 inline-flex items-center px-4 py-2 rounded-xl bg-eden-800 text-white text-sm font-semibold hover:bg-eden-700 cursor-pointer"
     >
       Ver todas las propiedades
     </button>
   </div>
 </section>
 
-<script define:vars={{ searchIndex, initialOperation }}>
+<script define:vars={{ searchIndex, initialOperation, zoneLabels }}>
   const elQuery = document.getElementById('f-query');
   const elOp = document.getElementById('f-operacion');
   const elComuna = document.getElementById('f-comuna');
   const elTipo = document.getElementById('f-tipo');
   const elDorm = document.getElementById('f-dorm');
+  const elCurr = document.getElementById('f-currency');
+  const elMin = document.getElementById('f-min');
+  const elMax = document.getElementById('f-max');
   const elSort = document.getElementById('f-sort');
   const elCount = document.getElementById('catalog-count');
   const elGrid = document.getElementById('catalog-grid');
   const elEmpty = document.getElementById('catalog-empty');
+  const zoneBadge = document.getElementById('active-zone-badge');
+  const zoneText = document.getElementById('active-zone-text');
+  const opPills = Array.from(document.querySelectorAll('.op-pill'));
+
+  let activeZone = '';
 
   const cardNodes = new Map();
   elGrid?.querySelectorAll('[data-prop-id]').forEach((node) => {
     cardNodes.set(node.getAttribute('data-prop-id'), node);
   });
 
-  // Leer parametros URL (?comuna=Papudo&tipo=Casa&op=Venta&q=...)
+  // Leer parametros URL (?comuna=&zona=&tipo=&op=&q=)
   const params = new URLSearchParams(window.location.search);
   if (params.get('q') && elQuery) elQuery.value = params.get('q');
-  if (params.get('op') && elOp) elOp.value = params.get('op');
-  else if (initialOperation && elOp) elOp.value = initialOperation;
+  if (params.get('op') && elOp) {
+    const rawOp = params.get('op');
+    elOp.value = rawOp.toLowerCase().startsWith('arriendo') ? 'Arriendo' : rawOp;
+  } else if (initialOperation && elOp) {
+    elOp.value = initialOperation;
+  }
   if (params.get('comuna') && elComuna) elComuna.value = params.get('comuna');
+  if (params.get('zona')) activeZone = params.get('zona');
   if (params.get('tipo') && elTipo) elTipo.value = params.get('tipo');
   if (params.get('dorm') && elDorm) elDorm.value = params.get('dorm');
 
+  function syncPillsAndZoneUI() {
+    const currentOp = elOp?.value || '';
+    opPills.forEach((btn) => {
+      const val = btn.getAttribute('data-op-pill') || '';
+      const active = val === currentOp;
+      btn.classList.toggle('bg-eden-900', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('border-eden-900', active);
+      btn.classList.toggle('bg-white', !active);
+      btn.classList.toggle('text-neutral-700', !active);
+      btn.classList.toggle('border-sand-200', !active);
+    });
+
+    if (activeZone && zoneLabels[activeZone]) {
+      zoneBadge?.classList.remove('hidden');
+      zoneBadge?.classList.add('inline-flex');
+      if (zoneText) zoneText.textContent = `Zona: ${zoneLabels[activeZone]}`;
+    } else {
+      zoneBadge?.classList.add('hidden');
+      zoneBadge?.classList.remove('inline-flex');
+    }
+  }
+
+  function updatePricePlaceholders() {
+    const c = elCurr?.value || 'UF';
+    if (elMin) elMin.placeholder = c === 'UF' ? 'Ej: 1500' : 'Ej: 40000000';
+    if (elMax) elMax.placeholder = c === 'UF' ? 'Ej: 7000' : 'Ej: 90000000';
+  }
+
   function applyFilters() {
+    syncPillsAndZoneUI();
     const q = (elQuery?.value || '').trim().toLowerCase();
     const op = elOp?.value || '';
     const comuna = elComuna?.value || '';
     const tipo = elTipo?.value || '';
     const dorm = Number(elDorm?.value || 0);
+    const curr = elCurr?.value || 'UF';
+    const minP = elMin?.value ? Number(elMin.value) : null;
+    const maxP = elMax?.value ? Number(elMax.value) : null;
     const sort = elSort?.value || 'recientes';
 
     const matched = searchIndex.filter((item) => {
@@ -186,8 +309,14 @@ const searchIndex = properties.map((p) => ({
         }
       }
       if (comuna && item.comuna !== comuna) return false;
+      if (!comuna && activeZone && item.zona !== activeZone) return false;
       if (tipo && item.tipo !== tipo) return false;
       if (dorm > 0 && item.dormitorios < dorm) return false;
+
+      const priceToCheck = curr === 'UF' ? item.precioUfEq : item.precioClpEq;
+      if (minP !== null && Number.isFinite(minP) && priceToCheck < minP) return false;
+      if (maxP !== null && Number.isFinite(maxP) && priceToCheck > maxP) return false;
+
       if (q && !item.searchText.includes(q)) return false;
       return true;
     });
@@ -213,21 +342,47 @@ const searchIndex = properties.map((p) => ({
   }
 
   function resetFilters() {
+    activeZone = '';
     if (elQuery) elQuery.value = '';
     if (elOp) elOp.value = initialOperation || '';
     if (elComuna) elComuna.value = '';
     if (elTipo) elTipo.value = '';
     if (elDorm) elDorm.value = '0';
+    if (elMin) elMin.value = '';
+    if (elMax) elMax.value = '';
     if (elSort) elSort.value = 'recientes';
     applyFilters();
   }
 
-  [elQuery, elOp, elComuna, elTipo, elDorm, elSort].forEach((el) => {
+  opPills.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (elOp) elOp.value = btn.getAttribute('data-op-pill') || '';
+      applyFilters();
+    });
+  });
+
+  elComuna?.addEventListener('change', () => {
+    if (elComuna.value) activeZone = '';
+    applyFilters();
+  });
+
+  document.getElementById('clear-zone-btn')?.addEventListener('click', () => {
+    activeZone = '';
+    applyFilters();
+  });
+
+  elCurr?.addEventListener('change', () => {
+    updatePricePlaceholders();
+    applyFilters();
+  });
+
+  [elQuery, elOp, elTipo, elDorm, elMin, elMax, elSort].forEach((el) => {
     el?.addEventListener('input', applyFilters);
     el?.addEventListener('change', applyFilters);
   });
   document.getElementById('f-reset')?.addEventListener('click', resetFilters);
   document.getElementById('empty-reset')?.addEventListener('click', resetFilters);
 
+  updatePricePlaceholders();
   applyFilters();
 </script>

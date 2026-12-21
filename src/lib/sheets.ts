@@ -208,6 +208,24 @@ function mapRowsToProperties(
       .map((s) => s.trim())
       .filter(Boolean);
 
+    const descripcion = get(r, 'Descripcion_Comercial');
+    const lowerDesc = `${titulo} ${descripcion}`.toLowerCase();
+    const modalidadRaw = get(r, 'Modalidad_Legal');
+    const modalidadLegal =
+      modalidadRaw ||
+      (/cesi[oó]n\s+de\s+derechos/.test(lowerDesc)
+        ? 'Cesión de derechos'
+        : /rol\s+propio/.test(lowerDesc)
+          ? 'Rol propio'
+          : '');
+
+    const rawSector = get(r, 'Sector');
+    const sector = rawSector
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s && !/^\d{1,5}$/.test(s))
+      .join(', ');
+
     results.push({
       id,
       slug,
@@ -217,7 +235,7 @@ function mapRowsToProperties(
       tipo: get(r, 'Tipo') || 'Casa',
       titulo,
       comuna: get(r, 'Comuna') || 'Papudo',
-      sector: get(r, 'Sector'),
+      sector,
       precio: parseNum(get(r, 'Precio')) || 0,
       moneda,
       precioUnidad:
@@ -236,12 +254,13 @@ function mapRowsToProperties(
       caracteristicas,
       mascotas: get(r, 'Mascotas'),
       disponibleDesde: get(r, 'Disponible_Desde') || 'Inmediata',
-      descripcion: get(r, 'Descripcion_Comercial'),
+      descripcion,
       carpetaFotosDrive: carpeta,
       fotoPortada: fotos[0] || '/images/hero-papudo.jpg',
       fotos: fotos.length > 0 ? fotos : ['/images/hero-papudo.jpg'],
       coordenadas: parseCoords(get(r, 'Coordenadas_Referenciales')),
       observacionesPublicas: get(r, 'Observaciones_Publicas'),
+      modalidadLegal,
       // Destacada opcional (si se agrega columna Destacada en Sheets)
       destacada: /^s[ií]|true|1$/i.test(get(r, 'Destacada')),
       fechaPublicacion: get(r, 'Fecha_Publicacion') || new Date().toISOString().slice(0, 10),

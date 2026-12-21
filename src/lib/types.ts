@@ -45,6 +45,7 @@ export interface Property {
   fotos: string[];
   coordenadas: { lat: number; lng: number } | null;
   observacionesPublicas: string;
+  modalidadLegal?: string;
   destacada: boolean;
   fechaPublicacion: string;
 }

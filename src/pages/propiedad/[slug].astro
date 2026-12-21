@@ -134,6 +134,12 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
                 <strong class="text-sm text-eden-950">{property.mascotas}</strong>
               </div>
             )}
+            {property.modalidadLegal && (
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/70">
+                <span class="block text-xs text-amber-800">Modalidad legal</span>
+                <strong class="text-sm text-amber-950">{property.modalidadLegal}</strong>
+              </div>
+            )}
             {property.disponibleDesde && (
               <div class="p-3.5 rounded-xl bg-sand-50">
                 <span class="block text-xs text-neutral-500">Disponibilidad</span>
@@ -197,10 +203,17 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
       <!-- Columna derecha sticky: Precio y Contacto WhatsApp contextual -->
       <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
         <div class="bg-white rounded-2xl border border-sand-200 p-6 shadow-sm">
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-3 py-1 rounded-full bg-eden-900 text-white text-xs font-semibold">
-              {property.operacion}
-            </span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="px-3 py-1 rounded-full bg-eden-900 text-white text-xs font-semibold">
+                {property.operacion}
+              </span>
+              {property.modalidadLegal && (
+                <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold">
+                  {property.modalidadLegal}
+                </span>
+              )}
+            </div>
             <span class="font-mono text-xs text-neutral-500">Cód. {property.id}</span>
           </div>
 
@@ -214,7 +227,7 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
             <div class="text-3xl font-bold text-eden-900 mt-0.5">{primaryPrice}</div>
             {eqPrice && (
               <div class="text-xs text-neutral-600 mt-1">
-                {eqPrice} <span class="text-neutral-400">(UF {formatNumberCL(uf.valor, 2)})</span>
+                {eqPrice} <span class="text-neutral-400">(UF ${formatNumberCL(uf.valor, 2)})</span>
               </div>
             )}
           </div>

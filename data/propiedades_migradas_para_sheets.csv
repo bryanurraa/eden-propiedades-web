@@ -1,5 +1,5 @@
 ﻿ID,Estado,Operacion,Tipo,Titulo,Comuna,Sector,Precio,Moneda,Gastos_Comunes_CLP,Contribuciones_CLP,M2_Construidos,M2_Terreno,Dormitorios,Banos,Estacionamientos,Caracteristicas,Mascotas,Disponible_Desde,Descripcion_Comercial,Carpeta_Fotos_Drive,Coordenadas_Referenciales,Direccion_Exacta_Privada,Observaciones_Publicas,Notas_Internas_NO_COMPARTIR,Slug_Antiguo_Web
-EDEN-001,Disponible,Venta,Departamento,Luminoso Depto. 2D (opción 3D) | Estacionamiento + Bodega | San Miguel,San Miguel,"Gran Avenida José Miguel Carrera, Ciudad del Niño",3255,UF,,,68,70,3,2,1,,,Inmediata,"¡Oportunidad en San Miguel! Amplio y luminoso departamento en piso 14, con excelente conectividad en Gran Avenida. 
+EDEN-001,Disponible,Venta,Departamento,Luminoso Depto. 2D (opción 3D) | Estacionamiento + Bodega | San Miguel,San Miguel,Sector Ciudad del Niño,3255,UF,,,68,70,3,2,1,,,Inmediata,"¡Oportunidad en San Miguel! Amplio y luminoso departamento en piso 14, con excelente conectividad en Gran Avenida. 
 
 Agente a cargo de la propiedad: Rodrigo Reyes +56977584568
 
@@ -41,8 +41,8 @@ Gimnasio.
 •
 Áreas verdes y accesos controlados.
 
-Ubicación y conectividad privilegiada: Emplazado en Gran Av. José Miguel Carrera 6250, a pasos de las estaciones de Metro Ciudad del Niño y Metro Lo Ovalle (Línea 2), y con rápido acceso hacia Autopista Central. En su entorno inmediato encuentras todo lo necesario para el día a día: supermercados y almacenes, farmacias (Farmacias Ahumada), centros de salud (Vida Integra), colegios y variado comercio local.",EDEN-001,"-33.5136, -70.6578",,,Migrado desde WP ID 20958 (17 fotos),/property/luminoso-depto-2d-opcion-3d-estacionamiento-bodega-san-miguel/
-EDEN-002,Disponible,Venta,Departamento,Departamento Muelle latorre,Papudo,"85, Latorre",4300,UF,,,67,67,2,2,1,"Cerca de Zapallar, cocina amoblada, Colegio cerca, Con vista al mar, 1 bodega",,Inmediata,"✨ El equilibrio perfecto entre comodidad, estilo y calidad de vida.
+Ubicación y conectividad privilegiada: Emplazado en Gran Av. José Miguel Carrera 6250, a pasos de las estaciones de Metro Ciudad del Niño y Metro Lo Ovalle (Línea 2), y con rápido acceso hacia Autopista Central. En su entorno inmediato encuentras todo lo necesario para el día a día: supermercados y almacenes, farmacias (Farmacias Ahumada), centros de salud (Vida Integra), colegios y variado comercio local.",EDEN-001,"-33.5136, -70.6578",,,Migrado WP ID 20958 (17 fotos),/property/luminoso-depto-2d-opcion-3d-estacionamiento-bodega-san-miguel/
+EDEN-002,Disponible,Venta,Departamento,Departamento Muelle Latorre,Papudo,Mirador Punta Pite,4300,UF,,,67,67,2,2,1,"Cerca de Zapallar, cocina amoblada, Colegio cerca, Con vista al mar, 1 bodega",,Inmediata,"✨ El equilibrio perfecto entre comodidad, estilo y calidad de vida.
 
 Descubre este encantador departamento de 67 m², con una distribución funcional y espacios pensados para disfrutar cada momento. Una excelente alternativa para quienes buscan un nuevo hogar, un lugar de descanso o una oportunidad de inversión inmobiliaria.
 
@@ -80,8 +80,8 @@ EDEN PROPIEDADES
 
 Conectamos personas con nuevos comienzos.
 
-#EdenPropiedades #DepartamentoEnVenta #InversionInmobiliaria #NuevoHogar #PropiedadesChile #BienesRaices",EDEN-002,"-32.5087, -71.4492",,,Migrado desde WP ID 20935 (18 fotos),/property/departamento-muelle-latorre/
-EDEN-003,Disponible,Venta,Casa,Casa en Papudo 3D+2B+piscina,Papudo,,80000000,CLP,,,80,500,3,2,3,"A 7 minutos de la playa de Papudo, Acceso controlado con porton automatico, Agua por Camion aljibe, Quincho",,Inmediata,"🔥 ¡OPORTUNIDAD EN PAPUDO! 🌊🏡
+#EdenPropiedades #DepartamentoEnVenta #InversionInmobiliaria #NuevoHogar #PropiedadesChile #BienesRaices",EDEN-002,"-32.5087, -71.4492",,,Migrado WP ID 20935 (18 fotos),/property/departamento-muelle-latorre/
+EDEN-003,Disponible,Venta,Casa,Casa en Papudo · 3D + 2B + Piscina,Papudo,,80000000,CLP,,,80,500,3,2,3,"A 7 minutos de la playa de Papudo, Acceso controlado con porton automatico, Agua por Camion aljibe, Quincho",,Inmediata,"🔥 ¡OPORTUNIDAD EN PAPUDO! 🌊🏡
 
 Casa ideal para descansar o disfrutar en familia, a solo minutos de la costa y con espacios pensados para compartir al aire libre.
 
@@ -111,8 +111,8 @@ Casa ideal para descansar o disfrutar en familia, a solo minutos de la costa y c
 
 🏢 Eden Propiedades
 
-#Papudo #CasaEnVenta #VentaDeCasas #OportunidadInmobiliaria #BienesRaicesChile #PropiedadesChile #CasaConPiscina #Quincho #VidaEnLaPlaya #BalnearioPapudo #InversionInmobiliaria #CesionDeDerechos #EdenPropiedades #ChileInmobiliario #CasaEnLaCosta",EDEN-003,"-32.4759, -71.3715",,,Migrado desde WP ID 20915 (8 fotos),/property/casa-en-papudo-3d2bpiscina/
-EDEN-004,Disponible,Venta,Casa,Casa en Papudo 3D+2B+Tinaja,Papudo,,63000000,CLP,,,80,475,3,2,4,"A tan solo 7 minutos de la playa de Papudo, cercano a colegios, Cocina americana, Tinaja",,Inmediata,"CASA EN VENTA | $63.000.000
+#Papudo #CasaEnVenta #VentaDeCasas #OportunidadInmobiliaria #BienesRaicesChile #PropiedadesChile #CasaConPiscina #Quincho #VidaEnLaPlaya #BalnearioPapudo #InversionInmobiliaria #CesionDeDerechos #EdenPropiedades #ChileInmobiliario #CasaEnLaCosta",EDEN-003,"-32.4759, -71.3715",,Modalidad: Cesión de derechos,Migrado WP ID 20915 (8 fotos),/property/casa-en-papudo-3d2bpiscina/
+EDEN-004,Disponible,Venta,Casa,Casa en Papudo · 3D + 2B + Tinaja,Papudo,,63000000,CLP,,,80,475,3,2,4,"A tan solo 7 minutos de la playa de Papudo, cercano a colegios, Cocina americana, Tinaja",,Inmediata,"CASA EN VENTA | $63.000.000
 
  
 
@@ -154,8 +154,8 @@ Contáctanos para mayor información o agendar una visita.
 
  
 
-Eden Propiedades | Compromiso y dedicación en cada gestión inmobiliaria.",EDEN-004,"-32.4814, -71.3763",,,Migrado desde WP ID 20901 (15 fotos),/property/casa-en-papudo-3d2btinaja/
-EDEN-005,Disponible,Venta,Departamento,Departamento en primera Linea en Papudo,Papudo,"Condominio Costa Puyai, 950",8100,UF,,,75,80,2,2,1,,,Inmediata,"Exclusivo departamento en primera línea de playa | Punta Puyai, Papudo
+Eden Propiedades | Compromiso y dedicación en cada gestión inmobiliaria.",EDEN-004,"-32.4814, -71.3763",,Modalidad: Cesión de derechos,Migrado WP ID 20901 (15 fotos),/property/casa-en-papudo-3d2btinaja/
+EDEN-005,Disponible,Venta,Departamento,Departamento en Primera Línea en Papudo,Papudo,Condominio Costa Puyai,8100,UF,,,75,80,2,2,1,,,Inmediata,"Exclusivo departamento en primera línea de playa | Punta Puyai, Papudo
 
  
 
@@ -207,8 +207,8 @@ Descubre el privilegio de vivir junto al mar.
 
 Agenda tu visita con Eden Propiedades.
 
-📲 +56 9 9410 0285",EDEN-005,"-32.4944, -71.4329",,,Migrado desde WP ID 20883 (16 fotos),/property/departamento-en-primera-linea-en-papudo/
-EDEN-006,Disponible,Venta,Casa,Propiedad en Papudo 4D+3B a 100 metros de balneario,Papudo,"Marítima, Casas Sol de Puyai",8600,UF,,,155,288,4,3,,"A dos horas de Santiago, Casa de 36M2, Cerca de Maitencillo, Bodega, Acceso controlado, Estacionamiento de visita",,Inmediata,"Exclusiva casa en Punta Puyai, Papudo | A solo 100 metros de la playa.
+📲 +56 9 9410 0285",EDEN-005,"-32.4944, -71.4329",,,Migrado WP ID 20883 (16 fotos),/property/departamento-en-primera-linea-en-papudo/
+EDEN-006,Disponible,Venta,Casa,Propiedad en Papudo · 4D + 3B a 100 m de la Playa,Papudo,Casas Sol de Puyai,8600,UF,,,155,288,4,3,,"A dos horas de Santiago, Casa de 36M2, Cerca de Maitencillo, Bodega, Acceso controlado, Estacionamiento de visita",,Inmediata,"Exclusiva casa en Punta Puyai, Papudo | A solo 100 metros de la playa.
 
 Descubre el privilegio de vivir junto al mar en una hermosa propiedad completamente remodelada, ubicada en el exclusivo condominio Casas Sol de Puyai I, en uno de los sectores más atractivos de Papudo.
 
@@ -282,8 +282,8 @@ Dedicación y compromiso en cada propiedad.
 
  
 
-www.eden-propiedades.cl",EDEN-006,"-32.4979, -71.4332",,,Migrado desde WP ID 20863 (22 fotos),/property/propiedad-en-papudo-4d3b-a-100-metros-de-balneario/
-EDEN-007,Disponible,Venta,Casa,Casa en Punta Puyai 4D+3B 140 m2 construidos.,Papudo,"Paseo Punta Puyai, Punta Puyai",6800,UF,,,140,425,4,3,1,"10 minutos de la playa, Cerca de Maitencillo, Cerca de Zapallar",,Inmediata,"🏡 ¡EXCLUSIVA PROPIEDAD EN VENTA EN PUNTA PUYAI, PAPUDO!
+www.eden-propiedades.cl",EDEN-006,"-32.4979, -71.4332",,,Migrado WP ID 20863 (22 fotos),/property/propiedad-en-papudo-4d3b-a-100-metros-de-balneario/
+EDEN-007,Disponible,Venta,Casa,Casa en Punta Puyai · 4D + 3B · 140 m² Construidos,Papudo,Punta Puyai,6800,UF,,,140,425,4,3,1,"10 minutos de la playa, Cerca de Maitencillo, Cerca de Zapallar",,Inmediata,"🏡 ¡EXCLUSIVA PROPIEDAD EN VENTA EN PUNTA PUYAI, PAPUDO!
 
  
 
@@ -329,8 +329,8 @@ Una excelente oportunidad para quienes buscan una segunda vivienda, un lugar de 
 
 EDEN PROPIEDADES
 
-Tu próximo hogar comienza aquí.",EDEN-007,"-32.5009, -71.4279",,,Migrado desde WP ID 20840 (16 fotos),/property/casa-en-punta-puyai-4d3b-140-m2-construidos/
-EDEN-008,Disponible,Venta,Casa,Casa en Papudo Punta Puyai 3D+2B+piscina temperada,Papudo,Punta Puyai,6750,UF,,,76,430,3,2,3,Cocina americana,,Inmediata,"¡Oportunidad única en el exclusivo sector de Punta Puyai, Papudo! 🌊🏡
+Tu próximo hogar comienza aquí.",EDEN-007,"-32.5009, -71.4279",,,Migrado WP ID 20840 (16 fotos),/property/casa-en-punta-puyai-4d3b-140-m2-construidos/
+EDEN-008,Disponible,Venta,Casa,Casa en Papudo Punta Puyai · 3D + 2B + Piscina Temperada,Papudo,Punta Puyai,6750,UF,,,76,430,3,2,3,Cocina americana,,Inmediata,"¡Oportunidad única en el exclusivo sector de Punta Puyai, Papudo! 🌊🏡
 
 Se vende hermosa y cómoda casa ubicada en el prestigioso Condominio Arenas 2, un entorno residencial seguro, tranquilo y rodeado de naturaleza, a solo 5 minutos caminando de la playa. Ideal tanto para disfrutar en familia todo el año como para segunda vivienda o inversión.
 
@@ -350,8 +350,8 @@ Disfruta de la exclusividad, plusvalía y tranquilidad de Punta Puyai, con la co
 
 💰 Valor: 6.750 UF
 
-📲 Contáctanos para más información o agendar tu visita: +56 9 9410 0285",EDEN-008,"-32.5008, -71.4281",,,Migrado desde WP ID 20821 (19 fotos),/property/casa-en-papudo-punta-puyai-3d2bpiscina-temperada/
-EDEN-009,Disponible,Venta,Terreno,TERRENO EN VENTA | BRISAS DE PAPUDO,Papudo,Brisas de Papudo,32000000,CLP,,,,500,,,,A 7 minutos de la playa de Papudo,,Inmediata,"Una excelente oportunidad para adquirir un terreno de 500 m² en Brisas de Papudo, ideal para quienes buscan un espacio propio donde proyectar y construir su próximo hogar, en un entorno tranquilo y rodeado de naturaleza.
+📲 Contáctanos para más información o agendar tu visita: +56 9 9410 0285",EDEN-008,"-32.5008, -71.4281",,,Migrado WP ID 20821 (19 fotos),/property/casa-en-papudo-punta-puyai-3d2bpiscina-temperada/
+EDEN-009,Disponible,Venta,Terreno,Terreno en Venta · Brisas de Papudo,Papudo,Brisas de Papudo,32000000,CLP,,,,500,,,,A 7 minutos de la playa de Papudo,,Inmediata,"Una excelente oportunidad para adquirir un terreno de 500 m² en Brisas de Papudo, ideal para quienes buscan un espacio propio donde proyectar y construir su próximo hogar, en un entorno tranquilo y rodeado de naturaleza.
 
 📍 Ubicación: Brisas de Papudo
 
@@ -377,7 +377,7 @@ EDEN-009,Disponible,Venta,Terreno,TERRENO EN VENTA | BRISAS DE PAPUDO,Papudo,Bri
 
 📲 ¿Te interesa esta propiedad? Contáctanos para obtener más información y coordinar una visita.
 
-+56 9 9592 3033",EDEN-009,"-32.4701, -71.3662",,,Migrado desde WP ID 20794 (6 fotos),/property/terreno-en-venta-brisas-de-papudo/
++56 9 9592 3033",EDEN-009,"-32.4701, -71.3662",,,Migrado WP ID 20794 (6 fotos),/property/terreno-en-venta-brisas-de-papudo/
 EDEN-010,Disponible,Venta,Casa,Venta de casa en Papudo 4D + 2B 140 m2,Papudo,Aire Mar,80000000,CLP,,,120,480,4,2,,"Cocina americana, cocina amoblada, Estanque de agua de 2.000 litros",,Inmediata,"Casa en venta a puertas cerradas | Lomas del Mar, Papudo
 
  
@@ -434,8 +434,8 @@ Características:
 
 • Estanque para recepción de aguas grises
 
-📍Ubicación: comunidad Lomas del Mar, Papudo",EDEN-010,"-32.4745, -71.3701",,,Migrado desde WP ID 20749 (16 fotos),/property/venta-de-casa-a-puertas-cerradas/
-EDEN-011,Disponible,Venta,Casa,CASA EN VENTA EN PAPUDO | 4D + 2B,Papudo,Condominio Aire Mar,68000000,CLP,,,75,500,4,2,,A 7 minutos de la playa de Papudo,,Inmediata,"CASA EN VENTA EN PAPUDO | 4D + 2B
+📍Ubicación: comunidad Lomas del Mar, Papudo",EDEN-010,"-32.4745, -71.3701",,,Migrado WP ID 20749 (16 fotos),/property/venta-de-casa-a-puertas-cerradas/
+EDEN-011,Disponible,Venta,Casa,Casa en Venta en Papudo · 4D + 2B,Papudo,Condominio Aire Mar,68000000,CLP,,,75,500,4,2,,A 7 minutos de la playa de Papudo,,Inmediata,"CASA EN VENTA EN PAPUDO | 4D + 2B
 
 Una casa acogedora ubicada en Comunidad Aire, Papudo, en un entorno tranquilo y a solo 7–10 minutos de la playa.
 
@@ -465,7 +465,7 @@ La propiedad cuenta con derechos inscritos en el Conservador de Bienes Raíces.
 
 Coordina tu visita
 
-📲 +56 9 9592 3033",EDEN-011,"-32.4768, -71.372",,,Migrado desde WP ID 20773 (10 fotos),/property/casa-en-venta-en-papudo-4d-2b/
+📲 +56 9 9592 3033",EDEN-011,"-32.4768, -71.372",,,Migrado WP ID 20773 (10 fotos),/property/casa-en-venta-en-papudo-4d-2b/
 EDEN-012,Disponible,Venta,Casa,Casa en Venta en Papudo | 6D + 2B + Negocio,Papudo,Condominio Lomas del Mar,63000000,CLP,,,175,580,6,2,,"A tan solo 7 minutos de la playa de Papudo, Agua por Camion aljibe, Cerca de la playa, Negocio",,Inmediata,"CASA + NEGOCIO | PAPUDO
 
 Propiedad con 580 m² de terreno, vivienda y espacio comercial habilitado, ubicada en Condominio Lomas del Mar, Papudo.
@@ -520,8 +520,8 @@ $63.000.000
 
 EDEN Propiedades | Asesoría Inmobiliaria
 
-Más propiedades en www.eden-propiedades.cl⁠",EDEN-012,"-32.4746, -71.3701",,,Migrado desde WP ID 20651 (11 fotos),/property/casa-en-venta-en-papudo-6d-2b-negocio/
-EDEN-013,Disponible,Venta,Parcela,PARCELA CON VISTA AL MAR PANORÁMICA | LOS MOLLES,Los Molles,Condominio Rocas del Mar,3200,UF,,,,5036,,,,,,Inmediata,"🌊 PARCELA CON VISTA AL MAR PANORÁMICA | LOS MOLLES
+Más propiedades en www.eden-propiedades.cl⁠",EDEN-012,"-32.4746, -71.3701",,,Migrado WP ID 20651 (11 fotos),/property/casa-en-venta-en-papudo-6d-2b-negocio/
+EDEN-013,Disponible,Venta,Parcela,Parcela con Vista al Mar Panorámica · Los Molles,Los Molles,Condominio Rocas del Mar,3200,UF,,,,5036,,,,,,Inmediata,"🌊 PARCELA CON VISTA AL MAR PANORÁMICA | LOS MOLLES
 
 Parcela exclusiva de 5.036 m² en Condominio Rocas del Mar, uno de los proyectos costeros más destacados de la zona central de Chile.
 
@@ -565,7 +565,7 @@ Para conocer esta propiedad y recibir información adicional:
 
 📲 WhatsApp: +56 9 9592 3033
 
-EDEN Propiedades",EDEN-013,"-32.2056, -71.5152",,,Migrado desde WP ID 20635 (5 fotos),/property/parcela-con-vista-al-mar-panoramica-los-molles/
+EDEN Propiedades",EDEN-013,"-32.2056, -71.5152",,Modalidad: Rol propio,Migrado WP ID 20635 (5 fotos),/property/parcela-con-vista-al-mar-panoramica-los-molles/
 EDEN-014,Disponible,Venta,Casa,Casa en Venta en Papudo | 5D + 2B,Papudo,Comunidad Aire Mar,87000000,CLP,,,150,500,5,2,,"A 7 minutos de la playa de Papudo, Agua potable, Cerca de la playa",,Inmediata,"🏡 ¡OPORTUNIDAD EN PAPUDO: AMPLIA CASA CON TERRENO DE 500 M² POR $87.000.000! 🏡
 
 ¿Buscas una casa espaciosa, con múltiples habitaciones y un amplio terreno en un entorno tranquilo? Descubre esta propiedad ubicada en la Comunidad Aire Mar, Papudo, ideal para quienes buscan un hogar familiar, una casa de descanso o una excelente alternativa de inversión.
@@ -620,7 +620,7 @@ La propiedad se encuentra en la Comunidad Aire Mar, Papudo, a pasos de la Ruta E
 
 +56 9 9410 0285
 
-EDEN Propiedades | Asesorías Inmobiliarias",EDEN-014,"-32.476, -71.3714",,,Migrado desde WP ID 20627 (10 fotos),/property/casa-en-venta-en-papudo-5d-2b/
+EDEN Propiedades | Asesorías Inmobiliarias",EDEN-014,"-32.476, -71.3714",,,Migrado WP ID 20627 (10 fotos),/property/casa-en-venta-en-papudo-5d-2b/
 EDEN-015,Disponible,Venta,Casa,Casa en Venta en Papudo | 5D + 2B + 2 Casas,Papudo,Comunidad Lomas de Aire Mar,71000000,CLP,,,144,1000,5,2,,"1000 M2, A 7 minutos de la playa de Papudo, Cerca de la playa Papudo, cerca de supermercados, cercano a colegios",,Inmediata,"🏡 ¡OPORTUNIDAD EN PAPUDO: PROPIEDAD CON 2 CASAS Y TERRENO DE 1.000 M²! 🏡
 
 ¿Buscas una propiedad amplia, en un entorno tranquilo y con espacio para disfrutar en familia o generar una oportunidad de inversión? Descubre esta propiedad ubicada en la Comunidad Lomas de Aire Mar, Papudo, que cuenta con dos casas independientes emplazadas en un terreno de 1.000 m².
@@ -661,8 +661,8 @@ EDEN-015,Disponible,Venta,Casa,Casa en Venta en Papudo | 5D + 2B + 2 Casas,Papud
 
 +56 9 9410 0285
 
-EDEN Propiedades | Asesorías Inmobiliarias",EDEN-015,"-32.4848, -71.3791",,,Migrado desde WP ID 20559 (9 fotos),/property/casa-en-venta-en-papudo-5d-2b-2-casas/
-EDEN-016,Disponible,Venta,Casa,Casa en Papudo 4D+1B a puertas cerrada,Papudo,Comunidad Lomas del Mar,45000000,CLP,,,82,500,4,1,,,,Inmediata,"🏡 ¡OPORTUNIDAD EN PAPUDO: CASA A PUERTAS CERRADAS CON AMPLIO TERRENO!
+EDEN Propiedades | Asesorías Inmobiliarias",EDEN-015,"-32.4848, -71.3791",,,Migrado WP ID 20559 (9 fotos),/property/casa-en-venta-en-papudo-5d-2b-2-casas/
+EDEN-016,Disponible,Venta,Casa,Casa en Papudo · 4D + 1B a Puertas Cerradas,Papudo,Comunidad Lomas del Mar,45000000,CLP,,,82,500,4,1,,,,Inmediata,"🏡 ¡OPORTUNIDAD EN PAPUDO: CASA A PUERTAS CERRADAS CON AMPLIO TERRENO!
 
 ✨ ¡ANTES $50.000.000 · AHORA $45.000.000!
 
@@ -706,8 +706,8 @@ Agenda tu visita:
 
 +56 9 9410 0285
 
-EDEN Propiedades | Asesorías Inmobiliarias",EDEN-016,"-32.476, -71.3715",,,Migrado desde WP ID 20539 (8 fotos),/property/casa-en-papudo-4d1b-a-puertas-cerrada/
-EDEN-017,Disponible,Venta,Casa,Casa en Buin con Piscina 4D+4B,Buin,"Pastor José Molina, Jardines de Linderos",7000,UF,,,13844,2948,4,3,,"Acceso privado, Areas verdes, Bancos a 7 minutos, bencineras cercas, centro medico cerca, Cerca de hospitales, Colegios a 7 minutos, Condominio con acceso privado",,Inmediata,"🏡 ¡CASA EN VENTA EN BUIN: 4 DORMITORIOS, 4 BAÑOS, PISCINA Y QUINCHO! 🏡
+EDEN Propiedades | Asesorías Inmobiliarias",EDEN-016,"-32.476, -71.3715",,,Migrado WP ID 20539 (8 fotos),/property/casa-en-papudo-4d1b-a-puertas-cerrada/
+EDEN-017,Disponible,Venta,Casa,Casa en Buin con Piscina 4D+4B,Buin,Jardines de Linderos,7000,UF,,,13844,2948,4,3,,"Acceso privado, Areas verdes, Bancos a 7 minutos, bencineras cercas, centro medico cerca, Cerca de hospitales, Colegios a 7 minutos, Condominio con acceso privado",,Inmediata,"🏡 ¡CASA EN VENTA EN BUIN: 4 DORMITORIOS, 4 BAÑOS, PISCINA Y QUINCHO! 🏡
 
 ✨ Una propiedad moderna, amplia y con excelentes espacios para disfrutar en familia, ubicada en un sector residencial consolidado. Cuenta con 140 m² construidos, un terreno de 290 m² y espacios interiores y exteriores pensados para disfrutar con comodidad.
 
@@ -769,8 +769,8 @@ En EDEN Propiedades te acompañamos durante todo el proceso de compraventa, brin
 
 +56 9 9410 0285
 
-EDEN Propiedades | Asesorías Inmobiliarias",EDEN-017,"-33.7541, -70.74",,,Migrado desde WP ID 20523 (18 fotos),/property/casa-en-venta-en-condominio-los-castanos-buin/
-EDEN-018,Disponible,Venta,Parcela,Parcela 5.000 m2 en San Javier.,San Javier,"Ruta L-384, Purapel",316,UF,,,,5000,,,,,,Inmediata,"🌿 Parcela de 5.000 m² – Hacienda San Francisco, Loncomilla
+EDEN Propiedades | Asesorías Inmobiliarias",EDEN-017,"-33.7541, -70.74",,,Migrado WP ID 20523 (18 fotos),/property/casa-en-venta-en-condominio-los-castanos-buin/
+EDEN-018,Disponible,Venta,Parcela,Parcela 5.000 m² en San Javier,San Javier,"Ruta L-384, Purapel",316,UF,,,,5000,,,,,,Inmediata,"🌿 Parcela de 5.000 m² – Hacienda San Francisco, Loncomilla
 
 Excelente oportunidad para quienes buscan tranquilidad, naturaleza y un amplio terreno en un entorno campestre.
 
@@ -804,8 +804,8 @@ Excelente oportunidad para quienes buscan tranquilidad, naturaleza y un amplio t
 
 • ⛪ Nirivilo y atractivos patrimoniales: sector reconocido por su historia y arquitectura tradicional.
 
-✨ Una excelente alternativa para construir, tener una parcela de descanso o invertir, disfrutando de la tranquilidad del campo y manteniendo acceso a servicios y atractivos de la zona.",EDEN-018,"-35.6782, -71.9875",,,Migrado desde WP ID 20485 (5 fotos),/property/parcela-5-000-m2-en-san-javier/
-EDEN-019,Disponible,Arriendo Temporada,Casa,Arriendo por día casa en Papudo sector el romeral,Papudo,El Romeral,45000,CLP,,,80,679,2,1,4,,,Inmediata,"🏡 Casa en Papudo – Sector Romeral
+✨ Una excelente alternativa para construir, tener una parcela de descanso o invertir, disfrutando de la tranquilidad del campo y manteniendo acceso a servicios y atractivos de la zona.",EDEN-018,"-35.6782, -71.9875",,Modalidad: Rol propio,Migrado WP ID 20485 (5 fotos),/property/parcela-5-000-m2-en-san-javier/
+EDEN-019,Disponible,Arriendo Temporada,Casa,Arriendo por Día · Casa en Papudo (El Romeral),Papudo,El Romeral,45000,CLP,,,80,679,2,1,4,,,Inmediata,"🏡 Casa en Papudo – Sector Romeral
 
 ¡Una excelente oportunidad para disfrutar de la tranquilidad del campo y estar a pocos minutos del mar!
 
@@ -833,8 +833,8 @@ Se debe pagar de forma adicional el aseo $35.000
 
 Ingreso a las 14:30
 
-Salida a las 11:00",EDEN-019,"-32.4004, -71.375",,,Migrado desde WP ID 20473 (15 fotos),/property/casa-en-papudo-sector-el-romeral/
-EDEN-020,Disponible,Venta,Departamento,Venta departamento en Santiago,Quinta Normal,"750, Matucana",2081,UF,,,38,38,2,1,,,,Inmediata,"🏠 Venta: Departamento Amoblado en Santiago Centro – 2D/1B 🔑🛋️
+Salida a las 11:00",EDEN-019,"-32.4004, -71.375",,,Migrado WP ID 20473 (15 fotos),/property/casa-en-papudo-sector-el-romeral/
+EDEN-020,Disponible,Venta,Departamento,Venta departamento en Santiago,Quinta Normal,Sector Matucana,2081,UF,,,38,38,2,1,,,,Inmediata,"🏠 Venta: Departamento Amoblado en Santiago Centro – 2D/1B 🔑🛋️
 
 ¿Buscas una propiedad que no requiera más inversión que tu llegada? Este departamento está listo para que lo habites desde el primer día. ✨
 
@@ -856,7 +856,7 @@ A solo 5 minutos a pie de Metro, supermercados 🛒, farmacias 💊 y colegios �
 
 💰 Precio: $85.000.000 (Conversable).
 
-¡No dejes pasar esta oportunidad! Contáctame para más detalles y coordinar una visita:",EDEN-020,"-33.4365, -70.6804",,,Migrado desde WP ID 20302 (14 fotos),/property/venta-departamento-en-santiago/
+¡No dejes pasar esta oportunidad! Contáctame para más detalles y coordinar una visita:",EDEN-020,"-33.4365, -70.6804",,,Migrado WP ID 20302 (14 fotos),/property/venta-departamento-en-santiago/
 EDEN-021,Disponible,Venta,Casa,Casa en venta en Papudo,Papudo,,80000000,CLP,,,140,500,4,2,3,"10 minutos de la playa, Acceso controlado con porton automatico, Agua por Camion aljibe, amplia terraza, Cerca de la playa, Cerca de la playa Papudo, Cerca de Maitencillo, Cerca de papudo, Cerca de Zapallar, Cierre con bulldog, cocina incorporada, Colegio cerca, Condominio con acceso privado",,Inmediata,"🏡 ¡OPORTUNIDAD ÚNICA EN PAPUDO: VENTA DE CASA AMOBLADA Y LISTA 4 DOR Y 2 BAÑOS! 🏡
 
 ¿Buscas una propiedad espaciosa, rodeada de naturaleza y donde solo tengas que traer tus maletas? Descubre esta maravillosa casa en Papudo, emplazada en un entorno natural privilegiado, combinando la tranquilidad del campo con la brisa marina. ¡Se vende completamente amoblada y full equipada!
@@ -900,8 +900,8 @@ Modalidad de venta 📄venta de derechos a través de escritura pública, comuni
 
 📲 ¡No dejes pasar esta increíble oportunidad!
 
-👉 Escríbenos directamente por WhatsApp al +56 9 9410 0285.",EDEN-021,"-32.4746, -71.3702",,,Migrado desde WP ID 20265 (19 fotos),/property/casa-en-papudo-4-dormitorios-2-banos/
-EDEN-022,Disponible,Venta,Parcela,Parcela en los Molles 5000 m2 ruta 5 norte,Los Molles,La Ligua,1592,UF,,,,5000,,,,"Con vista al mar, Factibilidad de luz",,Inmediata,"🚀 ¡𝙊𝙥𝙤𝙧𝙩𝙪𝙣𝙞𝙙𝙖𝙙 𝘾𝙤𝙢𝙚𝙧𝙘𝙞𝙖𝙡 𝙐́𝙣𝙞𝙘𝙖:
+👉 Escríbenos directamente por WhatsApp al +56 9 9410 0285.",EDEN-021,"-32.4746, -71.3702",,,Migrado WP ID 20265 (19 fotos),/property/casa-en-papudo-4-dormitorios-2-banos/
+EDEN-022,Disponible,Venta,Parcela,Parcela en Los Molles · 5.000 m² · Ruta 5 Norte,Los Molles,La Ligua,1592,UF,,,,5000,,,,"Con vista al mar, Factibilidad de luz",,Inmediata,"🚀 ¡𝙊𝙥𝙤𝙧𝙩𝙪𝙣𝙞𝙙𝙖𝙙 𝘾𝙤𝙢𝙚𝙧𝙘𝙞𝙖𝙡 𝙐́𝙣𝙞𝙘𝙖:
 
  
 
@@ -937,7 +937,7 @@ EDEN-022,Disponible,Venta,Parcela,Parcela en los Molles 5000 m2 ruta 5 norte,Los
 
  
 
-📲 𝘼𝙜𝙚𝙣𝙙𝙖 𝙩𝙪 𝙫𝙞𝙨𝙞𝙩𝙖 𝙖𝙦𝙪𝙞́: 𝙝𝙩𝙩𝙥𝙨://𝙬𝙖.𝙢𝙚/56994100285",EDEN-022,"-32.2405, -71.4929",,,Migrado desde WP ID 20243 (6 fotos),/property/parcela-en-los-molles-ruta-5-norte/
+📲 𝘼𝙜𝙚𝙣𝙙𝙖 𝙩𝙪 𝙫𝙞𝙨𝙞𝙩𝙖 𝙖𝙦𝙪𝙞́: 𝙝𝙩𝙩𝙥𝙨://𝙬𝙖.𝙢𝙚/56994100285",EDEN-022,"-32.2405, -71.4929",,,Migrado WP ID 20243 (6 fotos),/property/parcela-en-los-molles-ruta-5-norte/
 EDEN-023,Disponible,Venta,Parcela,Parcela en Los Muermos,Los Muermos,,1347,UF,,,,31000,,,,Factibilidad de luz inmediata,,Inmediata,"🌳 ¡Gran Oportunidad! Propiedad en Venta – 3.1 Hectáreas (Sector Los Muermos)
 
 Esta propiedad ofrece un entorno natural privilegiado y una ubicación estratégica con acceso a servicios básicos.
@@ -970,7 +970,7 @@ Conectividad y Ubicación:
 
 ¿Te interesa conocerla o tienes dudas? ¡Conversemos!
 
-📲 Contáctanos aquí: +569 9410 0285",EDEN-023,,,,Migrado desde WP ID 20235 (9 fotos),/property/parcela-en-los-muermos/
+📲 Contáctanos aquí: +569 9410 0285",EDEN-023,,,,Migrado WP ID 20235 (9 fotos),/property/parcela-en-los-muermos/
 EDEN-024,Disponible,Venta,Parcela,Parcela con casa en Paredones,Paredones,"Ruta I-572, San Pedro de Alcántara",27000000,CLP,,,84,5000,4,2,,"Agua por Camion aljibe, Documentacion al dia",,Inmediata,"Parcela con casa en Paredones
 
 🌲Hermosa parcela de 5000 m2 en Paredones con casa por terminar.
@@ -995,7 +995,7 @@ Ubicada en Condominio Vive paredones
 
  
 
-Agenda tu visita al +569 9410 0285",EDEN-024,"-34.7726, -71.8236",,,Migrado desde WP ID 20225 (37 fotos),/property/parcela-con-casa-en-paredones/
+Agenda tu visita al +569 9410 0285",EDEN-024,"-34.7726, -71.8236",,,Migrado WP ID 20225 (37 fotos),/property/parcela-con-casa-en-paredones/
 EDEN-025,Disponible,Venta,Casa,Venta de casa en Villa Alemana COD 112,Villa Alemana,,3190,UF,,,138,,5,3,1,"cerca de supermercados, cercano a colegios, cocina amoblada, Documentacion al dia",,Inmediata,"🏡 ¡TU PRÓXIMO HOGAR EN VILLA ALEMANA LLAVE EN MANO! 🏡
 
 ¿Buscas una propiedad impecable, espaciosa y lista para mudarte sin gastar un peso en remodelaciones? Esta casa está diseñada al detalle para la vida familiar moderna y el teletrabajo.
@@ -1039,8 +1039,8 @@ EDEN-025,Disponible,Venta,Casa,Venta de casa en Villa Alemana COD 112,Villa Alem
 
 💰 Precio: 3.190 UF (Aprox. $125.000.000 CLP) 💼 Respaldado con gestión integral y total seguridad jurídica durante todo el proceso de compra.
 
-📲 ¡No dejes pasar esta oportunidad! Agenda tu visita hoy mismo al +569 9410 0285",EDEN-025,,,,Migrado desde WP ID 20133 (23 fotos),/property/venta-de-hermosa-casa-en-villa-alemana-cod-112/
-EDEN-026,Disponible,Venta,Casa,2 Cabañas en papudo 4D+2B,Papudo,,1840,UF,,,50,480,4,2,,"Areas verdes, Cerca de la playa Papudo, Cocina americana, Documentacion al dia",,Inmediata,"Hermosa propiedad con dos casas independientes en Papudo.
+📲 ¡No dejes pasar esta oportunidad! Agenda tu visita hoy mismo al +569 9410 0285",EDEN-025,,,,Migrado WP ID 20133 (23 fotos),/property/venta-de-hermosa-casa-en-villa-alemana-cod-112/
+EDEN-026,Disponible,Venta,Casa,2 Cabañas en Papudo · 4D + 2B,Papudo,,1840,UF,,,50,480,4,2,,"Areas verdes, Cerca de la playa Papudo, Cocina americana, Documentacion al dia",,Inmediata,"Hermosa propiedad con dos casas independientes en Papudo.
 
 Hermosa casa vende acogedoras cabañas en comunidad Aire Mar de la comuna de Papudo a 7 minutos de Balneario de Papudo, esta propiedad cuenta con:
 
@@ -1066,15 +1066,15 @@ Valor de venta de la propiedad $75.000.000.-
 
 Agenda tu visita
 
-+56994100285.",EDEN-026,"-32.4747, -71.3729",,,Migrado desde WP ID 19904 (11 fotos),/property/se-vende-hermosa-casa-en-papudo/
-EDEN-027,Disponible,Venta,Terreno,Terreno en viña del mar,Viña del Mar,Gales y Hacienda,5150,UF,,,,4041.25,,,,"cerca de bancos, Cerca de hospitales, Cerca de la playa, cerca de supermercados, cercano a colegios",,Inmediata,"Se vende terreno en Viña del mar – $210.000.000
++56994100285.",EDEN-026,"-32.4747, -71.3729",,,Migrado WP ID 19904 (11 fotos),/property/se-vende-hermosa-casa-en-papudo/
+EDEN-027,Disponible,Venta,Terreno,Terreno en Viña del Mar,Viña del Mar,Gales y Hacienda,5150,UF,,,,4041.25,,,,"cerca de bancos, Cerca de hospitales, Cerca de la playa, cerca de supermercados, cercano a colegios",,Inmediata,"Se vende terreno en Viña del mar – $210.000.000
 
 Terreno en excelente ubicación, cercano al mar y con fácil acceso a una amplia variedad de servicios. En sus alrededores se encuentran colegios, supermercados, hospitales, bancos y tiendas de ropa.
 
 La propiedad cuenta con una superficie total de 4.041,25 m², de los cuales 3.312,25 m² corresponden a superficie útil. Posee rol propio, lo que facilita su transferencia y regularización.
 
-Valor de venta: $210.000.000 CLP",EDEN-027,"25.6865, -80.4313",,,Migrado desde WP ID 19894 (5 fotos),/property/terreno-en-vina-del-mar/
-EDEN-028,Disponible,Venta,Departamento,Departamento en Estacion central.,Estación Central,Obispo Manuel Umana Salinas,1716,UF,,,42,,2,1,,"Balcon con vista despejada, Cocina americana, Conserjeria 27/7",,Inmediata,"Departamento en excelente ubicación – Metro Estación central.
+Valor de venta: $210.000.000 CLP",EDEN-027,"25.6865, -80.4313",,Modalidad: Rol propio,Migrado WP ID 19894 (5 fotos),/property/terreno-en-vina-del-mar/
+EDEN-028,Disponible,Venta,Departamento,Departamento en Estación Central,Estación Central,Sector Metro Ecuador / Las Rejas,1716,UF,,,42,,2,1,,"Balcon con vista despejada, Cocina americana, Conserjeria 27/7",,Inmediata,"Departamento en excelente ubicación – Metro Estación central.
 
 Cómodo y moderno departamento que cuenta con:
 
@@ -1113,7 +1113,7 @@ Cómodo y moderno departamento que cuenta con:
 •
 
 • Conserjería 24/7.
-El departamento se encuentra ubicado en una zona privilegiada, cerca de colegios, supermercados, estaciones de metro, hospitales, parques y diversos servicios que facilitan la vida diaria",EDEN-028,"25.6865, -80.4313",,,Migrado desde WP ID 19871 (17 fotos),/property/departamento-en-estacion-central/
+El departamento se encuentra ubicado en una zona privilegiada, cerca de colegios, supermercados, estaciones de metro, hospitales, parques y diversos servicios que facilitan la vida diaria",EDEN-028,"25.6865, -80.4313",,,Migrado WP ID 19871 (17 fotos),/property/departamento-en-estacion-central/
 EDEN-029,Disponible,Venta,Terreno,Terrenos en Los Molles,Los Molles,La Ligua,13000000,CLP,,,400,400,,,,"Agua por Camion aljibe, Areas verdes, Cerca de papudo, Cerca de Pichicuy, Con vista al mar",,Inmediata,"Terrenos en Sol de los Molles – Vive frente al mar y rodeado de naturaleza
 
 Ubicados a solo 10 minutos de la caleta de pescadores de Pichicuy, estos terrenos te invitan a disfrutar de un entorno privilegiado, ideal para descansar, invertir o comenzar un nuevo estilo de vida.
@@ -1140,7 +1140,7 @@ Adquiere tu terreno en el exclusivo loteo Sol de los Molles, con vista al mar, a
 
 ¡No dejes pasar esta oportunidad única de invertir en tu futuro!
 
-Compra tu terreno hoy mismo y haz de cada amanecer una nueva aventura frente al mar.",EDEN-029,"-32.2403, -71.4932",,,Migrado desde WP ID 19821 (18 fotos),/property/roca-firme-los-molles/
+Compra tu terreno hoy mismo y haz de cada amanecer una nueva aventura frente al mar.",EDEN-029,"-32.2403, -71.4932",,,Migrado WP ID 19821 (18 fotos),/property/roca-firme-los-molles/
 EDEN-030,Disponible,Venta,Casa,Casa en la playa,Papudo,Ruta E-30-F,49000000,CLP,,,36,450,2,1,,"A dos horas de Santiago, Agua por Camion aljibe, Areas verdes, Casa de 36M2, Cerca de los molles, Cerca de Maitencillo, Cerca de Zapallar, Casa en la playa",,Inmediata,"• Terreno que cuenta con 450M2
 
 • La casa cuenta con 36M2
@@ -1155,7 +1155,7 @@ EDEN-030,Disponible,Venta,Casa,Casa en la playa,Papudo,Ruta E-30-F,49000000,CLP,
 
 • 2 piezas
 
-• Terreno plano",EDEN-030,"25.6865, -80.4313",,,Migrado desde WP ID 19742 (9 fotos),/property/casa-en-la-playa/
+• Terreno plano",EDEN-030,"25.6865, -80.4313",,,Migrado WP ID 19742 (9 fotos),/property/casa-en-la-playa/
 EDEN-031,Disponible,Venta,Proyecto / Loteo,Proyecto Mirador Del Valle,Papudo,Los pescadores,859,UF,,,1000,1000,,,,"1000M2, Agua por Camion aljibe, Areas verdes, Factibilidad de luz",,Inmediata,"Proyecto Mirador Del Valle
 
 Es un proyecto con un hermoso entorno natural, el cual está ubicado en la V región, comuna de Punchuncavi, a solo minutos de diferentes balnearios como playa Quirilluca, playa Los Tebos, playa La Luna y parque ecológico el Quillay.
@@ -1180,7 +1180,7 @@ Características
 
 invierte bien, invierte en bien raíz.
 
-Contacto al +56994100285",EDEN-031,"-32.7244, -71.4635",,,Migrado desde WP ID 19563 (6 fotos),/property/proyecto-mirador-del-valle/
+Contacto al +56994100285",EDEN-031,"-32.7244, -71.4635",,Modalidad: Rol propio,Migrado WP ID 19563 (6 fotos),/property/proyecto-mirador-del-valle/
 EDEN-032,Disponible,Venta,Casa,Venta de hermosa casa en Papudo,Papudo,E-30-F,1790,UF,,,120,500,3,2,,"cama de 2 plaza, cocina amoblada, Condominio con acceso privado, Estanques de agua bajo tierra de 2400 litros",,Inmediata,"Hermosa casa en Papudo
 
 Construidos 120 M2
@@ -1195,13 +1195,13 @@ La casa incluye, un closet, una cama de 2 plazas, todas las ventanas con cortina
 
 Venta por cesión de derechos, estos inscritos en el Conservador de bienes raíces.
 
-Pago solo contado.",EDEN-032,"-32.476, -71.3714",,,Migrado desde WP ID 19433 (7 fotos),/property/venta-de-hermosa-casa-en-papudo/
-EDEN-033,Disponible,Venta,Casa,Venta de propiedad en Papudo,Papudo,E-30-F él tome,1300,UF,,,440,440,2,2,,"2 terrazas, a 7 minutos del balneario, bencineras a 25 minutos de Zapallar, centro medico cerca, comedor con cocina americana, estanque de agua de 6000 mil litros",,Inmediata,"Hermosa casa en Papudo, a 7 minutos del balneario, centro médico, farmacias, bencineras a 25 minutos de zapallar.
+Pago solo contado.",EDEN-032,"-32.476, -71.3714",,Modalidad: Cesión de derechos,Migrado WP ID 19433 (7 fotos),/property/venta-de-hermosa-casa-en-papudo/
+EDEN-033,Disponible,Venta,Casa,Venta de propiedad en Papudo,Papudo,Sector El Tomé,1300,UF,,,440,440,2,2,,"2 terrazas, a 7 minutos del balneario, bencineras a 25 minutos de Zapallar, centro medico cerca, comedor con cocina americana, estanque de agua de 6000 mil litros",,Inmediata,"Hermosa casa en Papudo, a 7 minutos del balneario, centro médico, farmacias, bencineras a 25 minutos de zapallar.
 
 Cuenta con 440 M2, 90 construidos, distribuidos en 2 terrazas, comedor con cocina americana, 2 habitaciones, 2 baños, habitación principal con baño privado y walking closet muy amplio, estanque de agua de 6000 mil litros, bodega, patio con un pequeño cobertizo, se entrega con algunos artefactos, pasaje cerrado.
 
-Aprovecha la oportunidad de adquirir esta acogedora propiedad.",EDEN-033,"-32.4862, -71.3803",,,Migrado desde WP ID 19423 (9 fotos),/property/venta-de-propiedad-en-papudo/
-EDEN-034,Disponible,Venta,Departamento,Departamento en Papudo.,Papudo,Punta puyai,5400,UF,,,58,,2,2,,"a pasos de la playa, Agua potable, amplia terraza, cocina incorporada, Con vista al mar, Departamento en Papudo",,Inmediata,"Se vende hermoso departamento en sector Punta Puyai.
+Aprovecha la oportunidad de adquirir esta acogedora propiedad.",EDEN-033,"-32.4862, -71.3803",,,Migrado WP ID 19423 (9 fotos),/property/venta-de-propiedad-en-papudo/
+EDEN-034,Disponible,Venta,Departamento,Departamento en Papudo · Punta Puyai,Papudo,Punta Puyai,5400,UF,,,58,,2,2,,"a pasos de la playa, Agua potable, amplia terraza, cocina incorporada, Con vista al mar, Departamento en Papudo",,Inmediata,"Se vende hermoso departamento en sector Punta Puyai.
 
 Con la mejor vista hacia el balneario de Papudo, en exclusivo condominio. Seguridad las 24 hrs a 300 metros de la play, hermosos paisajes a su alrededor.
 
@@ -1257,8 +1257,8 @@ Areas comunes:
 
 • Se vende amoblado.
 
-Valor: 5.400 UF.",EDEN-034,"-32.4982, -71.436",,,Migrado desde WP ID 19376 (10 fotos),/property/departamento-en-papudo/
-EDEN-035,Disponible,Venta,Proyecto / Loteo,Proyecto Pinamar en Puchuncavi,Puchuncaví,Los Pescadores,368,UF,,,1000,1000,,,,"1000 M2, Agua por Camion aljibe, Areas verdes, Caminos compactados y tratados, Cerca de Horcon, Cerca de la playa los Tebo, Cerca de Maitencillo, Cerca de Quintero, Cerca de Zapallar",,Inmediata,"Hermoso proyecto en Puchuncavi Rodeado de naturaleza, cercano a hermosas playas y con muy buena conectividad,
+Valor: 5.400 UF.",EDEN-034,"-32.4982, -71.436",,,Migrado WP ID 19376 (10 fotos),/property/departamento-en-papudo/
+EDEN-035,Disponible,Venta,Proyecto / Loteo,Proyecto Pinamar en Puchuncaví,Puchuncaví,Los Pescadores,368,UF,,,1000,1000,,,,"1000 M2, Agua por Camion aljibe, Areas verdes, Caminos compactados y tratados, Cerca de Horcon, Cerca de la playa los Tebo, Cerca de Maitencillo, Cerca de Quintero, Cerca de Zapallar",,Inmediata,"Hermoso proyecto en Puchuncavi Rodeado de naturaleza, cercano a hermosas playas y con muy buena conectividad,
 
 Cercano a playas como Horcon, Quintero, playa los Tabo, Maitencillo, Zapallar.
 
@@ -1284,8 +1284,8 @@ Valor $15.000.000
 
 • Modalidad de venta por acciones
 
-Agenda tu visita.",EDEN-035,"-32.7245, -71.4616",,,Migrado desde WP ID 19364 (16 fotos),/property/proyecto-pinamar-en-pucuncavi/
-EDEN-036,Disponible,Venta,Proyecto / Loteo,Condominio campo valle,La Ligua,E-255,638,UF,,,600,600,,,,"Agua por cañeria, Bancos cerca, Colegio cerca",,Inmediata,"Hermoso proyecto condominio Campo valle
+Agenda tu visita.",EDEN-035,"-32.7245, -71.4616",,,Migrado WP ID 19364 (16 fotos),/property/proyecto-pinamar-en-pucuncavi/
+EDEN-036,Disponible,Venta,Proyecto / Loteo,Condominio Campo Valle,La Ligua,E-255,638,UF,,,600,600,,,,"Agua por cañeria, Bancos cerca, Colegio cerca",,Inmediata,"Hermoso proyecto condominio Campo valle
 
 Ubicado en la comuna de la Ligua en la localidad de Valle Hermoso.
 
@@ -1317,8 +1317,8 @@ A pasos de supermercados, colegios, hospitales, bancos, grandes tiendas y todo l
 
 Aprovecha ya que son pocas unidades disponibles.
 
-¡Que esperas, agenda tu visita!.",EDEN-036,"-32.4304, -71.2286",,,Migrado desde WP ID 19317 (8 fotos),/property/condominio-campo-valle/
-EDEN-037,Disponible,Venta,Parcela,Parcela de 5000 M2 en Pichicuy,Pichicuy,La Ligua,54000000,CLP,,,5000,5000,,,,"Acceso controlado con porton automatico, Acceso privado al mar, Caminos compactados y tratados, Factibilidad de luz inmediata",,Inmediata,"Hermosa Parcela de 5000 M2, a solo dos horas de Santiago ubicada en recinto con acceso controlado de parcelas, cuenta con acceso directo y privado al mar.
+¡Que esperas, agenda tu visita!.",EDEN-036,"-32.4304, -71.2286",,Modalidad: Rol propio,Migrado WP ID 19317 (8 fotos),/property/condominio-campo-valle/
+EDEN-037,Disponible,Venta,Parcela,Parcela de 5.000 m² en Pichicuy,Pichicuy,La Ligua,54000000,CLP,,,5000,5000,,,,"Acceso controlado con porton automatico, Acceso privado al mar, Caminos compactados y tratados, Factibilidad de luz inmediata",,Inmediata,"Hermosa Parcela de 5000 M2, a solo dos horas de Santiago ubicada en recinto con acceso controlado de parcelas, cuenta con acceso directo y privado al mar.
 
 Características.
 
@@ -1346,8 +1346,8 @@ Características.
 
 • Caminos compactados y tratados.
 
-»Tu paraíso privado te espera. Invierte en una parcela frente al mar y disfruta cada amanecer.»",EDEN-037,"-32.3126, -71.4612",,,Migrado desde WP ID 19305 (15 fotos),/property/parcela-en-huaquen-del-mar/
-EDEN-038,Disponible,Venta,Terreno,Terrenos en los Molles.,Los Molles,Ruta 5 Norte,10800000,CLP,,,400,400,,,,"Acceso privado al fundo, Agua por Camion aljibe, Areas verdes, Con vista al mar, Factibilidad de luz, Factibilidad de Pozo, Factibilidad inmediata de luz",,Inmediata,"Terrenos planos con vista al mar.
+»Tu paraíso privado te espera. Invierte en una parcela frente al mar y disfruta cada amanecer.»",EDEN-037,"-32.3126, -71.4612",,,Migrado WP ID 19305 (15 fotos),/property/parcela-en-huaquen-del-mar/
+EDEN-038,Disponible,Venta,Terreno,Terrenos en Los Molles,Los Molles,Ruta 5 Norte,10800000,CLP,,,400,400,,,,"Acceso privado al fundo, Agua por Camion aljibe, Areas verdes, Con vista al mar, Factibilidad de luz, Factibilidad de Pozo, Factibilidad inmediata de luz",,Inmediata,"Terrenos planos con vista al mar.
 
 •
 
@@ -1447,8 +1447,8 @@ Turismo.
 
 • Toda la documentación legal está en regla.
 
-»¡No dejes pasar la oportunidad de invertir en tu futuro y disfrutar de la vida frente al mar! Compra tu terreno en la playa hoy mismo y haz de cada amanecer una nueva aventura.»",EDEN-038,"-32.2546, -71.4784",,,Migrado desde WP ID 19262 (14 fotos),/property/terrenos-en-los-molles/
-EDEN-039,Disponible,Venta,Terreno,Terrenos En Huaquen,Huaquén,Los Quillayes,1900000,CLP,,,400,400,,,,"15 Min Caleta de Pescadores Pichicuy, 15 Min Club Surf Pichicuy, 15 Min de Playa Pichicuy, 15 Min Humedal de Pichicuy, 15 Min Pesca Libre en Pichicuy, 25 Min de Playa los Molles, 30 Min de Bares, Restaurantes, Hoteles Papudo, 30 Min de Playa de Papudo, Acceso privado al fundo, Agua por Camion aljibe, Areas verdes, Bencineras a 25 Min, Centro Urbano a 25 Min, Factibilidad de luz",,Inmediata,"»¡Tu Paraíso en la Playa te Espera! Terrenos Exclusivos Cerca del Mar»
+»¡No dejes pasar la oportunidad de invertir en tu futuro y disfrutar de la vida frente al mar! Compra tu terreno en la playa hoy mismo y haz de cada amanecer una nueva aventura.»",EDEN-038,"-32.2546, -71.4784",,,Migrado WP ID 19262 (14 fotos),/property/terrenos-en-los-molles/
+EDEN-039,Disponible,Venta,Terreno,Terrenos en Huaquén,Huaquén,Los Quillayes,1900000,CLP,,,400,400,,,,"15 Min Caleta de Pescadores Pichicuy, 15 Min Club Surf Pichicuy, 15 Min de Playa Pichicuy, 15 Min Humedal de Pichicuy, 15 Min Pesca Libre en Pichicuy, 25 Min de Playa los Molles, 30 Min de Bares, Restaurantes, Hoteles Papudo, 30 Min de Playa de Papudo, Acceso privado al fundo, Agua por Camion aljibe, Areas verdes, Bencineras a 25 Min, Centro Urbano a 25 Min, Factibilidad de luz",,Inmediata,"»¡Tu Paraíso en la Playa te Espera! Terrenos Exclusivos Cerca del Mar»
 
 Fundo Los Quillayes
 
@@ -1558,4 +1558,4 @@ TURISMO
 
 •
 
-• Vende Sociedad, se entrega toda la Documentación Legal.",EDEN-039,"-32.3202, -71.3665",,,Migrado desde WP ID 19182 (16 fotos),/property/terrenos-en-huaquen/
+• Vende Sociedad, se entrega toda la Documentación Legal.",EDEN-039,"-32.3202, -71.3665",,,Migrado WP ID 19182 (16 fotos),/property/terrenos-en-huaquen/
