@@ -184,11 +184,12 @@ export function getUniqueOperations(properties: Property[]): string[] {
 }
 
 /**
- * Genera el enlace contextual de WhatsApp con codigo [EDEN-XXX]
- * preparado para que el futuro Agente de IA identifique la ficha al instante.
+ * Genera el enlace contextual de WhatsApp usando el enlace unico de la ficha
+ * (sin mostrar codigos internos EDEN-XXX al cliente; el Agente IA identifica
+ * la propiedad por su URL/slug exacto).
  */
 export function buildPropertyWhatsAppUrl(p: Property): string {
   const priceLabel = formatPrimaryPrice(p.precio, p.moneda, p.precioUnidad);
-  const msg = `Hola Eden Propiedades, vi la propiedad [${p.id}] ${p.titulo} (${priceLabel} - ${p.comuna}) en ${SITE.url}/propiedad/${p.slug} y me gustaría recibir más información o coordinar una visita.`;
+  const msg = `Hola Eden Propiedades, vi esta propiedad en su web: ${p.titulo} (${priceLabel} · ${p.comuna}) ${SITE.url}/propiedad/${p.slug} y me gustaría recibir más información o coordinar una visita.`;
   return buildWhatsAppUrl(msg);
 }

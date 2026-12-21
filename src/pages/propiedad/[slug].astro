@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PropertyCard from '../../components/PropertyCard.astro';
 import PropertyGallery from '../../components/PropertyGallery.astro';
 import { SITE, withBase } from '../../config/site';
+import { parseCommercialDescription } from '../../lib/formatDescription';
 import { buildPropertyWhatsAppUrl, getProperties } from '../../lib/properties';
 import { formatEquivalentPrice, formatNumberCL, formatPrimaryPrice, getUfValue } from '../../lib/uf';
 import type { Property } from '../../lib/types';
@@ -26,17 +27,28 @@ const uf = await getUfValue();
 const primaryPrice = formatPrimaryPrice(property.precio, property.moneda, property.precioUnidad);
 const eqPrice = formatEquivalentPrice(property.precio, property.moneda, uf.valor, property.precioUnidad);
 const waUrl = buildPropertyWhatsAppUrl(property);
+const shareWaUrl = `https://wa.me/?text=${encodeURIComponent(`Mira esta propiedad de Eden Propiedades: ${property.titulo} (${primaryPrice} · ${property.comuna}) ${SITE.url}/propiedad/${property.slug}`)}`;
 
-const paragraphs = property.descripcion
-  .split(/\n{2,}/)
-  .map((p) => p.trim())
-  .filter(Boolean);
+const descriptionBlocks = parseCommercialDescription(property.descripcion);
+
+const isDepto = property.tipo.toLowerCase() === 'departamento';
+const showDistinctLand =
+  property.m2Terreno !== null &&
+  !isDepto &&
+  property.m2Terreno !== property.m2Construidos;
+
+const priceInUf =
+  property.operacion === 'Venta' && property.precio > 0
+    ? property.moneda === 'UF'
+      ? property.precio
+      : property.precio / uf.valor
+    : 0;
 
 const similar = allProperties
   .filter((p) => p.id !== property.id && (p.comuna === property.comuna || p.tipo === property.tipo))
   .slice(0, 3);
 
-const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna} (${primaryPrice}). ${property.dormitorios ? `${property.dormitorios} dormitorios, ` : ''}${property.banos ? `${property.banos} baños, ` : ''}${property.m2Construidos ? `${property.m2Construidos} m² construidos.` : ''} Consulta con Eden Propiedades.`;
+const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna} (${primaryPrice}). ${property.dormitorios ? `${property.dormitorios} dormitorios, ` : ''}${property.banos ? `${property.banos} baños, ` : ''}${property.m2Construidos ? `${property.m2Construidos} m².` : ''} Consulta con Eden Propiedades.`;
 ---
 
 <BaseLayout
@@ -56,7 +68,7 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
   )}
 
   <article class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
-    <!-- Breadcrumbs -->
+    <!-- Breadcrumbs (sin codigos internos) -->
     <nav class="text-xs text-neutral-500 mb-6 flex flex-wrap items-center gap-1.5" aria-label="Ruta de navegación">
       <a href={withBase('/')} class="hover:text-eden-800">Inicio</a>
       <span>/</span>
@@ -66,11 +78,11 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
         {property.comuna}
       </a>
       <span>/</span>
-      <span class="text-neutral-800 font-medium">{property.id}</span>
+      <span class="text-neutral-800 font-medium truncate max-w-[260px]">{property.titulo}</span>
     </nav>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      <!-- Columna izquierda: Galeria + Detalles + Mapa -->
+      <!-- Columna izquierda: Galeria + Detalles + Descripcion editorial + Mapa -->
       <div class="lg:col-span-8 space-y-8">
         <PropertyGallery fotos={property.fotos} titulo={property.titulo} />
 
@@ -106,26 +118,26 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
             )}
             {property.m2Construidos !== null && (
               <div class="p-3.5 rounded-xl bg-sand-50">
-                <span class="block text-xs text-neutral-500">Superficie construida</span>
+                <span class="block text-xs text-neutral-500">{isDepto ? 'Superficie total' : 'Superficie construida'}</span>
                 <strong class="text-sm text-eden-950">{formatNumberCL(property.m2Construidos)} m²</strong>
               </div>
             )}
-            {property.m2Terreno !== null && (
+            {showDistinctLand && (
               <div class="p-3.5 rounded-xl bg-sand-50">
                 <span class="block text-xs text-neutral-500">Superficie terreno</span>
-                <strong class="text-sm text-eden-950">{formatNumberCL(property.m2Terreno)} m²</strong>
+                <strong class="text-sm text-eden-950">{formatNumberCL(property.m2Terreno!)} m²</strong>
               </div>
             )}
             {property.gastosComunesClp !== null && (
               <div class="p-3.5 rounded-xl bg-sand-50">
                 <span class="block text-xs text-neutral-500">Gastos comunes</span>
-                <strong class="text-sm text-eden-950">CLP {formatNumberCL(property.gastosComunesClp)}</strong>
+                <strong class="text-sm text-eden-950">${formatNumberCL(property.gastosComunesClp)}</strong>
               </div>
             )}
             {property.contribucionesClp !== null && (
               <div class="p-3.5 rounded-xl bg-sand-50">
                 <span class="block text-xs text-neutral-500">Contribuciones</span>
-                <strong class="text-sm text-eden-950">CLP {formatNumberCL(property.contribucionesClp)}</strong>
+                <strong class="text-sm text-eden-950">${formatNumberCL(property.contribucionesClp)}</strong>
               </div>
             )}
             {property.mascotas && (
@@ -162,22 +174,99 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
           )}
         </div>
 
-        <!-- Descripcion -->
+        <!-- Descripcion editorial automaticamente limpia y alineada -->
         <div class="bg-white rounded-2xl border border-sand-200 p-6 sm:p-8">
-          <h2 class="text-xl font-bold text-eden-950 mb-4">Descripción de la propiedad</h2>
-          <div class="space-y-3 text-sm sm:text-base text-neutral-700 leading-relaxed whitespace-pre-line">
-            {paragraphs.length > 0 ? (
-              paragraphs.map((p) => <p>{p}</p>)
+          <h2 class="text-xl font-bold text-eden-950 mb-5">Descripción de la propiedad</h2>
+          <div class="space-y-4 text-sm sm:text-base text-neutral-700 leading-relaxed max-w-3xl">
+            {descriptionBlocks.length > 0 ? (
+              descriptionBlocks.map((block) => {
+                if (block.type === 'heading') {
+                  return (
+                    <h3 class="pt-2 text-base font-bold text-eden-900 border-b border-sand-100 pb-1.5">
+                      {block.text}
+                    </h3>
+                  );
+                }
+                if (block.type === 'list') {
+                  return (
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 py-1">
+                      {block.items.map((item) => (
+                        <li class="flex items-start gap-2.5 text-sm text-neutral-700">
+                          <span class="mt-0.5 text-eden-700 font-bold shrink-0">✓</span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                }
+                return <p>{block.text}</p>;
+              })
             ) : (
               <p>Contáctanos por WhatsApp para recibir la ficha completa y coordinar una visita a esta propiedad.</p>
             )}
           </div>
           {property.observacionesPublicas && (
-            <div class="mt-5 p-4 rounded-xl bg-eden-50 border border-eden-100 text-sm text-eden-900">
+            <div class="mt-6 p-4 rounded-xl bg-eden-50 border border-eden-100 text-sm text-eden-900">
               <strong>Observaciones:</strong> {property.observacionesPublicas}
             </div>
           )}
         </div>
+
+        <!-- Calculadora referencial de dividendo (plegable, solo Venta) -->
+        {priceInUf >= 500 && (
+          <details class="bg-white rounded-2xl border border-sand-200 p-6 group">
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-4">
+              <div>
+                <h2 class="text-lg font-bold text-eden-950">Simulador referencial de dividendo</h2>
+                <p class="text-xs text-neutral-500 mt-0.5">Estima una cuota mensual aproximada según pie y plazo.</p>
+              </div>
+              <span class="text-xs font-semibold text-eden-800 px-3 py-1.5 rounded-lg bg-eden-50 group-open:hidden">
+                Simular ↓
+              </span>
+              <span class="text-xs font-semibold text-neutral-500 px-3 py-1.5 rounded-lg bg-sand-100 hidden group-open:inline">
+                Ocultar ↑
+              </span>
+            </summary>
+
+            <div class="mt-5 pt-5 border-t border-sand-100 space-y-4" id="mortgage-calc" data-price-uf={priceInUf.toFixed(2)} data-uf-clp={uf.valor}>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="mc-pie" class="block text-xs font-semibold text-neutral-600 mb-1">Pie (%)</label>
+                  <select id="mc-pie" class="w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-sm">
+                    <option value="10">10% pie</option>
+                    <option value="20" selected>20% pie</option>
+                    <option value="30">30% pie</option>
+                    <option value="40">40% pie</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="mc-years" class="block text-xs font-semibold text-neutral-600 mb-1">Plazo (años)</label>
+                  <select id="mc-years" class="w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-sm">
+                    <option value="15">15 años</option>
+                    <option value="20" selected>20 años</option>
+                    <option value="25">25 años</option>
+                    <option value="30">30 años</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="mc-rate" class="block text-xs font-semibold text-neutral-600 mb-1">Tasa anual ref. (UF + %)</label>
+                  <input id="mc-rate" type="number" step="0.1" min="2" max="10" value="4.8" class="w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-sm" />
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-eden-50 border border-eden-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="block text-xs text-eden-800 font-medium">Dividendo mensual estimado (sin seguros)</span>
+                  <strong id="mc-output" class="text-xl font-bold text-eden-950">—</strong>
+                </div>
+                <span id="mc-detail" class="text-xs text-neutral-600"></span>
+              </div>
+              <p class="text-[11px] text-neutral-500">
+                Cálculo estrictamente referencial basado en UF ${formatNumberCL(uf.valor, 2)}. No constituye oferta ni aprobación de crédito hipotecario.
+              </p>
+            </div>
+          </details>
+        )}
 
         <!-- Mapa referencial de zona (sin exponer direccion exacta) -->
         {property.coordenadas && (
@@ -200,21 +289,21 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
         )}
       </div>
 
-      <!-- Columna derecha sticky: Precio y Contacto WhatsApp contextual -->
+      <!-- Columna derecha sticky: Precio y Contacto WhatsApp -->
       <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
         <div class="bg-white rounded-2xl border border-sand-200 p-6 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <span class="px-3 py-1 rounded-full bg-eden-900 text-white text-xs font-semibold">
-                {property.operacion}
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-3 py-1 rounded-full bg-eden-900 text-white text-xs font-semibold">
+              {property.operacion}
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-sand-100 text-eden-950 text-xs font-medium">
+              {property.tipo}
+            </span>
+            {property.modalidadLegal && (
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold">
+                {property.modalidadLegal}
               </span>
-              {property.modalidadLegal && (
-                <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold">
-                  {property.modalidadLegal}
-                </span>
-              )}
-            </div>
-            <span class="font-mono text-xs text-neutral-500">Cód. {property.id}</span>
+            )}
           </div>
 
           <p class="mt-4 text-xs font-semibold uppercase tracking-wider text-gold-600">
@@ -249,17 +338,27 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
               Llamar: {SITE.whatsappDisplay}
             </a>
 
-            <button
-              id="copy-link-btn"
-              type="button"
-              class="w-full inline-flex items-center justify-center gap-2 border border-sand-200 hover:bg-sand-50 text-neutral-700 font-medium py-2.5 px-4 rounded-xl transition-colors text-xs cursor-pointer"
-            >
-              🔗 Copiar enlace de esta ficha
-            </button>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <a
+                href={shareWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1.5 border border-sand-200 hover:bg-sand-50 text-neutral-700 font-medium py-2.5 px-3 rounded-xl transition-colors text-xs"
+              >
+                📤 Compartir
+              </a>
+              <button
+                id="copy-link-btn"
+                type="button"
+                class="inline-flex items-center justify-center gap-1.5 border border-sand-200 hover:bg-sand-50 text-neutral-700 font-medium py-2.5 px-3 rounded-xl transition-colors text-xs cursor-pointer"
+              >
+                🔗 Copiar enlace
+              </button>
+            </div>
           </div>
 
           <p class="mt-4 text-[11px] text-neutral-500 leading-relaxed">
-            Al hacer clic en WhatsApp se incluirá automáticamente el código <strong>{property.id}</strong> para responderte más rápido.
+            Al escribirnos por WhatsApp se envía automáticamente el enlace exacto de esta propiedad para atenderte más rápido.
           </p>
         </div>
 
@@ -291,14 +390,44 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
     copyBtn?.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(window.location.href);
-        copyBtn.textContent = '✓ Enlace copiado';
+        copyBtn.textContent = '✓ Copiado';
         setTimeout(() => {
-          copyBtn.textContent = '🔗 Copiar enlace de esta ficha';
+          copyBtn.textContent = '🔗 Copiar enlace';
         }, 2500);
       } catch {
         // fallback silencioso
       }
     });
+
+    // Calculadora referencial de dividendo
+    const calcBox = document.getElementById('mortgage-calc');
+    if (calcBox) {
+      const priceUf = Number(calcBox.getAttribute('data-price-uf') || 0);
+      const ufClp = Number(calcBox.getAttribute('data-uf-clp') || 41598);
+      const elPie = document.getElementById('mc-pie') as HTMLSelectElement | null;
+      const elYears = document.getElementById('mc-years') as HTMLSelectElement | null;
+      const elRate = document.getElementById('mc-rate') as HTMLInputElement | null;
+      const elOut = document.getElementById('mc-output');
+      const elDet = document.getElementById('mc-detail');
+
+      const recalc = () => {
+        const piePct = Number(elPie?.value || 20) / 100;
+        const years = Number(elYears?.value || 20);
+        const annualRate = Number(elRate?.value || 4.8) / 100;
+        const principalUf = priceUf * (1 - piePct);
+        const n = years * 12;
+        const r = annualRate / 12;
+        const pmtUf = r > 0 ? (principalUf * (r * Math.pow(1 + r, n))) / (Math.pow(1 + r, n) - 1) : principalUf / n;
+        const pmtClp = Math.round((pmtUf * ufClp) / 1000) * 1000;
+        const fmt = (v: number, d = 0) => new Intl.NumberFormat('es-CL', { maximumFractionDigits: d }).format(v);
+        if (elOut) elOut.textContent = `$${fmt(pmtClp)} / mes`;
+        if (elDet) elDet.textContent = `≈ UF ${fmt(pmtUf, 1)} · Crédito UF ${fmt(Math.round(principalUf))}`;
+      };
+
+      [elPie, elYears, elRate].forEach((el) => el?.addEventListener('input', recalc));
+      [elPie, elYears, elRate].forEach((el) => el?.addEventListener('change', recalc));
+      recalc();
+    }
   </script>
 
   {property.coordenadas && (
