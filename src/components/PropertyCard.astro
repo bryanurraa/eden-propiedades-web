@@ -7,114 +7,127 @@ import { formatEquivalentPrice, formatNumberCL, formatPrimaryPrice } from '../li
 interface Props {
   property: Property;
   ufValue: number;
+  eager?: boolean;
 }
 
-const { property, ufValue } = Astro.props;
+const { property, ufValue, eager = false } = Astro.props;
 const primaryPrice = formatPrimaryPrice(property.precio, property.moneda, property.precioUnidad);
 const eqPrice = formatEquivalentPrice(property.precio, property.moneda, ufValue, property.precioUnidad);
 const cover = withBase(property.fotoPortada || '/images/hero-papudo.jpg');
 const detailHref = withBase(`/propiedad/${property.slug}`);
 const waHref = buildPropertyWhatsAppUrl(property);
+const priceClpValue =
+  property.precio > 0
+    ? property.moneda === 'UF'
+      ? Math.round(property.precio * ufValue)
+      : Math.round(property.precio)
+    : 0;
 
 const isDepto = property.tipo.toLowerCase() === 'departamento';
 const showDistinctLand =
   property.m2Terreno !== null &&
   !isDepto &&
   property.m2Terreno !== property.m2Construidos;
+
+const metrics: string[] = [];
+if (property.dormitorios !== null) metrics.push(`${property.dormitorios} dorm.`);
+if (property.banos !== null) metrics.push(`${property.banos} baños`);
+if (property.m2Construidos !== null) {
+  metrics.push(`${formatNumberCL(property.m2Construidos)} ${isDepto ? 'm²' : 'm² const.'}`);
+}
+if (showDistinctLand && property.m2Terreno !== null) {
+  metrics.push(`${formatNumberCL(property.m2Terreno)} m² terr.`);
+}
 ---
 
-<article class="group bg-white rounded-2xl overflow-hidden border border-sand-200/90 shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
-  <a href={detailHref} class="relative block aspect-[4/3] overflow-hidden bg-sand-100">
-    <img
-      src={cover}
-      alt={property.titulo}
-      loading="lazy"
-      decoding="async"
-      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-    />
-    <div class="absolute inset-x-0 top-0 p-3 flex items-start justify-between gap-2">
-      <div class="flex flex-wrap gap-1.5">
-        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-eden-900/90 text-white backdrop-blur-xs">
-          {property.operacion}
-        </span>
-        <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-white/90 text-eden-950 backdrop-blur-xs">
-          {property.tipo}
-        </span>
-        {property.estado === 'Reservada' && (
-          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-600 text-white">
-            Reservada
-          </span>
-        )}
-      </div>
-      {property.fotos.length > 1 && (
-        <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-black/55 text-white backdrop-blur-xs">
-          📷 {property.fotos.length}
+<article class="group bg-white rounded-md overflow-hidden border border-sand-200 hover:border-sand-300 transition-colors flex flex-col">
+  <div class="relative aspect-[4/3] overflow-hidden bg-sand-100">
+    <a href={detailHref} class="block w-full h-full">
+      <img
+        src={cover}
+        alt={`${property.titulo} en ${property.comuna}`}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+      />
+    </a>
+
+    <!-- Estado y operacion sobrios -->
+    <div class="absolute top-3 left-3 flex items-center gap-1.5 pointer-events-none">
+      <span class="px-2.5 py-1 rounded-sm text-[11px] font-medium tracking-wide bg-eden-950/88 text-white">
+        {property.operacion}
+      </span>
+      {property.estado === 'Reservada' && (
+        <span class="px-2.5 py-1 rounded-sm text-[11px] font-medium bg-amber-700/95 text-white">
+          Reservada
         </span>
       )}
     </div>
+
+    <!-- Boton discreto de favorito -->
+    <button
+      type="button"
+      data-fav-toggle={property.id}
+      aria-label={`Guardar ${property.titulo} en favoritos`}
+      aria-pressed="false"
+      class="absolute top-3 right-3 w-8 h-8 rounded-sm bg-white/88 hover:bg-white text-ink-600 hover:text-eden-900 flex items-center justify-center transition-colors cursor-pointer"
+      title="Guardar propiedad"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+      </svg>
+    </button>
+
     {property.modalidadLegal && (
-      <div class="absolute bottom-2.5 right-3">
-        <span class="px-2.5 py-0.5 rounded-md bg-amber-950/75 text-amber-100 text-[10px] font-semibold backdrop-blur-xs">
+      <div class="absolute bottom-2.5 left-3 pointer-events-none">
+        <span class="px-2 py-0.5 rounded-sm bg-ink-950/75 text-sand-100 text-[11px] font-medium">
           {property.modalidadLegal}
         </span>
       </div>
     )}
-  </a>
+  </div>
 
   <div class="p-5 flex-1 flex flex-col">
-    <div class="mb-2">
-      <p class="text-xs font-semibold uppercase tracking-wider text-gold-600">
-        {property.comuna}{property.sector ? ` · ${property.sector}` : ''}
+    <p class="text-xs text-ink-500">
+      {property.comuna}{property.sector ? ` · ${property.sector}` : ''} · {property.tipo}
+    </p>
+
+    <a href={detailHref} class="block mt-1.5">
+      <h3 class="font-heading text-base font-semibold text-ink-950 group-hover:text-eden-800 transition-colors line-clamp-2 leading-snug">
+        {property.titulo}
+      </h3>
+    </a>
+
+    <div class="mt-3 mb-4">
+      <div class="text-xl font-semibold text-eden-950 tabular-nums">{primaryPrice}</div>
+      {eqPrice && <div class="text-xs text-ink-500 mt-0.5 tabular-nums">{eqPrice}</div>}
+    </div>
+
+    {metrics.length > 0 && (
+      <p class="mt-auto pt-3.5 border-t border-sand-100 text-xs text-ink-600 tabular-nums">
+        {metrics.join(' · ')}
       </p>
-      <a href={detailHref} class="block mt-1">
-        <h3 class="text-base font-bold text-neutral-900 group-hover:text-eden-800 transition-colors line-clamp-2 leading-snug">
-          {property.titulo}
-        </h3>
-      </a>
-    </div>
+    )}
 
-    <div class="mt-1 mb-4">
-      <div class="text-xl font-bold text-eden-900">{primaryPrice}</div>
-      {eqPrice && <div class="text-xs text-neutral-500 mt-0.5">{eqPrice}</div>}
-    </div>
-
-    <div class="mt-auto pt-3.5 border-t border-sand-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-neutral-600">
-      {property.dormitorios !== null && (
-        <span class="inline-flex items-center gap-1" title="Dormitorios">
-          <strong class="text-neutral-900">{property.dormitorios}</strong> dorm.
-        </span>
-      )}
-      {property.banos !== null && (
-        <span class="inline-flex items-center gap-1" title="Baños">
-          <strong class="text-neutral-900">{property.banos}</strong> baños
-        </span>
-      )}
-      {property.m2Construidos !== null && (
-        <span class="inline-flex items-center gap-1" title={isDepto ? 'Superficie' : 'Superficie construida'}>
-          <strong class="text-neutral-900">{formatNumberCL(property.m2Construidos)}</strong> {isDepto ? 'm²' : 'm² const.'}
-        </span>
-      )}
-      {showDistinctLand && (
-        <span class="inline-flex items-center gap-1" title="Superficie de terreno">
-          <strong class="text-neutral-900">{formatNumberCL(property.m2Terreno!)}</strong> m² terr.
-        </span>
-      )}
-    </div>
-
-    <div class="mt-4 pt-3 border-t border-sand-100 flex items-center justify-between gap-2">
+    <div class="mt-4 pt-3.5 border-t border-sand-100 flex items-center justify-between gap-3">
       <a
         href={detailHref}
-        class="text-xs font-semibold text-eden-800 hover:text-eden-600 transition-colors"
+        class="text-xs font-medium text-eden-900 link-editorial"
       >
-        Ver ficha completa →
+        Ver propiedad
       </a>
       <a
         href={waHref}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-eden-50 hover:bg-[#25D366] text-eden-900 hover:text-white text-xs font-semibold transition-colors"
+        data-track-wa="property-card"
+        data-wa-utm="true"
+        data-prop-id={property.id}
+        data-prop-title={property.titulo}
+        data-prop-value={priceClpValue}
+        class="inline-flex items-center px-3 py-1.5 rounded-sm border border-sand-200 hover:border-eden-800 hover:bg-eden-900 text-ink-800 hover:text-white text-xs font-medium transition-colors"
       >
-        WhatsApp
+        Consultar
       </a>
     </div>
   </div>

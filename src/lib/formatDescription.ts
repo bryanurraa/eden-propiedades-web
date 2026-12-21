@@ -4,9 +4,22 @@ export type DescriptionBlock =
   | { type: 'list'; items: string[] };
 
 /**
+ * Elimina cualquier emoji, flecha decorativa o simbolo (incluso en medio del texto)
+ * y normaliza fuentes decorativas Unicode (tipicas de posts de Instagram)
+ * para garantizar una lectura limpia y editorial.
+ */
+export function stripAllDecorativeEmojis(text: string): string {
+  return text
+    .normalize('NFKC')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{23E9}-\u{23FA}\u{FE0F}\u{200D}]/gu, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+/**
  * Formatea y alinea automaticamente el texto libre de `Descripcion_Comercial`
- * (incluso si proviene de posts de Instagram/WordPress con emojis, guiones dispares,
- * hashtags o telefonos repetidos) para renderizarlo limpio y consistente en la ficha.
+ * (incluso si proviene de posts de Instagram/WordPress con emojis, destellos,
+ * guiones dispares, hashtags o telefonos repetidos) para renderizarlo limpio y consistente.
  */
 export function parseCommercialDescription(raw = ''): DescriptionBlock[] {
   if (!raw || !raw.trim()) return [];
@@ -26,31 +39,35 @@ export function parseCommercialDescription(raw = ''): DescriptionBlock[] {
     }
   };
 
-  // Patrones de cierre repetitivo de redes/WP que la ficha ya muestra en su tarjeta lateral
+  // Patrones de cierre repetitivo de redes/WP que la ficha ya muestra en su columna de contacto
   const skipLinePatterns = [
     /^#[a-zA-ZáéíóúñÁÉÍÓÚÑ0-9_]+(\s+#[a-zA-ZáéíóúñÁÉÍÓÚÑ0-9_]+)*$/,
-    /^(?:📲|📞|🌐|🏢|✉️)?\s*(?:contacto(?:\s+y\s+consultas)?|agenda\s+tu\s+visita|whatsapp|web)\s*[:\-]?\s*(?:\+?\d[\d\s-]{7,}|www\.[^\s]+)?$/i,
-    /^(?:📲|📞)?\s*\+?56\s*9?\s*9410\s*0285\s*$/i,
-    /^(?:🌐)?\s*(?:https?:\/\/)?(?:www\.)?eden-propiedades\.cl?\s*$/i,
-    /^(?:🏢)?\s*eden\s+propiedades(?:\s*[|·\-].*)?$/i,
+    /^(?:contacto(?:\s+y\s+consultas)?|agenda\s+tu\s+visita(?:\s+con\s+nosotros)?|whatsapp|web)\s*[:\-]?\s*(?:\+?\d[\d\s-]{7,}|www\.[^\s]+|\.)?$/i,
+    /^\+?56\s*9?\s*9410\s*0285\s*$/i,
+    /^(?:https?:\/\/)?(?:www\.)?eden-propiedades\.cl?\s*$/i,
+    /^eden\s+propiedades(?:\s*[|·\-].*)?$/i,
     /^(?:conectamos\s+personas\s+con\s+nuevos\s+comienzos|dedicaci[oó]n\s+y\s+compromiso\s+en\s+cada\s+propiedad)\.?$/i,
   ];
 
-  // Emojis frecuentes al inicio de viñetas inmobiliarias
   const leadingEmojiRe =
-    /^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]+\s*/u;
+    /^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\uFE0F\u200D]+\s*/u;
 
   const isBulletLine = (line: string): boolean => {
     if (/^[-–—•*✓✔▪▫➤►]\s+/.test(line)) return true;
-    // Linea corta que comienza con emoji de atributo (dormitorios, banos, m2, piscina, etc.)
-    if (leadingEmojiRe.test(line) && line.length <= 130 && !/^(?:¡|!|descubre|disfruta|haz\s+de|te\s+invitamos|oportunidad)/i.test(line.replace(leadingEmojiRe, ''))) {
+    if (
+      leadingEmojiRe.test(line) &&
+      line.length <= 130 &&
+      !/^(?:¡|!|descubre|disfruta|haz\s+de|te\s+invitamos|oportunidad|el\s+equilibrio)/i.test(
+        line.replace(leadingEmojiRe, '').trim()
+      )
+    ) {
       return true;
     }
     return false;
   };
 
   const isHeadingLine = (line: string): boolean => {
-    const clean = line.replace(leadingEmojiRe, '').trim();
+    const clean = stripAllDecorativeEmojis(line);
     if (!clean || clean.length > 72) return false;
     if (/:$/.test(clean) && !/\$\d/.test(clean) && !/modalidad\s+de\s+venta|valor/i.test(clean)) {
       return true;
@@ -71,33 +88,32 @@ export function parseCommercialDescription(raw = ''): DescriptionBlock[] {
       continue;
     }
 
-    if (skipLinePatterns.some((re) => re.test(line))) {
+    const noTags = line.replace(/(?:\s+#[a-zA-ZáéíóúñÁÉÍÓÚÑ0-9_]+){2,}$/, '').trim();
+    const cleanedForSkip = stripAllDecorativeEmojis(noTags);
+    if (!cleanedForSkip || skipLinePatterns.some((re) => re.test(cleanedForSkip))) {
       continue;
     }
 
-    // Remover hashtags sueltos al final de una linea normal
-    const withoutTrailingTags = line.replace(/(?:\s+#[a-zA-ZáéíóúñÁÉÍÓÚÑ0-9_]+){2,}$/, '').trim();
-    if (!withoutTrailingTags) continue;
-
-    if (isHeadingLine(withoutTrailingTags)) {
+    if (isHeadingLine(noTags)) {
       flushList();
-      const title = withoutTrailingTags.replace(leadingEmojiRe, '').replace(/:$/, '').trim();
+      const title = stripAllDecorativeEmojis(noTags).replace(/:$/, '').trim();
       if (title) blocks.push({ type: 'heading', text: title });
       continue;
     }
 
-    if (isBulletLine(withoutTrailingTags)) {
-      const cleanedItem = withoutTrailingTags
-        .replace(/^[-–—•*✓✔▪▫➤►]\s+/, '')
-        .replace(leadingEmojiRe, '')
-        .replace(/^[-–—•*]\s+/, '')
-        .trim();
+    if (isBulletLine(noTags)) {
+      const cleanedItem = stripAllDecorativeEmojis(
+        noTags
+          .replace(/^[-–—•*✓✔▪▫➤►]\s+/, '')
+          .replace(leadingEmojiRe, '')
+          .replace(/^[-–—•*]\s+/, '')
+      );
       if (cleanedItem) currentList.push(cleanedItem);
       continue;
     }
 
     flushList();
-    const cleanPara = withoutTrailingTags.replace(leadingEmojiRe, '').trim();
+    const cleanPara = stripAllDecorativeEmojis(noTags);
     if (cleanPara) {
       blocks.push({ type: 'paragraph', text: cleanPara });
     }

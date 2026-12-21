@@ -1,15 +1,28 @@
 ---
 import type { Property } from '../lib/types';
+import { SITE, withBase } from '../config/site';
+import { stripAllDecorativeEmojis } from '../lib/formatDescription';
 import { getZoneForComuna } from '../lib/properties';
+import { formatPrimaryPrice } from '../lib/uf';
 import PropertyCard from './PropertyCard.astro';
 
 interface Props {
   properties: Property[];
   ufValue: number;
   initialOperation?: string;
+  initialComuna?: string;
+  initialTipo?: string;
+  initialZone?: string;
 }
 
-const { properties, ufValue, initialOperation = '' } = Astro.props;
+const {
+  properties,
+  ufValue,
+  initialOperation = '',
+  initialComuna = '',
+  initialTipo = '',
+  initialZone = '',
+} = Astro.props;
 
 const comunas = Array.from(new Set(properties.map((p) => p.comuna))).sort((a, b) => a.localeCompare(b, 'es'));
 const tipos = Array.from(new Set(properties.map((p) => p.tipo))).sort((a, b) => a.localeCompare(b, 'es'));
@@ -27,120 +40,190 @@ const zoneLabels: Record<string, string> = {
 const searchIndex = properties.map((p) => ({
   id: p.id,
   slug: p.slug,
+  detailUrl: withBase(`/propiedad/${p.slug}`),
+  publicUrl: `${SITE.url}/propiedad/${p.slug}`,
+  titulo: p.titulo,
   operacion: p.operacion,
   tipo: p.tipo,
   comuna: p.comuna,
+  sector: p.sector,
   zona: getZoneForComuna(p.comuna),
   dormitorios: p.dormitorios || 0,
+  banos: p.banos || 0,
   m2: p.m2Construidos || p.m2Terreno || 0,
+  priceLabel: formatPrimaryPrice(p.precio, p.moneda, p.precioUnidad),
   precioClpEq: p.moneda === 'UF' ? Math.round(p.precio * ufValue) : p.precio,
   precioUfEq: p.moneda === 'UF' ? p.precio : Math.round(p.precio / ufValue),
+  cover: withBase(p.fotoPortada || '/images/hero-papudo.jpg'),
+  lat: p.coordenadas?.lat ?? null,
+  lng: p.coordenadas?.lng ?? null,
   fecha: p.fechaPublicacion,
-  searchText: `${p.id} ${p.titulo} ${p.comuna} ${p.sector} ${p.tipo} ${p.operacion} ${p.modalidadLegal || ''} ${p.caracteristicas.join(' ')} ${p.descripcion}`.toLowerCase(),
+  searchText: stripAllDecorativeEmojis(
+    `${p.id} ${p.titulo} ${p.comuna} ${p.sector} ${p.tipo} ${p.operacion} ${p.modalidadLegal || ''} ${p.caracteristicas.join(' ')} ${p.descripcion}`
+  ).toLowerCase(),
 }));
 ---
 
-<section class="space-y-6">
-  <!-- Pildoras rapidas de Operacion Venta / Arriendo -->
+<section class="space-y-6" data-catalog-root>
+  <!-- Barra superior de operacion + vista Listado / Mapa + Favoritos -->
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <div class="inline-flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por operación">
+    <div class="inline-flex flex-wrap items-center border border-sand-200 rounded-md bg-white p-1" role="group" aria-label="Filtrar por operación">
       <button
         type="button"
         data-op-pill=""
-        class="op-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer bg-eden-900 text-white border-eden-900"
+        class="op-pill px-3.5 py-1.5 rounded-sm text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-eden-900 text-white"
       >
         Todas ({properties.length})
       </button>
       <button
         type="button"
         data-op-pill="Venta"
-        class="op-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer bg-white text-neutral-700 border-sand-200 hover:border-eden-700"
+        class="op-pill px-3.5 py-1.5 rounded-sm text-xs sm:text-sm font-medium transition-colors cursor-pointer text-ink-600 hover:text-eden-950"
       >
         Venta ({ventaCount})
       </button>
       <button
         type="button"
         data-op-pill="Arriendo"
-        class="op-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer bg-white text-neutral-700 border-sand-200 hover:border-eden-700"
+        class="op-pill px-3.5 py-1.5 rounded-sm text-xs sm:text-sm font-medium transition-colors cursor-pointer text-ink-600 hover:text-eden-950"
       >
         Arriendo y Temporada ({arriendoCount})
       </button>
     </div>
 
-    <div id="active-zone-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-eden-50 border border-eden-200 text-xs font-semibold text-eden-900">
-      <span id="active-zone-text"></span>
-      <button id="clear-zone-btn" type="button" class="text-eden-700 hover:text-eden-950 font-bold cursor-pointer">×</button>
+    <div class="flex flex-wrap items-center gap-2">
+      <div id="active-zone-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-sm bg-eden-50 border border-eden-100 text-xs font-medium text-eden-900">
+        <span id="active-zone-text"></span>
+        <button id="clear-zone-btn" type="button" class="text-eden-800 hover:text-eden-950 font-semibold cursor-pointer" aria-label="Quitar filtro de zona">×</button>
+      </div>
+
+      <button
+        id="fav-filter-btn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-sand-200 bg-white hover:border-eden-800 text-xs font-medium text-ink-800 transition-colors cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5 text-eden-800" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+        </svg>
+        <span>Guardadas (<span id="catalog-fav-count" class="tabular-nums">0</span>)</span>
+      </button>
+
+      <!-- Selector Vista Lista / Mapa -->
+      <div class="inline-flex items-center border border-sand-200 rounded-md bg-white p-1" role="group" aria-label="Cambiar vista">
+        <button
+          id="view-list-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-sm text-xs font-medium bg-eden-900 text-white transition-colors cursor-pointer"
+        >
+          Listado
+        </button>
+        <button
+          id="view-map-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-sm text-xs font-medium text-ink-600 hover:text-eden-950 transition-colors cursor-pointer"
+        >
+          Mapa
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Panel de filtros completo -->
-  <div class="bg-white rounded-2xl border border-sand-200 p-4 sm:p-6 shadow-xs space-y-4">
+  <!-- Banner de consulta multiple cuando el usuario ve sus propiedades guardadas -->
+  <div id="fav-inquiry-bar" class="hidden bg-eden-50 border border-eden-100 rounded-md p-4 flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <p class="text-sm font-semibold text-eden-950">Tus propiedades guardadas</p>
+      <p class="text-xs text-ink-600 mt-0.5">Puedes consultar o coordinar una ruta de visitas por todas tus opciones seleccionadas en un solo mensaje.</p>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <a
+        id="fav-wa-all-btn"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track-wa="favorites-batch"
+        data-wa-utm="true"
+        class="px-4 py-2 rounded-sm bg-eden-900 hover:bg-eden-800 text-white text-xs font-medium transition-colors"
+      >
+        Consultar selección por WhatsApp
+      </a>
+      <button
+        id="fav-exit-btn"
+        type="button"
+        class="px-3 py-2 rounded-sm border border-sand-300 bg-white text-xs font-medium text-ink-800 hover:border-eden-800 cursor-pointer"
+      >
+        Ver todo
+      </button>
+    </div>
+  </div>
+
+  <!-- Panel de filtros -->
+  <div class="bg-white rounded-md border border-sand-200 p-4 sm:p-5 space-y-4">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
       <div class="lg:col-span-2">
-        <label for="f-query" class="block text-xs font-semibold text-neutral-600 mb-1">Buscar palabra clave</label>
+        <label for="f-query" class="block text-xs font-medium text-ink-600 mb-1">Palabra clave o sector</label>
         <input
           id="f-query"
           type="search"
-          placeholder="Ej: Punta Puyai, tinaja, piscina, vista al mar..."
-          class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-eden-700/30 focus:border-eden-700"
+          placeholder="Ej: Punta Puyai, piscina, vista al mar..."
+          class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
         />
       </div>
 
       <div>
-        <label for="f-operacion" class="block text-xs font-semibold text-neutral-600 mb-1">Operación (Venta / Arriendo)</label>
+        <label for="f-operacion" class="block text-xs font-medium text-ink-600 mb-1">Operación (Venta / Arriendo)</label>
         <select
           id="f-operacion"
-          class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+          class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
         >
-          <option value="">Todas las operaciones</option>
+          <option value="">Todas</option>
           <option value="Venta" selected={initialOperation === 'Venta'}>Venta</option>
           <option value="Arriendo" selected={initialOperation === 'Arriendo'}>Arriendo / Temporada</option>
         </select>
       </div>
 
       <div>
-        <label for="f-comuna" class="block text-xs font-semibold text-neutral-600 mb-1">Comuna / Sector</label>
+        <label for="f-comuna" class="block text-xs font-medium text-ink-600 mb-1">Comuna</label>
         <select
           id="f-comuna"
-          class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+          class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
         >
-          <option value="">Todas las comunas</option>
-          {comunas.map((c) => <option value={c}>{c}</option>)}
+          <option value="">Todas</option>
+          {comunas.map((c) => <option value={c} selected={initialComuna === c}>{c}</option>)}
         </select>
       </div>
 
       <div>
-        <label for="f-tipo" class="block text-xs font-semibold text-neutral-600 mb-1">Tipo</label>
+        <label for="f-tipo" class="block text-xs font-medium text-ink-600 mb-1">Tipo de propiedad</label>
         <select
           id="f-tipo"
-          class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+          class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
         >
-          <option value="">Todos los tipos</option>
-          {tipos.map((t) => <option value={t}>{t}</option>)}
+          <option value="">Todos</option>
+          {tipos.map((t) => <option value={t} selected={initialTipo === t}>{t}</option>)}
         </select>
       </div>
 
       <div>
-        <label for="f-dorm" class="block text-xs font-semibold text-neutral-600 mb-1">Dormitorios</label>
+        <label for="f-dorm" class="block text-xs font-medium text-ink-600 mb-1">Dormitorios</label>
         <select
           id="f-dorm"
-          class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+          class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
         >
           <option value="0">Cualquiera</option>
-          <option value="2">2+ dormitorios</option>
-          <option value="3">3+ dormitorios</option>
-          <option value="4">4+ dormitorios</option>
+          <option value="2">2 o más</option>
+          <option value="3">3 o más</option>
+          <option value="4">4 o más</option>
         </select>
       </div>
     </div>
 
-    <!-- Segunda fila: Rango de precio y orden -->
-    <div class="pt-4 border-t border-sand-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+    <!-- Rango de precio y orden -->
+    <div class="pt-3.5 border-t border-sand-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
       <div class="lg:col-span-2">
-        <label for="f-currency" class="block text-xs font-semibold text-neutral-600 mb-1">Rango de precio en</label>
+        <label for="f-currency" class="block text-xs font-medium text-ink-600 mb-1">Moneda</label>
         <select
           id="f-currency"
-          class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+          class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-xs font-medium focus:outline-none focus:border-eden-800"
         >
           <option value="UF">UF</option>
           <option value="CLP">Pesos (CLP)</option>
@@ -148,37 +231,37 @@ const searchIndex = properties.map((p) => ({
       </div>
 
       <div class="lg:col-span-2">
-        <label for="f-min" class="block text-xs font-semibold text-neutral-600 mb-1">Precio mínimo</label>
+        <label for="f-min" class="block text-xs font-medium text-ink-600 mb-1">Precio mínimo</label>
         <input
           id="f-min"
           type="number"
           min="0"
           placeholder="Ej: 1500"
-          class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+          class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-xs tabular-nums focus:outline-none focus:border-eden-800"
         />
       </div>
 
       <div class="lg:col-span-2">
-        <label for="f-max" class="block text-xs font-semibold text-neutral-600 mb-1">Precio máximo</label>
+        <label for="f-max" class="block text-xs font-medium text-ink-600 mb-1">Precio máximo</label>
         <input
           id="f-max"
           type="number"
           min="0"
           placeholder="Ej: 7000"
-          class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+          class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-xs tabular-nums focus:outline-none focus:border-eden-800"
         />
       </div>
 
       <div class="lg:col-span-6 flex flex-wrap items-center justify-between lg:justify-end gap-3 pt-1">
-        <div class="text-sm text-neutral-600">
-          Mostrando <strong id="catalog-count" class="text-eden-900">{properties.length}</strong> de {properties.length} propiedades
+        <div class="text-sm text-ink-600 tabular-nums">
+          Mostrando <strong id="catalog-count" class="text-eden-950 font-semibold">{properties.length}</strong> de {properties.length} propiedades
         </div>
 
-        <div class="flex items-center gap-2">
-          <label for="f-sort" class="text-xs font-semibold text-neutral-600">Ordenar:</label>
+        <div class="flex items-center gap-2.5">
+          <label for="f-sort" class="text-xs font-medium text-ink-600">Ordenar:</label>
           <select
             id="f-sort"
-            class="rounded-xl border border-sand-200 bg-sand-50/50 px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+            class="rounded-sm border border-sand-200 bg-sand-50/60 px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:border-eden-800"
           >
             <option value="recientes">Más recientes</option>
             <option value="precio-asc">Menor precio</option>
@@ -189,7 +272,7 @@ const searchIndex = properties.map((p) => ({
           <button
             id="f-reset"
             type="button"
-            class="text-xs font-semibold text-eden-800 hover:underline px-2 py-1 cursor-pointer"
+            class="text-xs font-medium text-eden-900 link-editorial cursor-pointer"
           >
             Limpiar
           </button>
@@ -198,30 +281,40 @@ const searchIndex = properties.map((p) => ({
     </div>
   </div>
 
+  <!-- Contenedor Mapa Interactivo (carga diferida al activarse) -->
+  <div id="catalog-map-wrap" class="hidden space-y-2">
+    <div id="catalog-map" class="w-full h-[520px] rounded-md overflow-hidden border border-sand-200 bg-sand-100 z-0"></div>
+    <p class="text-xs text-ink-500">
+      Las ubicaciones en mapa muestran sectores referenciales aproximados para resguardar la privacidad de los propietarios.
+    </p>
+  </div>
+
   <!-- Grilla de resultados -->
   <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-    {properties.map((p) => (
+    {properties.map((p, idx) => (
       <div data-prop-id={p.id}>
-        <PropertyCard property={p} ufValue={ufValue} />
+        <PropertyCard property={p} ufValue={ufValue} eager={idx < 3} />
       </div>
     ))}
   </div>
 
   <!-- Estado vacio -->
-  <div id="catalog-empty" class="hidden text-center py-16 bg-white rounded-2xl border border-sand-200">
-    <p class="text-lg font-display font-semibold text-eden-900">No encontramos propiedades con esos filtros</p>
-    <p class="text-sm text-neutral-600 mt-1">Prueba ampliando tu búsqueda o escríbenos directo por WhatsApp para buscar opciones.</p>
+  <div id="catalog-empty" class="hidden text-center py-16 bg-white rounded-md border border-sand-200 px-6">
+    <p class="font-heading text-lg font-semibold text-eden-950">No encontramos propiedades con esos criterios</p>
+    <p class="text-sm text-ink-600 mt-1.5 max-w-md mx-auto">
+      Prueba ampliando tu búsqueda o escríbenos por WhatsApp para revisar opciones fuera de catálogo.
+    </p>
     <button
       id="empty-reset"
       type="button"
-      class="mt-4 inline-flex items-center px-4 py-2 rounded-xl bg-eden-800 text-white text-sm font-semibold hover:bg-eden-700 cursor-pointer"
+      class="mt-5 inline-flex items-center px-5 py-2.5 rounded-sm bg-eden-900 text-white text-sm font-medium hover:bg-eden-800 cursor-pointer"
     >
       Ver todas las propiedades
     </button>
   </div>
 </section>
 
-<script define:vars={{ searchIndex, initialOperation, zoneLabels }}>
+<script define:vars={{ searchIndex, initialOperation, initialComuna, initialTipo, initialZone, zoneLabels, waNumber: SITE.whatsappNumber }}>
   const elQuery = document.getElementById('f-query');
   const elOp = document.getElementById('f-operacion');
   const elComuna = document.getElementById('f-comuna');
@@ -238,14 +331,29 @@ const searchIndex = properties.map((p) => ({
   const zoneText = document.getElementById('active-zone-text');
   const opPills = Array.from(document.querySelectorAll('.op-pill'));
 
-  let activeZone = '';
+  const favBtn = document.getElementById('fav-filter-btn');
+  const favCountEl = document.getElementById('catalog-fav-count');
+  const favBar = document.getElementById('fav-inquiry-bar');
+  const favWaBtn = document.getElementById('fav-wa-all-btn');
+  const viewListBtn = document.getElementById('view-list-btn');
+  const viewMapBtn = document.getElementById('view-map-btn');
+  const mapWrap = document.getElementById('catalog-map-wrap');
+
+  let activeZone = initialZone || '';
+  let onlyFavorites = false;
+  let viewMode = 'list';
+  let lastMatched = searchIndex;
+  let leafletMap = null;
+  let leafletMarkers = null;
+  let leafletPromise = null;
+  let searchTrackTimer = null;
 
   const cardNodes = new Map();
   elGrid?.querySelectorAll('[data-prop-id]').forEach((node) => {
     cardNodes.set(node.getAttribute('data-prop-id'), node);
   });
 
-  // Leer parametros URL (?comuna=&zona=&tipo=&op=&q=)
+  // Leer parametros URL (?comuna=&zona=&tipo=&op=&q=&favoritos=1)
   const params = new URLSearchParams(window.location.search);
   if (params.get('q') && elQuery) elQuery.value = params.get('q');
   if (params.get('op') && elOp) {
@@ -255,21 +363,28 @@ const searchIndex = properties.map((p) => ({
     elOp.value = initialOperation;
   }
   if (params.get('comuna') && elComuna) elComuna.value = params.get('comuna');
+  else if (initialComuna && elComuna) elComuna.value = initialComuna;
+
   if (params.get('zona')) activeZone = params.get('zona');
   if (params.get('tipo') && elTipo) elTipo.value = params.get('tipo');
-  if (params.get('dorm') && elDorm) elDorm.value = params.get('dorm');
+  else if (initialTipo && elTipo) elTipo.value = initialTipo;
 
-  function syncPillsAndZoneUI() {
+  if (params.get('dorm') && elDorm) elDorm.value = params.get('dorm');
+  if (params.get('favoritos') === '1') onlyFavorites = true;
+
+  function getFavSet() {
+    const arr = window.EdenFavorites ? window.EdenFavorites.getAll() : [];
+    return new Set(arr);
+  }
+
+  function syncToolbarUI(matchedList) {
     const currentOp = elOp?.value || '';
     opPills.forEach((btn) => {
       const val = btn.getAttribute('data-op-pill') || '';
       const active = val === currentOp;
       btn.classList.toggle('bg-eden-900', active);
       btn.classList.toggle('text-white', active);
-      btn.classList.toggle('border-eden-900', active);
-      btn.classList.toggle('bg-white', !active);
-      btn.classList.toggle('text-neutral-700', !active);
-      btn.classList.toggle('border-sand-200', !active);
+      btn.classList.toggle('text-ink-600', !active);
     });
 
     if (activeZone && zoneLabels[activeZone]) {
@@ -280,6 +395,108 @@ const searchIndex = properties.map((p) => ({
       zoneBadge?.classList.add('hidden');
       zoneBadge?.classList.remove('inline-flex');
     }
+
+    const favs = getFavSet();
+    if (favCountEl) favCountEl.textContent = String(favs.size);
+    favBtn?.classList.toggle('bg-eden-900', onlyFavorites);
+    favBtn?.classList.toggle('text-white', onlyFavorites);
+    favBtn?.classList.toggle('border-eden-900', onlyFavorites);
+    favBtn?.classList.toggle('bg-white', !onlyFavorites);
+    favBtn?.classList.toggle('text-ink-800', !onlyFavorites);
+
+    if (favBar) {
+      const showBar = onlyFavorites && matchedList.length > 0;
+      favBar.classList.toggle('hidden', !showBar);
+      favBar.classList.toggle('flex', showBar);
+      if (showBar && favWaBtn) {
+        const lines = matchedList.slice(0, 6).map((m) => `• ${m.titulo} (${m.priceLabel} · ${m.comuna}) ${m.publicUrl}`);
+        const msg = `Hola Eden Propiedades, guardé estas propiedades en su sitio web y me gustaría recibir más información o coordinar visitas:\n${lines.join('\n')}`;
+        favWaBtn.setAttribute('href', `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`);
+      }
+    }
+  }
+
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (leafletPromise) return leafletPromise;
+    leafletPromise = new Promise((resolve, reject) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      document.head.appendChild(link);
+
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      script.onload = () => resolve(window.L);
+      script.onerror = reject;
+      document.body.appendChild(script);
+    });
+    return leafletPromise;
+  }
+
+  async function renderMap(items) {
+    if (viewMode !== 'map') return;
+    const L = await loadLeaflet();
+    const mapEl = document.getElementById('catalog-map');
+    if (!mapEl || !L) return;
+
+    if (!leafletMap) {
+      leafletMap = L.map(mapEl, { scrollWheelZoom: false }).setView([-32.51, -71.44], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap',
+      }).addTo(leafletMap);
+      leafletMarkers = L.layerGroup().addTo(leafletMap);
+    }
+
+    leafletMarkers.clearLayers();
+    const bounds = [];
+
+    items.forEach((item) => {
+      if (item.lat === null || item.lng === null) return;
+      bounds.push([item.lat, item.lng]);
+      const icon = L.divIcon({
+        className: 'eden-map-pin',
+        html: `<div style="background:#0f2820;color:#fff;padding:4px 8px;border-radius:3px;font-size:11px;font-weight:600;white-space:nowrap;border:1px solid rgba(255,255,255,0.25);box-shadow:0 2px 6px rgba(0,0,0,0.2);">${item.priceLabel}</div>`,
+        iconSize: [96, 26],
+        iconAnchor: [48, 13],
+      });
+
+      const popupHtml = `
+        <div style="width:220px;font-family:Inter,sans-serif;">
+          <img src="${item.cover}" alt="" style="width:100%;height:115px;object-fit:cover;border-radius:3px;margin-bottom:8px;" />
+          <div style="font-size:11px;color:#6d7470;">${item.comuna} · ${item.operacion}</div>
+          <div style="font-size:13px;font-weight:600;color:#161917;margin:2px 0 4px;">${item.titulo}</div>
+          <div style="font-size:14px;font-weight:700;color:#0f2820;margin-bottom:8px;">${item.priceLabel}</div>
+          <a href="${item.detailUrl}" style="display:inline-block;padding:6px 10px;background:#153c30;color:#fff;text-decoration:none;border-radius:3px;font-size:11px;font-weight:500;">Ver propiedad</a>
+        </div>
+      `;
+
+      L.marker([item.lat, item.lng], { icon }).bindPopup(popupHtml).addTo(leafletMarkers);
+    });
+
+    setTimeout(() => {
+      leafletMap.invalidateSize();
+      if (bounds.length > 0) {
+        leafletMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+      }
+    }, 60);
+  }
+
+  function setViewMode(mode) {
+    viewMode = mode;
+    const isMap = mode === 'map';
+    mapWrap?.classList.toggle('hidden', !isMap);
+    elGrid?.classList.toggle('hidden', isMap || lastMatched.length === 0);
+
+    viewListBtn?.classList.toggle('bg-eden-900', !isMap);
+    viewListBtn?.classList.toggle('text-white', !isMap);
+    viewListBtn?.classList.toggle('text-ink-600', isMap);
+
+    viewMapBtn?.classList.toggle('bg-eden-900', isMap);
+    viewMapBtn?.classList.toggle('text-white', isMap);
+    viewMapBtn?.classList.toggle('text-ink-600', !isMap);
+
+    if (isMap) renderMap(lastMatched);
   }
 
   function updatePricePlaceholders() {
@@ -288,8 +505,7 @@ const searchIndex = properties.map((p) => ({
     if (elMax) elMax.placeholder = c === 'UF' ? 'Ej: 7000' : 'Ej: 90000000';
   }
 
-  function applyFilters() {
-    syncPillsAndZoneUI();
+  function applyFilters(fromUser) {
     const q = (elQuery?.value || '').trim().toLowerCase();
     const op = elOp?.value || '';
     const comuna = elComuna?.value || '';
@@ -299,8 +515,10 @@ const searchIndex = properties.map((p) => ({
     const minP = elMin?.value ? Number(elMin.value) : null;
     const maxP = elMax?.value ? Number(elMax.value) : null;
     const sort = elSort?.value || 'recientes';
+    const favSet = onlyFavorites ? getFavSet() : null;
 
     const matched = searchIndex.filter((item) => {
+      if (favSet && !favSet.has(item.id)) return false;
       if (op) {
         if (op === 'Arriendo') {
           if (item.operacion !== 'Arriendo' && item.operacion !== 'Arriendo Temporada') return false;
@@ -328,6 +546,9 @@ const searchIndex = properties.map((p) => ({
       return (b.fecha || '').localeCompare(a.fecha || '');
     });
 
+    lastMatched = matched;
+    syncToolbarUI(matched);
+
     const matchedIds = new Set(matched.map((m) => m.id));
     cardNodes.forEach((node, id) => {
       node.classList.toggle('hidden', !matchedIds.has(id));
@@ -339,50 +560,86 @@ const searchIndex = properties.map((p) => ({
 
     if (elCount) elCount.textContent = String(matched.length);
     elEmpty?.classList.toggle('hidden', matched.length > 0);
+    if (viewMode === 'list') {
+      elGrid?.classList.toggle('hidden', matched.length === 0);
+    } else {
+      renderMap(matched);
+    }
+
+    if (fromUser && window.EdenAnalytics) {
+      clearTimeout(searchTrackTimer);
+      searchTrackTimer = setTimeout(() => {
+        const searchSummary = [op, comuna, tipo, q].filter(Boolean).join(' | ');
+        if (searchSummary) {
+          window.EdenAnalytics.track('Search', {
+            search_string: searchSummary,
+            content_category: 'real_estate_catalog',
+          });
+        }
+      }, 700);
+    }
   }
 
   function resetFilters() {
-    activeZone = '';
+    activeZone = initialZone || '';
+    onlyFavorites = false;
     if (elQuery) elQuery.value = '';
     if (elOp) elOp.value = initialOperation || '';
-    if (elComuna) elComuna.value = '';
-    if (elTipo) elTipo.value = '';
+    if (elComuna) elComuna.value = initialComuna || '';
+    if (elTipo) elTipo.value = initialTipo || '';
     if (elDorm) elDorm.value = '0';
     if (elMin) elMin.value = '';
     if (elMax) elMax.value = '';
     if (elSort) elSort.value = 'recientes';
-    applyFilters();
+    applyFilters(false);
   }
 
   opPills.forEach((btn) => {
     btn.addEventListener('click', () => {
       if (elOp) elOp.value = btn.getAttribute('data-op-pill') || '';
-      applyFilters();
+      applyFilters(true);
     });
   });
 
   elComuna?.addEventListener('change', () => {
     if (elComuna.value) activeZone = '';
-    applyFilters();
+    applyFilters(true);
   });
 
   document.getElementById('clear-zone-btn')?.addEventListener('click', () => {
     activeZone = '';
-    applyFilters();
+    applyFilters(true);
   });
+
+  favBtn?.addEventListener('click', () => {
+    onlyFavorites = !onlyFavorites;
+    applyFilters(false);
+  });
+
+  document.getElementById('fav-exit-btn')?.addEventListener('click', () => {
+    onlyFavorites = false;
+    applyFilters(false);
+  });
+
+  window.addEventListener('eden:favorites-changed', () => {
+    applyFilters(false);
+  });
+
+  viewListBtn?.addEventListener('click', () => setViewMode('list'));
+  viewMapBtn?.addEventListener('click', () => setViewMode('map'));
 
   elCurr?.addEventListener('change', () => {
     updatePricePlaceholders();
-    applyFilters();
+    applyFilters(true);
   });
 
   [elQuery, elOp, elTipo, elDorm, elMin, elMax, elSort].forEach((el) => {
-    el?.addEventListener('input', applyFilters);
-    el?.addEventListener('change', applyFilters);
+    el?.addEventListener('input', () => applyFilters(true));
+    el?.addEventListener('change', () => applyFilters(true));
   });
   document.getElementById('f-reset')?.addEventListener('click', resetFilters);
   document.getElementById('empty-reset')?.addEventListener('click', resetFilters);
 
   updatePricePlaceholders();
-  applyFilters();
+  applyFilters(false);
 </script>

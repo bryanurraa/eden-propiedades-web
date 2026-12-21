@@ -1,13 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, buildWhatsAppUrl } from '../config/site';
+import { buildRealEstateAgentSchema } from '../lib/schema';
+import { getSiteMedia } from '../lib/siteMedia';
 
+const siteMedia = getSiteMedia();
+const siteOrigin = (Astro.site?.toString() || SITE.url).replace(/\/$/, '');
 const waDirect = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría hacer una consulta general.');
+const agentSchema = buildRealEstateAgentSchema(siteOrigin, siteMedia.logo);
 ---
 
 <BaseLayout
   title="Contacto"
   description="Comunícate con Eden Propiedades en Papudo por WhatsApp, teléfono o formulario web."
+  jsonLd={agentSchema}
 >
   <Fragment slot="head">
     <link
@@ -19,51 +25,63 @@ const waDirect = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría hacer una
   </Fragment>
 
   <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
-    <div class="max-w-2xl mb-10">
-      <span class="text-xs font-semibold uppercase tracking-widest text-gold-600">Hablemos</span>
-      <h1 class="mt-1 text-3xl sm:text-5xl font-bold text-eden-950">Contacto</h1>
-      <p class="mt-2 text-sm sm:text-base text-neutral-600">
-        Estamos disponibles para responder tus consultas sobre propiedades, agendar visitas o evaluar tu inmueble.
+    <div class="max-w-2xl pb-8 border-b border-sand-200 mb-10">
+      <h1 class="font-heading text-3xl sm:text-5xl font-semibold text-eden-950">Contacto</h1>
+      <p class="mt-2.5 text-sm sm:text-base text-ink-600">
+        Estamos disponibles para responder tus consultas sobre propiedades, agendar visitas en terreno o evaluar tu inmueble.
       </p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
       <!-- Datos de contacto y mapa -->
       <div class="lg:col-span-5 space-y-5">
-        <div class="bg-white rounded-2xl border border-sand-200 p-6 space-y-4 text-sm">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">WhatsApp principal</span>
-            <a href={waDirect} target="_blank" rel="noopener noreferrer" class="block text-base font-bold text-eden-900 hover:underline mt-0.5">
-              {SITE.whatsappDisplay}
-            </a>
+        <dl class="bg-white rounded-md border border-sand-200 px-6 divide-y divide-sand-100 text-sm">
+          <div class="py-4">
+            <dt class="text-xs text-ink-500">WhatsApp principal</dt>
+            <dd class="mt-0.5">
+              <a
+                href={waDirect}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track-wa="contact-info"
+                data-wa-utm="true"
+                class="text-base font-semibold text-eden-950 hover:underline tabular-nums"
+              >
+                {SITE.whatsappDisplay}
+              </a>
+            </dd>
           </div>
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Teléfono alternativo</span>
-            <a href={SITE.secondaryPhoneHref} class="block text-base font-semibold text-neutral-800 hover:underline mt-0.5">
-              {SITE.secondaryPhone}
-            </a>
+          <div class="py-4">
+            <dt class="text-xs text-ink-500">Teléfono alternativo</dt>
+            <dd class="mt-0.5">
+              <a href={SITE.secondaryPhoneHref} data-track-call="contact-info" class="text-base font-medium text-ink-950 hover:underline tabular-nums">
+                {SITE.secondaryPhone}
+              </a>
+            </dd>
           </div>
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Correo electrónico</span>
-            <a href={`mailto:${SITE.email}`} class="block text-base font-semibold text-eden-800 hover:underline mt-0.5">
-              {SITE.email}
-            </a>
+          <div class="py-4">
+            <dt class="text-xs text-ink-500">Correo electrónico</dt>
+            <dd class="mt-0.5">
+              <a href={`mailto:${SITE.email}`} class="text-base font-medium text-eden-900 hover:underline">
+                {SITE.email}
+              </a>
+            </dd>
           </div>
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Dirección</span>
-            <p class="text-neutral-700 mt-0.5">{SITE.address}</p>
+          <div class="py-4">
+            <dt class="text-xs text-ink-500">Oficina</dt>
+            <dd class="text-ink-800 mt-0.5">{SITE.address}</dd>
           </div>
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Horario de atención</span>
-            <p class="text-neutral-700 mt-0.5">{SITE.hours}</p>
+          <div class="py-4">
+            <dt class="text-xs text-ink-500">Horario de atención</dt>
+            <dd class="text-ink-800 mt-0.5">{SITE.hours}</dd>
           </div>
-        </div>
+        </dl>
 
         <div
           id="office-map"
           data-lat={SITE.officeCoords.lat}
           data-lng={SITE.officeCoords.lng}
-          class="w-full h-64 rounded-2xl overflow-hidden border border-sand-200 z-0"
+          class="w-full h-64 rounded-md overflow-hidden border border-sand-200 z-0"
         ></div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -71,44 +89,44 @@ const waDirect = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría hacer una
             href={`https://www.google.com/maps/search/?api=1&query=${SITE.officeCoords.lat},${SITE.officeCoords.lng}`}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-center px-4 py-2.5 rounded-xl bg-white border border-sand-200 hover:border-eden-700 text-xs font-semibold text-eden-900 transition-colors"
+            class="text-center px-4 py-2.5 rounded-sm bg-white border border-sand-200 hover:border-eden-800 text-xs font-medium text-eden-950 transition-colors"
           >
-            📍 Abrir en Google Maps
+            Abrir en Google Maps
           </a>
           <a
             href={`https://waze.com/ul?ll=${SITE.officeCoords.lat},${SITE.officeCoords.lng}&navigate=yes`}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-center px-4 py-2.5 rounded-xl bg-white border border-sand-200 hover:border-eden-700 text-xs font-semibold text-eden-900 transition-colors"
+            class="text-center px-4 py-2.5 rounded-sm bg-white border border-sand-200 hover:border-eden-800 text-xs font-medium text-eden-950 transition-colors"
           >
-            🚗 Cómo llegar en Waze
+            Cómo llegar en Waze
           </a>
         </div>
       </div>
 
       <!-- Formulario -->
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-sand-200 p-6 sm:p-8 shadow-xs">
-        <h2 class="text-xl font-bold text-eden-950 mb-5">Envíanos un mensaje</h2>
+      <div class="lg:col-span-7 bg-white rounded-md border border-sand-200 p-6 sm:p-8">
+        <h2 class="font-heading text-xl font-semibold text-eden-950 mb-5">Envíanos un mensaje</h2>
         <form id="contact-form" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="ct-nombre" class="block text-xs font-semibold text-neutral-700 mb-1">Nombre *</label>
-              <input id="ct-nombre" name="nombre" required type="text" class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm" />
+              <label for="ct-nombre" class="block text-xs font-medium text-ink-600 mb-1">Nombre *</label>
+              <input id="ct-nombre" name="nombre" required type="text" class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800" />
             </div>
             <div>
-              <label for="ct-tel" class="block text-xs font-semibold text-neutral-700 mb-1">Teléfono / WhatsApp *</label>
-              <input id="ct-tel" name="telefono" required type="tel" placeholder="+56 9 ..." class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm" />
+              <label for="ct-tel" class="block text-xs font-medium text-ink-600 mb-1">Teléfono / WhatsApp *</label>
+              <input id="ct-tel" name="telefono" required type="tel" placeholder="+56 9 ..." class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="ct-email" class="block text-xs font-semibold text-neutral-700 mb-1">Correo electrónico</label>
-              <input id="ct-email" name="email" type="email" class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm" />
+              <label for="ct-email" class="block text-xs font-medium text-ink-600 mb-1">Correo electrónico</label>
+              <input id="ct-email" name="email" type="email" class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800" />
             </div>
             <div>
-              <label for="ct-motivo" class="block text-xs font-semibold text-neutral-700 mb-1">Motivo</label>
-              <select id="ct-motivo" name="tipoConsulta" class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm">
+              <label for="ct-motivo" class="block text-xs font-medium text-ink-600 mb-1">Motivo</label>
+              <select id="ct-motivo" name="tipoConsulta" class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800">
                 <option value="Consulta Propiedad">Consultar por una propiedad</option>
                 <option value="Agendar Visita">Agendar una visita</option>
                 <option value="Tasación / Administración">Tasación o administración</option>
@@ -118,16 +136,16 @@ const waDirect = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría hacer una
           </div>
 
           <div>
-            <label for="ct-msg" class="block text-xs font-semibold text-neutral-700 mb-1">Mensaje *</label>
-            <textarea id="ct-msg" name="mensaje" required rows="4" class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm"></textarea>
+            <label for="ct-msg" class="block text-xs font-medium text-ink-600 mb-1">Mensaje *</label>
+            <textarea id="ct-msg" name="mensaje" required rows="4" class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800"></textarea>
           </div>
 
-          <div id="contact-status" class="hidden rounded-xl p-3.5 text-sm"></div>
+          <div id="contact-status" class="hidden rounded-sm p-3.5 text-sm"></div>
 
           <div class="flex flex-col sm:flex-row gap-3">
             <button
               type="submit"
-              class="flex-1 bg-eden-800 hover:bg-eden-700 text-white font-semibold py-3 px-5 rounded-xl transition-colors text-sm cursor-pointer"
+              class="flex-1 bg-eden-900 hover:bg-eden-800 text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm cursor-pointer"
             >
               Enviar mensaje
             </button>
@@ -135,7 +153,9 @@ const waDirect = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría hacer una
               href={waDirect}
               target="_blank"
               rel="noopener noreferrer"
-              class="text-center bg-[#25D366] hover:bg-[#1fb959] text-white font-semibold py-3 px-5 rounded-xl transition-colors text-sm"
+              data-track-wa="contact-form-button"
+              data-wa-utm="true"
+              class="text-center bg-[#1c8748] hover:bg-[#17723c] text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm"
             >
               Ir a WhatsApp
             </a>
@@ -152,24 +172,38 @@ const waDirect = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría hacer una
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const data = Object.fromEntries(new FormData(form).entries());
+      const attribution = window.EdenAnalytics ? window.EdenAnalytics.getAttribution() : {};
+      const eventId = window.EdenAnalytics ? window.EdenAnalytics.generateEventId('contact_lead') : '';
+
+      if (window.EdenAnalytics) {
+        window.EdenAnalytics.track(
+          'Lead',
+          {
+            content_category: 'contact_form',
+            content_name: data.tipoConsulta || 'Contacto',
+          },
+          eventId
+        );
+      }
+
       try {
         const res = await fetch('/api/lead', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
+          body: JSON.stringify({ ...data, pageUrl: window.location.href, attribution, eventId }),
         });
         if (res.ok) {
-          statusBox.className = 'rounded-xl p-3.5 text-sm bg-eden-50 border border-eden-200 text-eden-900';
-          statusBox.textContent = '¡Mensaje enviado! Nos pondremos en contacto contigo muy pronto.';
+          statusBox.className = 'rounded-sm p-3.5 text-sm bg-eden-50 border border-eden-100 text-eden-950';
+          statusBox.textContent = 'Mensaje enviado. Nos pondremos en contacto contigo a la brevedad.';
           form.reset();
           return;
         }
-      } catch {
-        // Fallback local -> WhatsApp
-      }
-      const msg = `Hola Eden Propiedades (${data.tipoConsulta || 'Contacto'}):\nNombre: ${data.nombre}\nTeléfono: ${data.telefono}\nMensaje: ${data.mensaje}`;
-      statusBox.className = 'rounded-xl p-3.5 text-sm bg-amber-50 border border-amber-200 text-amber-900';
-      statusBox.textContent = 'Te redirigimos a WhatsApp para responderte de inmediato.';
+      } catch {}
+
+      const tag = window.EdenAnalytics ? window.EdenAnalytics.formatCampaignTag() : '';
+      const msg = `Hola Eden Propiedades (${data.tipoConsulta || 'Contacto'}):\nNombre: ${data.nombre}\nTeléfono: ${data.telefono}\nMensaje: ${data.mensaje}${tag}`;
+      statusBox.className = 'rounded-sm p-3.5 text-sm bg-sand-100 border border-sand-200 text-ink-800';
+      statusBox.textContent = 'Te redirigimos a WhatsApp para atención inmediata.';
       window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     });
   </script>

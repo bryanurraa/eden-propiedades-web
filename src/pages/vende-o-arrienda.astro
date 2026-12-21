@@ -5,59 +5,67 @@ import { SITE } from '../config/site';
 
 <BaseLayout
   title="Vende o Arrienda tu Propiedad"
-  description="Confía la venta o arriendo de tu casa, departamento, parcela o terreno a Eden Propiedades en Papudo, La Ligua y todo Chile."
+  description="Confía la venta o arriendo de tu casa, departamento, parcela o terreno a Eden Propiedades en Papudo, La Ligua, Los Molles y todo Chile."
 >
-  <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-      <div class="lg:col-span-5 space-y-5">
-        <span class="text-xs font-semibold uppercase tracking-widest text-gold-600">Propietarios</span>
-        <h1 class="text-3xl sm:text-4xl font-bold text-eden-950 leading-tight">
-          Vende o arrienda tu propiedad con respaldo profesional
-        </h1>
-        <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">
-          Cuéntanos los datos básicos de tu inmueble y coordinamos una evaluación comercial sin compromiso. Nos encargamos de la publicación, filtro de interesados, visitas y documentación.
-        </p>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <div class="lg:col-span-5 space-y-6">
+        <div>
+          <h1 class="font-heading text-3xl sm:text-4xl font-semibold text-eden-950 leading-tight">
+            Vende o arrienda tu propiedad con respaldo profesional
+          </h1>
+          <p class="mt-3 text-sm sm:text-base text-ink-600 leading-relaxed">
+            Cuéntanos los antecedentes básicos de tu inmueble y coordinamos una evaluación comercial sin compromiso. Nos encargamos de la difusión, filtro de interesados, visitas y documentación.
+          </p>
+        </div>
 
-        <div class="space-y-3 pt-2 text-sm text-neutral-700">
-          <div class="p-4 rounded-xl bg-white border border-sand-200">
-            <strong class="text-eden-900 block">1. Valorización realista</strong>
-            Analizamos el mercado de tu sector para fijar un precio competitivo.
+        <!-- Lista editorial sin numeracion ni cajas -->
+        <div class="border-t border-sand-200 divide-y divide-sand-200 text-sm">
+          <div class="py-4">
+            <h2 class="font-heading text-base font-semibold text-eden-950">Valorización realista</h2>
+            <p class="text-ink-600 mt-1 leading-relaxed">
+              Analizamos cierres y oferta vigente en tu sector para definir un precio competitivo en UF o pesos.
+            </p>
           </div>
-          <div class="p-4 rounded-xl bg-white border border-sand-200">
-            <strong class="text-eden-900 block">2. Gestión y filtro de visitas</strong>
-            Respondemos consultas 24/7 y coordinamos visitas solo con interesados serios.
+          <div class="py-4">
+            <h2 class="font-heading text-base font-semibold text-eden-950">Difusión segmentada y filtro de visitas</h2>
+            <p class="text-ink-600 mt-1 leading-relaxed">
+              Publicamos tu propiedad en nuestro catálogo y campañas enfocadas, coordinando visitas solo con interesados reales.
+            </p>
           </div>
-          <div class="p-4 rounded-xl bg-white border border-sand-200">
-            <strong class="text-eden-900 block">3. Cierre seguro</strong>
-            Te acompañamos en promesa, contrato, estudio de títulos y firma final.
+          <div class="py-4">
+            <h2 class="font-heading text-base font-semibold text-eden-950">Acompañamiento hasta la firma</h2>
+            <p class="text-ink-600 mt-1 leading-relaxed">
+              Respaldamos todo el proceso de promesa, contrato, estudio de títulos y entrega final.
+            </p>
           </div>
         </div>
       </div>
 
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-sand-200 p-6 sm:p-8 shadow-xs">
-        <h2 class="text-xl font-bold text-eden-950 mb-1">Envíanos los datos de tu propiedad</h2>
-        <p class="text-xs text-neutral-500 mb-6">Te responderemos a la brevedad por WhatsApp o correo.</p>
+      <div class="lg:col-span-7 bg-white rounded-md border border-sand-200 p-6 sm:p-8">
+        <h2 class="font-heading text-xl font-semibold text-eden-950 mb-1">Envíanos los datos de tu propiedad</h2>
+        <p class="text-xs text-ink-500 mb-6">Te responderemos a la brevedad por WhatsApp o correo electrónico.</p>
 
         <form id="captacion-form" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="c-nombre" class="block text-xs font-semibold text-neutral-700 mb-1">Tu nombre *</label>
-              <input id="c-nombre" name="nombre" required type="text" class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm" />
+              <label for="c-nombre" class="block text-xs font-medium text-ink-600 mb-1">Tu nombre *</label>
+              <input id="c-nombre" name="nombre" required type="text" class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800" />
             </div>
             <div>
-              <label for="c-tel" class="block text-xs font-semibold text-neutral-700 mb-1">WhatsApp / Teléfono *</label>
-              <input id="c-tel" name="telefono" required type="tel" placeholder="+56 9 ..." class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm" />
+              <label for="c-tel" class="block text-xs font-medium text-ink-600 mb-1">WhatsApp / Teléfono *</label>
+              <input id="c-tel" name="telefono" required type="tel" placeholder="+56 9 ..." class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="c-email" class="block text-xs font-semibold text-neutral-700 mb-1">Correo electrónico</label>
-              <input id="c-email" name="email" type="email" class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm" />
+              <label for="c-email" class="block text-xs font-medium text-ink-600 mb-1">Correo electrónico</label>
+              <input id="c-email" name="email" type="email" class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800" />
             </div>
             <div>
-              <label for="c-op" class="block text-xs font-semibold text-neutral-700 mb-1">¿Qué deseas hacer? *</label>
-              <select id="c-op" name="tipoConsulta" class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm">
+              <label for="c-op" class="block text-xs font-medium text-ink-600 mb-1">¿Qué deseas hacer? *</label>
+              <select id="c-op" name="tipoConsulta" class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800">
                 <option value="Captación - Venta">Vender mi propiedad</option>
                 <option value="Captación - Arriendo">Arrendar mi propiedad</option>
                 <option value="Captación - Arriendo Temporada">Arriendo de temporada</option>
@@ -68,8 +76,8 @@ import { SITE } from '../config/site';
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label for="c-tipo" class="block text-xs font-semibold text-neutral-700 mb-1">Tipo de propiedad</label>
-              <select id="c-tipo" name="propiedadTipo" class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm">
+              <label for="c-tipo" class="block text-xs font-medium text-ink-600 mb-1">Tipo de propiedad</label>
+              <select id="c-tipo" name="propiedadTipo" class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800">
                 <option value="Casa">Casa</option>
                 <option value="Departamento">Departamento</option>
                 <option value="Parcela">Parcela</option>
@@ -78,37 +86,37 @@ import { SITE } from '../config/site';
               </select>
             </div>
             <div>
-              <label for="c-comuna" class="block text-xs font-semibold text-neutral-700 mb-1">Comuna / Sector *</label>
-              <input id="c-comuna" name="comuna" required type="text" placeholder="Ej: Papudo, La Ligua, Los Molles..." class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm" />
+              <label for="c-comuna" class="block text-xs font-medium text-ink-600 mb-1">Comuna / Sector *</label>
+              <input id="c-comuna" name="comuna" required type="text" placeholder="Ej: Papudo, La Ligua, Los Molles..." class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800" />
             </div>
           </div>
 
           <div>
-            <label for="c-msg" class="block text-xs font-semibold text-neutral-700 mb-1">Detalles de tu propiedad</label>
+            <label for="c-msg" class="block text-xs font-medium text-ink-600 mb-1">Detalles de tu propiedad</label>
             <textarea
               id="c-msg"
               name="mensaje"
               rows="4"
-              placeholder="Ej: Casa de 3 dormitorios, 2 baños, 450 m² terreno, valor esperado..."
-              class="w-full rounded-xl border border-sand-200 bg-sand-50/50 px-3.5 py-2.5 text-sm"
+              placeholder="Ej: Casa de 3 dormitorios, 2 baños, 450 m² de terreno, valor estimado..."
+              class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800"
             ></textarea>
           </div>
 
-          <div id="captacion-status" class="hidden rounded-xl p-3.5 text-sm"></div>
+          <div id="captacion-status" class="hidden rounded-sm p-3.5 text-sm"></div>
 
           <div class="flex flex-col sm:flex-row gap-3 pt-2">
             <button
               type="submit"
-              class="flex-1 bg-eden-800 hover:bg-eden-700 text-white font-semibold py-3 px-5 rounded-xl transition-colors text-sm cursor-pointer"
+              class="flex-1 bg-eden-900 hover:bg-eden-800 text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm cursor-pointer"
             >
               Enviar solicitud
             </button>
             <button
               id="captacion-wa-btn"
               type="button"
-              class="bg-[#25D366] hover:bg-[#1fb959] text-white font-semibold py-3 px-5 rounded-xl transition-colors text-sm cursor-pointer"
+              class="bg-[#1c8748] hover:bg-[#17723c] text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm cursor-pointer"
             >
-              Enviar directo por WhatsApp
+              Enviar por WhatsApp
             </button>
           </div>
         </form>
@@ -126,34 +134,53 @@ import { SITE } from '../config/site';
     }
 
     function openWhatsApp(data) {
-      const msg = `Hola Eden Propiedades, quiero encargar mi propiedad:\n• Gestión: ${data.tipoConsulta || ''}\n• Tipo: ${data.propiedadTipo || ''}\n• Comuna: ${data.comuna || ''}\n• Nombre: ${data.nombre || ''}\n• Teléfono: ${data.telefono || ''}\n• Detalles: ${data.mensaje || ''}`;
+      const tag = window.EdenAnalytics ? window.EdenAnalytics.formatCampaignTag() : '';
+      const msg = `Hola Eden Propiedades, quiero encargar mi propiedad:\n• Gestión: ${data.tipoConsulta || ''}\n• Tipo: ${data.propiedadTipo || ''}\n• Comuna: ${data.comuna || ''}\n• Nombre: ${data.nombre || ''}\n• Teléfono: ${data.telefono || ''}\n• Detalles: ${data.mensaje || ''}${tag}`;
       window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
 
     document.getElementById('captacion-wa-btn')?.addEventListener('click', () => {
-      openWhatsApp(getData());
+      const data = getData();
+      if (window.EdenAnalytics) {
+        window.EdenAnalytics.track('Contact', { content_category: 'owner_whatsapp', city: data.comuna || '' });
+      }
+      openWhatsApp(data);
     });
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const data = getData();
+      const attribution = window.EdenAnalytics ? window.EdenAnalytics.getAttribution() : {};
+      const eventId = window.EdenAnalytics ? window.EdenAnalytics.generateEventId('owner_lead') : '';
+
+      if (window.EdenAnalytics) {
+        window.EdenAnalytics.track(
+          'Lead',
+          {
+            content_category: 'owner_captacion',
+            content_name: `${data.tipoConsulta} - ${data.propiedadTipo}`,
+            city: data.comuna || '',
+          },
+          eventId
+        );
+      }
+
       try {
         const res = await fetch('/api/lead', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
+          body: JSON.stringify({ ...data, pageUrl: window.location.href, attribution, eventId }),
         });
         if (res.ok) {
-          statusBox.className = 'rounded-xl p-3.5 text-sm bg-eden-50 border border-eden-200 text-eden-900';
-          statusBox.textContent = '¡Gracias! Recibimos los datos de tu propiedad. La corredora te contactará a la brevedad.';
+          statusBox.className = 'rounded-sm p-3.5 text-sm bg-eden-50 border border-eden-100 text-eden-950';
+          statusBox.textContent = 'Recibimos los datos de tu propiedad. La corredora te contactará a la brevedad.';
           form.reset();
           return;
         }
-      } catch {
-        // En vista previa local sin Cloudflare Functions, abre WhatsApp con el resumen
-      }
-      statusBox.className = 'rounded-xl p-3.5 text-sm bg-amber-50 border border-amber-200 text-amber-900';
-      statusBox.textContent = 'Te redirigimos a WhatsApp con los datos ya preparados para atención inmediata.';
+      } catch {}
+
+      statusBox.className = 'rounded-sm p-3.5 text-sm bg-sand-100 border border-sand-200 text-ink-800';
+      statusBox.textContent = 'Te redirigimos a WhatsApp con los datos ya preparados para atención directa.';
       openWhatsApp(data);
     });
   </script>

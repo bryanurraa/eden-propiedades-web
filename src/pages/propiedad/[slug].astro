@@ -5,6 +5,7 @@ import PropertyGallery from '../../components/PropertyGallery.astro';
 import { SITE, withBase } from '../../config/site';
 import { parseCommercialDescription } from '../../lib/formatDescription';
 import { buildPropertyWhatsAppUrl, getProperties } from '../../lib/properties';
+import { buildBreadcrumbSchema, buildPropertyListingSchema } from '../../lib/schema';
 import { formatEquivalentPrice, formatNumberCL, formatPrimaryPrice, getUfValue } from '../../lib/uf';
 import type { Property } from '../../lib/types';
 
@@ -24,6 +25,9 @@ interface Props {
 const { property, allProperties } = Astro.props;
 const uf = await getUfValue();
 
+const siteOrigin = (Astro.site?.toString() || SITE.url).replace(/\/$/, '');
+const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
+
 const primaryPrice = formatPrimaryPrice(property.precio, property.moneda, property.precioUnidad);
 const eqPrice = formatEquivalentPrice(property.precio, property.moneda, uf.valor, property.precioUnidad);
 const waUrl = buildPropertyWhatsAppUrl(property);
@@ -37,6 +41,13 @@ const showDistinctLand =
   !isDepto &&
   property.m2Terreno !== property.m2Construidos;
 
+const priceClpValue =
+  property.precio > 0
+    ? property.moneda === 'UF'
+      ? Math.round(property.precio * uf.valor)
+      : Math.round(property.precio)
+    : 0;
+
 const priceInUf =
   property.operacion === 'Venta' && property.precio > 0
     ? property.moneda === 'UF'
@@ -48,13 +59,51 @@ const similar = allProperties
   .filter((p) => p.id !== property.id && (p.comuna === property.comuna || p.tipo === property.tipo))
   .slice(0, 3);
 
+// Metricas clave para la franja superior
+const headlineMetrics: Array<{ label: string; value: string }> = [];
+if (property.dormitorios !== null) headlineMetrics.push({ label: 'Dormitorios', value: String(property.dormitorios) });
+if (property.banos !== null) headlineMetrics.push({ label: 'Baños', value: String(property.banos) });
+if (property.m2Construidos !== null) {
+  headlineMetrics.push({
+    label: isDepto ? 'Superficie total' : 'Superficie construida',
+    value: `${formatNumberCL(property.m2Construidos)} m²`,
+  });
+}
+if (showDistinctLand && property.m2Terreno !== null) {
+  headlineMetrics.push({ label: 'Superficie terreno', value: `${formatNumberCL(property.m2Terreno)} m²` });
+}
+
+// Tabla tecnica ordenada en 2 columnas (sin cajitas grises repetitivas)
+const specRows: Array<{ label: string; value: string }> = [
+  { label: 'Operación', value: property.operacion },
+  { label: 'Tipo de propiedad', value: property.tipo },
+  { label: 'Comuna', value: property.comuna },
+];
+if (property.sector) specRows.push({ label: 'Sector', value: property.sector });
+if (property.estacionamientos !== null) specRows.push({ label: 'Estacionamientos', value: String(property.estacionamientos) });
+if (property.gastosComunesClp !== null) specRows.push({ label: 'Gastos comunes', value: `$${formatNumberCL(property.gastosComunesClp)}` });
+if (property.contribucionesClp !== null) specRows.push({ label: 'Contribuciones', value: `$${formatNumberCL(property.contribucionesClp)}` });
+if (property.disponibleDesde) specRows.push({ label: 'Disponibilidad', value: property.disponibleDesde });
+if (property.mascotas) specRows.push({ label: 'Mascotas', value: property.mascotas });
+if (property.modalidadLegal) specRows.push({ label: 'Modalidad legal', value: property.modalidadLegal });
+
 const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna} (${primaryPrice}). ${property.dormitorios ? `${property.dormitorios} dormitorios, ` : ''}${property.banos ? `${property.banos} baños, ` : ''}${property.m2Construidos ? `${property.m2Construidos} m².` : ''} Consulta con Eden Propiedades.`;
+
+const listingSchema = buildPropertyListingSchema(property, uf.valor, canonicalUrl, siteOrigin);
+const breadcrumbSchema = buildBreadcrumbSchema([
+  { name: 'Inicio', url: new URL(withBase('/'), siteOrigin).toString() },
+  { name: 'Propiedades', url: new URL(withBase('/propiedades'), siteOrigin).toString() },
+  { name: property.comuna, url: new URL(withBase(`/propiedades?comuna=${encodeURIComponent(property.comuna)}`), siteOrigin).toString() },
+  { name: property.titulo, url: canonicalUrl },
+]);
 ---
 
 <BaseLayout
   title={`${property.titulo} — ${property.comuna}`}
   description={seoDesc}
   ogImage={property.fotoPortada || SITE.heroImagePath}
+  jsonLd={[listingSchema, breadcrumbSchema]}
+  hideFloatingWaOnMobile={true}
 >
   {property.coordenadas && (
     <Fragment slot="head">
@@ -67,132 +116,111 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
     </Fragment>
   )}
 
-  <article class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
-    <!-- Breadcrumbs (sin codigos internos) -->
-    <nav class="text-xs text-neutral-500 mb-6 flex flex-wrap items-center gap-1.5" aria-label="Ruta de navegación">
-      <a href={withBase('/')} class="hover:text-eden-800">Inicio</a>
+  <article
+    class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10"
+    id="property-detail-root"
+    data-prop-id={property.id}
+    data-prop-title={property.titulo}
+    data-prop-type={property.tipo}
+    data-prop-comuna={property.comuna}
+    data-prop-value={priceClpValue}
+  >
+    <!-- Breadcrumbs -->
+    <nav class="text-xs text-ink-500 mb-5 flex flex-wrap items-center gap-1.5" aria-label="Ruta de navegación">
+      <a href={withBase('/')} class="hover:text-eden-900">Inicio</a>
       <span>/</span>
-      <a href={withBase('/propiedades')} class="hover:text-eden-800">Propiedades</a>
+      <a href={withBase('/propiedades')} class="hover:text-eden-900">Propiedades</a>
       <span>/</span>
-      <a href={withBase(`/propiedades?comuna=${encodeURIComponent(property.comuna)}`)} class="hover:text-eden-800">
+      <a href={withBase(`/propiedades?comuna=${encodeURIComponent(property.comuna)}`)} class="hover:text-eden-900">
         {property.comuna}
       </a>
       <span>/</span>
-      <span class="text-neutral-800 font-medium truncate max-w-[260px]">{property.titulo}</span>
+      <span class="text-ink-800 font-medium truncate max-w-[260px]">{property.titulo}</span>
     </nav>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      <!-- Columna izquierda: Galeria + Detalles + Descripcion editorial + Mapa -->
-      <div class="lg:col-span-8 space-y-8">
-        <PropertyGallery fotos={property.fotos} titulo={property.titulo} />
+    <!-- Cabecera editorial de la ficha -->
+    <header class="mb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div class="max-w-3xl">
+        <p class="text-xs sm:text-sm text-ink-600">
+          {property.operacion} · {property.tipo} · {property.comuna}{property.sector ? `, ${property.sector}` : ''}
+          {property.estado === 'Reservada' ? ' · Reservada' : ''}
+        </p>
+        <h1 class="mt-1.5 font-heading text-2xl sm:text-3xl lg:text-4xl font-semibold text-eden-950 leading-tight">
+          {property.titulo}
+        </h1>
+      </div>
 
-        <!-- Resumen de atributos -->
-        <div class="bg-white rounded-2xl border border-sand-200 p-6">
-          <h2 class="text-xl font-bold text-eden-950 mb-4">Características principales</h2>
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            <div class="p-3.5 rounded-xl bg-sand-50">
-              <span class="block text-xs text-neutral-500">Tipo</span>
-              <strong class="text-sm text-eden-950">{property.tipo}</strong>
-            </div>
-            <div class="p-3.5 rounded-xl bg-sand-50">
-              <span class="block text-xs text-neutral-500">Operación</span>
-              <strong class="text-sm text-eden-950">{property.operacion}</strong>
-            </div>
-            {property.dormitorios !== null && (
-              <div class="p-3.5 rounded-xl bg-sand-50">
-                <span class="block text-xs text-neutral-500">Dormitorios</span>
-                <strong class="text-sm text-eden-950">{property.dormitorios}</strong>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          type="button"
+          data-fav-toggle={property.id}
+          aria-pressed="false"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm border border-sand-200 bg-white hover:border-eden-800 text-xs font-medium text-ink-800 transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-eden-800" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+          </svg>
+          <span>Guardar</span>
+        </button>
+
+        <a
+          href={shareWaUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center px-3.5 py-2 rounded-sm border border-sand-200 bg-white hover:border-eden-800 text-xs font-medium text-ink-800 transition-colors"
+        >
+          Compartir
+        </a>
+
+        <button
+          id="copy-link-btn"
+          type="button"
+          class="inline-flex items-center px-3.5 py-2 rounded-sm border border-sand-200 bg-white hover:border-eden-800 text-xs font-medium text-ink-800 transition-colors cursor-pointer"
+        >
+          Copiar enlace
+        </button>
+      </div>
+    </header>
+
+    <!-- Galeria protagonista mosaico 1+4 -->
+    <div class="mb-10">
+      <PropertyGallery fotos={property.fotos} titulo={property.titulo} />
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <!-- Columna principal (8 cols) -->
+      <div class="lg:col-span-8 space-y-10">
+        <!-- Franja limpia de atributos principales -->
+        {headlineMetrics.length > 0 && (
+          <div class="bg-white border border-sand-200 rounded-md grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-sand-200">
+            {headlineMetrics.map((m) => (
+              <div class="p-4 sm:p-5">
+                <span class="block text-xs text-ink-500">{m.label}</span>
+                <strong class="block mt-1 font-heading text-xl font-semibold text-eden-950 tabular-nums">{m.value}</strong>
               </div>
-            )}
-            {property.banos !== null && (
-              <div class="p-3.5 rounded-xl bg-sand-50">
-                <span class="block text-xs text-neutral-500">Baños</span>
-                <strong class="text-sm text-eden-950">{property.banos}</strong>
-              </div>
-            )}
-            {property.estacionamientos !== null && (
-              <div class="p-3.5 rounded-xl bg-sand-50">
-                <span class="block text-xs text-neutral-500">Estacionamientos</span>
-                <strong class="text-sm text-eden-950">{property.estacionamientos}</strong>
-              </div>
-            )}
-            {property.m2Construidos !== null && (
-              <div class="p-3.5 rounded-xl bg-sand-50">
-                <span class="block text-xs text-neutral-500">{isDepto ? 'Superficie total' : 'Superficie construida'}</span>
-                <strong class="text-sm text-eden-950">{formatNumberCL(property.m2Construidos)} m²</strong>
-              </div>
-            )}
-            {showDistinctLand && (
-              <div class="p-3.5 rounded-xl bg-sand-50">
-                <span class="block text-xs text-neutral-500">Superficie terreno</span>
-                <strong class="text-sm text-eden-950">{formatNumberCL(property.m2Terreno!)} m²</strong>
-              </div>
-            )}
-            {property.gastosComunesClp !== null && (
-              <div class="p-3.5 rounded-xl bg-sand-50">
-                <span class="block text-xs text-neutral-500">Gastos comunes</span>
-                <strong class="text-sm text-eden-950">${formatNumberCL(property.gastosComunesClp)}</strong>
-              </div>
-            )}
-            {property.contribucionesClp !== null && (
-              <div class="p-3.5 rounded-xl bg-sand-50">
-                <span class="block text-xs text-neutral-500">Contribuciones</span>
-                <strong class="text-sm text-eden-950">${formatNumberCL(property.contribucionesClp)}</strong>
-              </div>
-            )}
-            {property.mascotas && (
-              <div class="p-3.5 rounded-xl bg-sand-50">
-                <span class="block text-xs text-neutral-500">Mascotas</span>
-                <strong class="text-sm text-eden-950">{property.mascotas}</strong>
-              </div>
-            )}
-            {property.modalidadLegal && (
-              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/70">
-                <span class="block text-xs text-amber-800">Modalidad legal</span>
-                <strong class="text-sm text-amber-950">{property.modalidadLegal}</strong>
-              </div>
-            )}
-            {property.disponibleDesde && (
-              <div class="p-3.5 rounded-xl bg-sand-50">
-                <span class="block text-xs text-neutral-500">Disponibilidad</span>
-                <strong class="text-sm text-eden-950">{property.disponibleDesde}</strong>
-              </div>
-            )}
+            ))}
           </div>
+        )}
 
-          {property.caracteristicas.length > 0 && (
-            <div class="mt-6 pt-5 border-t border-sand-100">
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-3">Equipamiento y entorno</h3>
-              <div class="flex flex-wrap gap-2">
-                {property.caracteristicas.map((feat) => (
-                  <span class="px-3 py-1 rounded-full bg-eden-50 text-eden-900 border border-eden-100 text-xs font-medium">
-                    ✓ {feat}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        <!-- Descripcion editorial automaticamente limpia y alineada -->
-        <div class="bg-white rounded-2xl border border-sand-200 p-6 sm:p-8">
-          <h2 class="text-xl font-bold text-eden-950 mb-5">Descripción de la propiedad</h2>
-          <div class="space-y-4 text-sm sm:text-base text-neutral-700 leading-relaxed max-w-3xl">
+        <!-- Descripcion editorial limpia (sin emojis ni desalineaciones) -->
+        <section class="bg-white border border-sand-200 rounded-md p-6 sm:p-8">
+          <h2 class="font-heading text-xl font-semibold text-eden-950 mb-5">Descripción</h2>
+          <div class="space-y-4 text-sm sm:text-base text-ink-800 leading-relaxed max-w-3xl">
             {descriptionBlocks.length > 0 ? (
               descriptionBlocks.map((block) => {
                 if (block.type === 'heading') {
                   return (
-                    <h3 class="pt-2 text-base font-bold text-eden-900 border-b border-sand-100 pb-1.5">
+                    <h3 class="pt-3 font-heading text-base font-semibold text-eden-950 border-b border-sand-100 pb-1.5">
                       {block.text}
                     </h3>
                   );
                 }
                 if (block.type === 'list') {
                   return (
-                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 py-1">
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 py-1">
                       {block.items.map((item) => (
-                        <li class="flex items-start gap-2.5 text-sm text-neutral-700">
-                          <span class="mt-0.5 text-eden-700 font-bold shrink-0">✓</span>
+                        <li class="flex items-start gap-2.5 text-sm text-ink-800">
+                          <span class="mt-2 w-1.5 h-1.5 rounded-full bg-eden-800 shrink-0" aria-hidden="true"></span>
                           <span>{item}</span>
                         </li>
                       ))}
@@ -202,37 +230,65 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
                 return <p>{block.text}</p>;
               })
             ) : (
-              <p>Contáctanos por WhatsApp para recibir la ficha completa y coordinar una visita a esta propiedad.</p>
+              <p>Contáctanos para recibir los antecedentes completos y coordinar una visita presencial a esta propiedad.</p>
             )}
           </div>
+
           {property.observacionesPublicas && (
-            <div class="mt-6 p-4 rounded-xl bg-eden-50 border border-eden-100 text-sm text-eden-900">
-              <strong>Observaciones:</strong> {property.observacionesPublicas}
+            <div class="mt-6 p-4 rounded-sm bg-sand-50 border border-sand-200 text-sm text-ink-800">
+              <strong class="font-semibold text-eden-950">Observaciones comerciales:</strong> {property.observacionesPublicas}
             </div>
           )}
-        </div>
+        </section>
 
-        <!-- Calculadora referencial de dividendo (plegable, solo Venta) -->
+        <!-- Ficha tecnica ordenada en 2 columnas -->
+        <section class="bg-white border border-sand-200 rounded-md p-6 sm:p-8">
+          <h2 class="font-heading text-xl font-semibold text-eden-950 mb-5">Ficha técnica</h2>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-10 divide-y divide-sand-100">
+            {specRows.map((row) => (
+              <div class="py-3 flex items-baseline justify-between gap-4 border-b border-sand-100">
+                <dt class="text-xs sm:text-sm text-ink-500">{row.label}</dt>
+                <dd class="text-sm font-medium text-ink-950 text-right tabular-nums">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {property.caracteristicas.length > 0 && (
+            <div class="mt-7 pt-6 border-t border-sand-200">
+              <h3 class="font-heading text-sm font-semibold text-eden-950 mb-3">Equipamiento y entorno</h3>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 text-sm text-ink-800">
+                {property.caracteristicas.map((feat) => (
+                  <li class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-eden-800 shrink-0" aria-hidden="true"></span>
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+
+        <!-- Simulador referencial de dividendo (plegable, solo Venta >= 500 UF) -->
         {priceInUf >= 500 && (
-          <details class="bg-white rounded-2xl border border-sand-200 p-6 group">
+          <details class="bg-white border border-sand-200 rounded-md p-6 group">
             <summary class="cursor-pointer list-none flex items-center justify-between gap-4">
               <div>
-                <h2 class="text-lg font-bold text-eden-950">Simulador referencial de dividendo</h2>
-                <p class="text-xs text-neutral-500 mt-0.5">Estima una cuota mensual aproximada según pie y plazo.</p>
+                <h2 class="font-heading text-lg font-semibold text-eden-950">Simulador referencial de dividendo</h2>
+                <p class="text-xs text-ink-500 mt-0.5">Estima una cuota mensual aproximada según pie y plazo.</p>
               </div>
-              <span class="text-xs font-semibold text-eden-800 px-3 py-1.5 rounded-lg bg-eden-50 group-open:hidden">
-                Simular ↓
+              <span class="text-xs font-medium text-eden-900 px-3 py-1.5 rounded-sm border border-sand-200 bg-sand-50 group-open:hidden">
+                Calcular dividendo
               </span>
-              <span class="text-xs font-semibold text-neutral-500 px-3 py-1.5 rounded-lg bg-sand-100 hidden group-open:inline">
-                Ocultar ↑
+              <span class="text-xs font-medium text-ink-600 px-3 py-1.5 rounded-sm border border-sand-200 bg-sand-50 hidden group-open:inline">
+                Ocultar
               </span>
             </summary>
 
             <div class="mt-5 pt-5 border-t border-sand-100 space-y-4" id="mortgage-calc" data-price-uf={priceInUf.toFixed(2)} data-uf-clp={uf.valor}>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label for="mc-pie" class="block text-xs font-semibold text-neutral-600 mb-1">Pie (%)</label>
-                  <select id="mc-pie" class="w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-sm">
+                  <label for="mc-pie" class="block text-xs font-medium text-ink-600 mb-1">Pie (%)</label>
+                  <select id="mc-pie" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2 text-sm">
                     <option value="10">10% pie</option>
                     <option value="20" selected>20% pie</option>
                     <option value="30">30% pie</option>
@@ -240,8 +296,8 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
                   </select>
                 </div>
                 <div>
-                  <label for="mc-years" class="block text-xs font-semibold text-neutral-600 mb-1">Plazo (años)</label>
-                  <select id="mc-years" class="w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-sm">
+                  <label for="mc-years" class="block text-xs font-medium text-ink-600 mb-1">Plazo (años)</label>
+                  <select id="mc-years" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2 text-sm">
                     <option value="15">15 años</option>
                     <option value="20" selected>20 años</option>
                     <option value="25">25 años</option>
@@ -249,135 +305,144 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
                   </select>
                 </div>
                 <div>
-                  <label for="mc-rate" class="block text-xs font-semibold text-neutral-600 mb-1">Tasa anual ref. (UF + %)</label>
-                  <input id="mc-rate" type="number" step="0.1" min="2" max="10" value="4.8" class="w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-sm" />
+                  <label for="mc-rate" class="block text-xs font-medium text-ink-600 mb-1">Tasa anual ref. (UF + %)</label>
+                  <input id="mc-rate" type="number" step="0.1" min="2" max="10" value="4.8" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2 text-sm tabular-nums" />
                 </div>
               </div>
 
-              <div class="p-4 rounded-xl bg-eden-50 border border-eden-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="p-4 rounded-sm bg-sand-50 border border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <span class="block text-xs text-eden-800 font-medium">Dividendo mensual estimado (sin seguros)</span>
-                  <strong id="mc-output" class="text-xl font-bold text-eden-950">—</strong>
+                  <span class="block text-xs text-ink-600">Dividendo mensual estimado (sin seguros)</span>
+                  <strong id="mc-output" class="font-heading text-xl font-semibold text-eden-950 tabular-nums">—</strong>
                 </div>
-                <span id="mc-detail" class="text-xs text-neutral-600"></span>
+                <span id="mc-detail" class="text-xs text-ink-600 tabular-nums"></span>
               </div>
-              <p class="text-[11px] text-neutral-500">
+              <p class="text-[11px] text-ink-500">
                 Cálculo estrictamente referencial basado en UF ${formatNumberCL(uf.valor, 2)}. No constituye oferta ni aprobación de crédito hipotecario.
               </p>
             </div>
           </details>
         )}
 
-        <!-- Mapa referencial de zona (sin exponer direccion exacta) -->
+        <!-- Mapa referencial de zona -->
         {property.coordenadas && (
-          <div class="bg-white rounded-2xl border border-sand-200 p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-              <div>
-                <h2 class="text-xl font-bold text-eden-950">Ubicación referencial</h2>
-                <p class="text-xs text-neutral-500">
-                  {property.comuna}{property.sector ? ` · ${property.sector}` : ''} — La dirección exacta se entrega al confirmar visita por seguridad de los propietarios.
-                </p>
-              </div>
+          <section class="bg-white border border-sand-200 rounded-md p-6">
+            <div class="mb-4">
+              <h2 class="font-heading text-xl font-semibold text-eden-950">Ubicación referencial</h2>
+              <p class="text-xs text-ink-500 mt-1">
+                {property.comuna}{property.sector ? ` · ${property.sector}` : ''} — La dirección exacta se entrega al confirmar visita por resguardo de los propietarios.
+              </p>
             </div>
             <div
               id="property-map"
               data-lat={property.coordenadas.lat}
               data-lng={property.coordenadas.lng}
-              class="w-full h-72 rounded-xl overflow-hidden border border-sand-200 z-0"
+              class="w-full h-72 rounded-sm overflow-hidden border border-sand-200 z-0"
             ></div>
-          </div>
+          </section>
         )}
       </div>
 
-      <!-- Columna derecha sticky: Precio y Contacto WhatsApp -->
-      <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
-        <div class="bg-white rounded-2xl border border-sand-200 p-6 shadow-sm">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="px-3 py-1 rounded-full bg-eden-900 text-white text-xs font-semibold">
-              {property.operacion}
-            </span>
-            <span class="px-2.5 py-1 rounded-full bg-sand-100 text-eden-950 text-xs font-medium">
-              {property.tipo}
-            </span>
-            {property.modalidadLegal && (
-              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold">
-                {property.modalidadLegal}
-              </span>
-            )}
-          </div>
-
-          <p class="mt-4 text-xs font-semibold uppercase tracking-wider text-gold-600">
-            {property.comuna}{property.sector ? ` · ${property.sector}` : ''}
-          </p>
-          <h1 class="mt-1 text-2xl font-bold text-eden-950 leading-snug">{property.titulo}</h1>
-
-          <div class="mt-5 p-4 rounded-xl bg-sand-50 border border-sand-200/80">
-            <span class="block text-xs text-neutral-500">Valor publicado</span>
-            <div class="text-3xl font-bold text-eden-900 mt-0.5">{primaryPrice}</div>
-            {eqPrice && (
-              <div class="text-xs text-neutral-600 mt-1">
-                {eqPrice} <span class="text-neutral-400">(UF ${formatNumberCL(uf.valor, 2)})</span>
-              </div>
-            )}
-          </div>
+      <!-- Columna derecha sticky: Precio, WhatsApp y Formulario directo de Lead -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-5" id="panel-consulta">
+        <div class="bg-white border border-sand-200 rounded-md p-6">
+          <span class="block text-xs text-ink-500">Valor publicado</span>
+          <div class="font-heading text-3xl font-semibold text-eden-950 mt-1 tabular-nums">{primaryPrice}</div>
+          {eqPrice && (
+            <div class="text-xs text-ink-600 mt-1 tabular-nums">
+              {eqPrice} <span class="text-ink-500">(UF ${formatNumberCL(uf.valor, 2)})</span>
+            </div>
+          )}
 
           <div class="mt-5 space-y-2.5">
             <a
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1fb959] text-white font-semibold py-3.5 px-5 rounded-xl transition-colors shadow-xs"
+              data-track-wa="property-sidebar"
+              data-wa-utm="true"
+              data-prop-id={property.id}
+              data-prop-title={property.titulo}
+              data-prop-value={priceClpValue}
+              class="w-full inline-flex items-center justify-center gap-2 bg-[#1c8748] hover:bg-[#17723c] text-white font-medium py-3 px-4 rounded-sm transition-colors text-sm"
             >
-              <span>Consultar o agendar visita por WhatsApp</span>
+              Consultar por WhatsApp
             </a>
 
             <a
               href={`tel:+${SITE.whatsappNumber}`}
-              class="w-full inline-flex items-center justify-center gap-2 bg-eden-50 hover:bg-eden-100 text-eden-900 font-semibold py-3 px-5 rounded-xl transition-colors text-sm"
+              data-track-call="property-sidebar"
+              data-prop-id={property.id}
+              class="w-full inline-flex items-center justify-center bg-sand-50 hover:bg-sand-100 border border-sand-200 text-eden-950 font-medium py-2.5 px-4 rounded-sm transition-colors text-sm tabular-nums"
             >
-              Llamar: {SITE.whatsappDisplay}
+              Llamar {SITE.whatsappDisplay}
             </a>
-
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <a
-                href={shareWaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center justify-center gap-1.5 border border-sand-200 hover:bg-sand-50 text-neutral-700 font-medium py-2.5 px-3 rounded-xl transition-colors text-xs"
-              >
-                📤 Compartir
-              </a>
-              <button
-                id="copy-link-btn"
-                type="button"
-                class="inline-flex items-center justify-center gap-1.5 border border-sand-200 hover:bg-sand-50 text-neutral-700 font-medium py-2.5 px-3 rounded-xl transition-colors text-xs cursor-pointer"
-              >
-                🔗 Copiar enlace
-              </button>
-            </div>
           </div>
 
-          <p class="mt-4 text-[11px] text-neutral-500 leading-relaxed">
-            Al escribirnos por WhatsApp se envía automáticamente el enlace exacto de esta propiedad para atenderte más rápido.
-          </p>
-        </div>
+          <!-- Formulario corto inline (optimiza conversiones Lead en Meta Ads y guarda en Google Sheets) -->
+          <div class="mt-6 pt-6 border-t border-sand-200">
+            <h2 class="font-heading text-base font-semibold text-eden-950">Solicitar visita o antecedentes</h2>
+            <p class="text-xs text-ink-500 mt-1">Déjanos tus datos y te contactamos directamente por esta propiedad.</p>
 
-        <div class="bg-eden-950 text-eden-100 rounded-2xl p-6 text-sm space-y-2">
-          <p class="font-display text-base font-semibold text-white">¿Necesitas financiamiento o asesoría?</p>
-          <p class="text-xs text-eden-100/80 leading-relaxed">
-            Te orientamos en visitas, antecedentes legales, gastos asociados y alternativas similares en {property.comuna}.
-          </p>
-          <a href={withBase('/contacto')} class="inline-block pt-1 text-xs font-semibold text-sand-200 hover:underline">
-            Escribir por formulario →
-          </a>
+            <form id="property-lead-form" class="mt-4 space-y-3">
+              <div>
+                <label for="pl-nombre" class="block text-xs font-medium text-ink-600 mb-1">Nombre *</label>
+                <input
+                  id="pl-nombre"
+                  name="nombre"
+                  type="text"
+                  required
+                  placeholder="Tu nombre completo"
+                  class="w-full rounded-sm border border-sand-200 bg-sand-50/70 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
+                />
+              </div>
+
+              <div>
+                <label for="pl-tel" class="block text-xs font-medium text-ink-600 mb-1">WhatsApp o teléfono *</label>
+                <input
+                  id="pl-tel"
+                  name="telefono"
+                  type="tel"
+                  required
+                  placeholder="+56 9 ..."
+                  class="w-full rounded-sm border border-sand-200 bg-sand-50/70 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
+                />
+              </div>
+
+              <div>
+                <label for="pl-msg" class="block text-xs font-medium text-ink-600 mb-1">Disponibilidad o consulta</label>
+                <textarea
+                  id="pl-msg"
+                  name="mensaje"
+                  rows="2"
+                  placeholder="Ej: Me interesa visitarla este fin de semana."
+                  class="w-full rounded-sm border border-sand-200 bg-sand-50/70 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
+                ></textarea>
+              </div>
+
+              <div id="property-lead-status" class="hidden rounded-sm p-3 text-xs"></div>
+
+              <button
+                type="submit"
+                class="w-full bg-eden-900 hover:bg-eden-800 text-white font-medium py-2.5 px-4 rounded-sm transition-colors text-sm cursor-pointer"
+              >
+                Solicitar información
+              </button>
+            </form>
+          </div>
         </div>
       </aside>
     </div>
 
     <!-- Propiedades similares -->
     {similar.length > 0 && (
-      <section class="mt-16 pt-12 border-t border-sand-200">
-        <h2 class="text-2xl sm:text-3xl font-bold text-eden-950 mb-6">Otras propiedades que te pueden interesar</h2>
+      <section class="mt-20 pt-12 border-t border-sand-200">
+        <div class="flex items-end justify-between gap-4 mb-7">
+          <h2 class="font-heading text-2xl font-semibold text-eden-950">Otras propiedades en esta zona</h2>
+          <a href={withBase(`/propiedades?comuna=${encodeURIComponent(property.comuna)}`)} class="text-sm font-medium text-eden-900 link-editorial">
+            Ver más en {property.comuna}
+          </a>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {similar.map((item) => <PropertyCard property={item} ufValue={uf.valor} />)}
         </div>
@@ -385,18 +450,137 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
     )}
   </article>
 
-  <script>
+  <!-- Barra fija inferior para movil (alta conversion trafico Meta Ads / Instagram) -->
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/98 backdrop-blur-sm border-t border-sand-200 px-4 py-3 flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <div class="text-sm font-semibold text-eden-950 truncate tabular-nums">{primaryPrice}</div>
+      <div class="text-[11px] text-ink-500 truncate">{property.comuna}</div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <a
+        href="#panel-consulta"
+        class="px-3.5 py-2.5 rounded-sm border border-sand-300 text-eden-950 text-xs font-medium"
+      >
+        Agendar
+      </a>
+      <a
+        href={waUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track-wa="property-mobile-bar"
+        data-wa-utm="true"
+        data-prop-id={property.id}
+        data-prop-title={property.titulo}
+        data-prop-value={priceClpValue}
+        class="px-4 py-2.5 rounded-sm bg-[#1c8748] text-white text-xs font-medium"
+      >
+        WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <script
+    define:vars={{
+      propId: property.id,
+      propTitle: property.titulo,
+      propType: property.tipo,
+      propComuna: property.comuna,
+      propSlug: property.slug,
+      propPriceLabel: primaryPrice,
+      propPriceClp: priceClpValue,
+      waNumber: SITE.whatsappNumber,
+      siteUrl: SITE.url,
+    }}
+  >
+    // Evento Meta Pixel / GA4: ViewContent para retargeting dinamico Home Listings
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.EdenAnalytics) {
+        window.EdenAnalytics.track('ViewContent', {
+          content_ids: [propId],
+          content_type: 'home_listing',
+          content_name: propTitle,
+          content_category: propType,
+          city: propComuna,
+          value: propPriceClp || undefined,
+          currency: 'CLP',
+        });
+      }
+    });
+
+    // Copiar enlace
     const copyBtn = document.getElementById('copy-link-btn');
     copyBtn?.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(window.location.href);
-        copyBtn.textContent = '✓ Copiado';
+        copyBtn.textContent = 'Enlace copiado';
         setTimeout(() => {
-          copyBtn.textContent = '🔗 Copiar enlace';
+          copyBtn.textContent = 'Copiar enlace';
         }, 2500);
-      } catch {
-        // fallback silencioso
+      } catch {}
+    });
+
+    // Formulario inline de la ficha -> /api/lead + evento Lead deduplicado + respaldo WhatsApp
+    const leadForm = document.getElementById('property-lead-form');
+    const leadStatus = document.getElementById('property-lead-status');
+    leadForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(leadForm);
+      const raw = Object.fromEntries(fd.entries());
+      const attribution = window.EdenAnalytics ? window.EdenAnalytics.getAttribution() : {};
+      const eventId = window.EdenAnalytics ? window.EdenAnalytics.generateEventId('lead') : '';
+
+      const payload = {
+        nombre: raw.nombre,
+        telefono: raw.telefono,
+        tipoConsulta: 'Consulta Propiedad',
+        propiedadId: propId,
+        propiedadTitulo: propTitle,
+        propiedadTipo: propType,
+        comuna: propComuna,
+        mensaje: raw.mensaje || `Solicita información o visita por ${propTitle}`,
+        pageUrl: window.location.href,
+        attribution,
+        eventId,
+      };
+
+      if (window.EdenAnalytics) {
+        window.EdenAnalytics.track(
+          'Lead',
+          {
+            content_ids: [propId],
+            content_type: 'home_listing',
+            content_name: propTitle,
+            city: propComuna,
+            value: propPriceClp || undefined,
+            currency: 'CLP',
+          },
+          eventId
+        );
       }
+
+      try {
+        const res = await fetch('/api/lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          if (leadStatus) {
+            leadStatus.className = 'rounded-sm p-3 text-xs bg-eden-50 border border-eden-100 text-eden-950';
+            leadStatus.textContent = 'Recibimos tu solicitud. Te contactaremos a la brevedad para coordinar.';
+          }
+          leadForm.reset();
+          return;
+        }
+      } catch {}
+
+      const tag = window.EdenAnalytics ? window.EdenAnalytics.formatCampaignTag() : '';
+      const msg = `Hola Eden Propiedades, soy ${raw.nombre} (${raw.telefono}). Me interesa la propiedad: ${propTitle} (${propPriceLabel} · ${propComuna}) ${siteUrl}/propiedad/${propSlug}.${raw.mensaje ? ` Comentario: ${raw.mensaje}` : ''}${tag}`;
+      if (leadStatus) {
+        leadStatus.className = 'rounded-sm p-3 text-xs bg-sand-100 border border-sand-200 text-ink-800';
+        leadStatus.textContent = 'Abrimos WhatsApp con tu consulta preparada para atención directa.';
+      }
+      window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     });
 
     // Calculadora referencial de dividendo
@@ -404,9 +588,9 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
     if (calcBox) {
       const priceUf = Number(calcBox.getAttribute('data-price-uf') || 0);
       const ufClp = Number(calcBox.getAttribute('data-uf-clp') || 41598);
-      const elPie = document.getElementById('mc-pie') as HTMLSelectElement | null;
-      const elYears = document.getElementById('mc-years') as HTMLSelectElement | null;
-      const elRate = document.getElementById('mc-rate') as HTMLInputElement | null;
+      const elPie = document.getElementById('mc-pie');
+      const elYears = document.getElementById('mc-years');
+      const elRate = document.getElementById('mc-rate');
       const elOut = document.getElementById('mc-output');
       const elDet = document.getElementById('mc-detail');
 
@@ -419,9 +603,9 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
         const r = annualRate / 12;
         const pmtUf = r > 0 ? (principalUf * (r * Math.pow(1 + r, n))) / (Math.pow(1 + r, n) - 1) : principalUf / n;
         const pmtClp = Math.round((pmtUf * ufClp) / 1000) * 1000;
-        const fmt = (v: number, d = 0) => new Intl.NumberFormat('es-CL', { maximumFractionDigits: d }).format(v);
+        const fmt = (v, d = 0) => new Intl.NumberFormat('es-CL', { maximumFractionDigits: d }).format(v);
         if (elOut) elOut.textContent = `$${fmt(pmtClp)} / mes`;
-        if (elDet) elDet.textContent = `≈ UF ${fmt(pmtUf, 1)} · Crédito UF ${fmt(Math.round(principalUf))}`;
+        if (elDet) elDet.textContent = `Aprox. UF ${fmt(pmtUf, 1)} · Crédito UF ${fmt(Math.round(principalUf))}`;
       };
 
       [elPie, elYears, elRate].forEach((el) => el?.addEventListener('input', recalc));
@@ -452,10 +636,10 @@ const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna}
         }).addTo(map);
         L.circle([lat, lng], {
           radius: 380,
-          color: '#1b4d3e',
-          fillColor: '#256451',
-          fillOpacity: 0.22,
-          weight: 2,
+          color: '#153c30',
+          fillColor: '#1b4d3e',
+          fillOpacity: 0.2,
+          weight: 1.5,
         }).addTo(map);
       });
     </script>

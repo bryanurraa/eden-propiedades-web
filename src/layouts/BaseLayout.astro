@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { SITE, buildWhatsAppUrl, withBase } from '../config/site';
+import { ANALYTICS, SITE, buildWhatsAppUrl, withBase } from '../config/site';
 import { getSiteMedia } from '../lib/siteMedia';
 
 const siteMedia = getSiteMedia();
@@ -10,7 +10,8 @@ interface Props {
   description?: string;
   ogImage?: string;
   canonicalPath?: string;
-  extraHead?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+  hideFloatingWaOnMobile?: boolean;
 }
 
 const {
@@ -18,18 +19,24 @@ const {
   description = SITE.description,
   ogImage = siteMedia.hero,
   canonicalPath = Astro.url.pathname,
+  jsonLd,
+  hideFloatingWaOnMobile = false,
 } = Astro.props;
 
+const siteOrigin = (Astro.site?.toString() || SITE.url).replace(/\/$/, '');
 const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
-const canonicalUrl = new URL(canonicalPath, Astro.site || SITE.url).toString();
+const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 const absoluteOgImage = /^https?:\/\//i.test(ogImage)
   ? ogImage
-  : new URL(withBase(ogImage), Astro.site || SITE.url).toString();
+  : new URL(withBase(ogImage), siteOrigin).toString();
 const waGeneral = buildWhatsAppUrl('Hola Eden Propiedades, vengo desde la página web y me gustaría hacer una consulta.');
+
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
 const navLinks = [
   { href: withBase('/'), raw: '/', label: 'Inicio' },
   { href: withBase('/propiedades'), raw: '/propiedades', label: 'Propiedades' },
+  { href: withBase('/propiedades-en-papudo'), raw: '/propiedades-en-papudo', label: 'Papudo' },
   { href: withBase('/vende-o-arrienda'), raw: '/vende-o-arrienda', label: 'Vende o Arrienda' },
   { href: withBase('/servicios'), raw: '/servicios', label: 'Servicios' },
   { href: withBase('/nosotros'), raw: '/nosotros', label: 'Nosotros' },
@@ -37,6 +44,8 @@ const navLinks = [
 ];
 const basePrefix = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
+
+const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
 ---
 
 <!doctype html>
@@ -49,7 +58,7 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/png" href={withBase(siteMedia.logo)} />
 
-    <!-- OpenGraph / WhatsApp Link Preview -->
+    <!-- OpenGraph / WhatsApp & Meta Ads Link Preview -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CL" />
     <meta property="og:site_name" content={SITE.name} />
@@ -58,42 +67,108 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={absoluteOgImage} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteOgImage} />
 
-    <!-- Tipografia elegante -->
+    <!-- Tipografia arquitectonica Sans-Serif (Manrope + Inter) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Datos estructurados Schema.org (JSON-LD) -->
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+
+    <!-- Meta Pixel (solo se activa si PUBLIC_META_PIXEL_ID esta configurado) -->
+    {ANALYTICS.metaPixelId && (
+      <script is:inline define:vars={{ pixelId: ANALYTICS.metaPixelId }}>
+        !(function (f, b, e, v, n, t, s) {
+          if (f.fbq) return;
+          n = f.fbq = function () {
+            n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+          };
+          if (!f._fbq) f._fbq = n;
+          n.push = n;
+          n.loaded = !0;
+          n.version = '2.0';
+          n.queue = [];
+          t = b.createElement(e);
+          t.async = !0;
+          t.src = v;
+          s = b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t, s);
+        })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+        window.fbq('init', pixelId);
+        window.fbq('track', 'PageView');
+      </script>
+    )}
+
+    <!-- Google Analytics 4 / Google Ads Tag (solo si esta configurado) -->
+    {gaInitId && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaInitId}`}></script>
+        <script
+          is:inline
+          define:vars={{
+            ga4Id: ANALYTICS.ga4Id,
+            gadsId: ANALYTICS.googleAdsId,
+          }}
+        >
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            window.dataLayer.push(arguments);
+          }
+          window.gtag = gtag;
+          gtag('js', new Date());
+          if (ga4Id) gtag('config', ga4Id);
+          if (gadsId) gtag('config', gadsId);
+        </script>
+      </>
+    )}
+
     <slot name="head" />
   </head>
-  <body class="min-h-screen flex flex-col bg-sand-50 text-neutral-900 antialiased">
-    <!-- Barra superior de contacto rapido -->
-    <div class="hidden md:block bg-eden-950 text-eden-100/90 text-xs">
-      <div class="max-w-7xl mx-auto px-6 py-2 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-5">
-          <span>📍 {SITE.address}</span>
-          <a href={`mailto:${SITE.email}`} class="hover:text-white transition-colors">✉ {SITE.email}</a>
-        </div>
-        <div class="flex items-center gap-4">
-          <a href={waGeneral} target="_blank" rel="noopener noreferrer" class="hover:text-white font-medium transition-colors">
-            WhatsApp: {SITE.whatsappDisplay}
+
+  <body class="min-h-screen flex flex-col bg-sand-50 text-ink-950 antialiased">
+    <!-- Barra superior informativa sobria (sin emojis) -->
+    <div class="hidden md:block bg-eden-950 text-eden-100/85 text-xs border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-6 h-9 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-6">
+          <span>{SITE.address}</span>
+          <a href={`mailto:${SITE.email}`} class="hover:text-white transition-colors">
+            {SITE.email}
           </a>
-          <span class="opacity-40">|</span>
+        </div>
+        <div class="flex items-center gap-5">
+          <a
+            href={waGeneral}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track-wa="topbar"
+            data-wa-utm="true"
+            class="hover:text-white font-medium transition-colors tabular-nums"
+          >
+            WhatsApp {SITE.whatsappDisplay}
+          </a>
+          <span class="text-white/25">|</span>
           <span>{SITE.hours}</span>
         </div>
       </div>
     </div>
 
     <!-- Header principal -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-sand-200/80 shadow-xs">
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-sand-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
-        <a href={withBase('/')} class="flex items-center gap-2 shrink-0 group" aria-label={SITE.name}>
+        <a href={withBase('/')} class="flex items-center shrink-0" aria-label={SITE.name}>
           <img
             src={withBase(siteMedia.logo)}
             alt={SITE.name}
-            class="h-14 sm:h-16 w-auto object-contain transition-opacity group-hover:opacity-90"
+            class="h-14 sm:h-15 w-auto object-contain"
             loading="eager"
           />
         </a>
@@ -109,10 +184,10 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
               <a
                 href={item.href}
                 class:list={[
-                  'px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                  'px-3 py-2 text-sm transition-colors border-b-2',
                   active
-                    ? 'bg-eden-50 text-eden-800 font-semibold'
-                    : 'text-neutral-700 hover:text-eden-800 hover:bg-sand-100/70',
+                    ? 'border-eden-900 text-eden-950 font-semibold'
+                    : 'border-transparent text-ink-600 hover:text-eden-950 font-medium',
                 ]}
               >
                 {item.label}
@@ -121,12 +196,28 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
           })}
         </nav>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2.5">
+          <!-- Acceso a Favoritos guardados (visible al guardar propiedades) -->
+          <a
+            id="header-fav-link"
+            href={withBase('/propiedades?favoritos=1')}
+            class="hidden items-center gap-1.5 px-3 py-2 rounded-md border border-sand-200 hover:border-eden-800 text-xs font-medium text-ink-800 transition-colors"
+            title="Ver propiedades guardadas"
+          >
+            <svg class="w-4 h-4 text-eden-800" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+            </svg>
+            <span>Guardadas</span>
+            <span id="header-fav-count" class="tabular-nums font-semibold text-eden-900">0</span>
+          </a>
+
           <a
             href={waGeneral}
             target="_blank"
             rel="noopener noreferrer"
-            class="hidden sm:inline-flex items-center gap-2 bg-eden-800 hover:bg-eden-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-xs"
+            data-track-wa="header"
+            data-wa-utm="true"
+            class="hidden sm:inline-flex items-center gap-2 bg-eden-900 hover:bg-eden-800 text-white text-sm font-medium px-4 py-2.5 rounded-md transition-colors"
           >
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7.01c0 5.46-4.44 9.89-9.88 9.89Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.47 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
@@ -138,11 +229,11 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
           <button
             id="mobile-menu-btn"
             type="button"
-            class="lg:hidden p-2.5 rounded-xl border border-sand-200 text-eden-900 hover:bg-sand-100"
+            class="lg:hidden p-2.5 rounded-md border border-sand-200 text-eden-950 hover:bg-sand-100 cursor-pointer"
             aria-label="Abrir menú"
             aria-expanded="false"
           >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
@@ -154,16 +245,25 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
         {navLinks.map((item) => (
           <a
             href={item.href}
-            class="block px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-800 hover:bg-eden-50 hover:text-eden-800"
+            class="block px-3 py-2.5 rounded-md text-sm font-medium text-ink-800 hover:bg-sand-100 hover:text-eden-900"
           >
             {item.label}
           </a>
         ))}
         <a
+          id="mobile-fav-link"
+          href={withBase('/propiedades?favoritos=1')}
+          class="hidden px-3 py-2.5 rounded-md text-sm font-medium text-eden-900 bg-eden-50"
+        >
+          Propiedades guardadas (<span id="mobile-fav-count">0</span>)
+        </a>
+        <a
           href={waGeneral}
           target="_blank"
           rel="noopener noreferrer"
-          class="mt-3 block text-center bg-eden-800 text-white font-semibold py-2.5 rounded-xl text-sm"
+          data-track-wa="mobile-menu"
+          data-wa-utm="true"
+          class="mt-3 block text-center bg-eden-900 text-white font-medium py-2.5 rounded-md text-sm"
         >
           Escribir por WhatsApp ({SITE.whatsappDisplay})
         </a>
@@ -174,39 +274,58 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
       <slot />
     </main>
 
-    <!-- Footer limpio y corregido -->
-    <footer class="bg-eden-950 text-eden-100/85 mt-20">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+    <!-- Footer editorial con enlaces locales SEO -->
+    <footer class="bg-eden-950 text-eden-100/80 mt-24 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
         <div>
-          <div class="mb-4">
-            <img src={withBase(siteMedia.logo)} alt={SITE.name} class="h-12 w-auto rounded-xl bg-white px-3 py-1.5 shadow-xs" />
+          <div class="mb-5">
+            <img src={withBase(siteMedia.logo)} alt={SITE.name} class="h-12 w-auto rounded-md bg-white px-3 py-1.5" />
           </div>
           <p class="text-sm leading-relaxed text-eden-100/75">
-            {SITE.tagline}. Asesoría cercana, gestión confiable y acompañamiento profesional en Papudo, La Ligua, Los Molles, Región de Valparaíso y RM.
+            {SITE.tagline}. Corretaje y gestión inmobiliaria presencial en Papudo, Punta Puyai, La Ligua, Los Molles, Región de Valparaíso y RM.
           </p>
         </div>
 
         <div>
-          <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Explorar</h3>
+          <h3 class="text-white font-medium text-sm mb-4">Zonas principales</h3>
           <ul class="space-y-2.5 text-sm">
-            <li><a href={withBase('/propiedades')} class="hover:text-white transition-colors">Catálogo de propiedades</a></li>
-            <li><a href={withBase('/propiedades?op=Venta')} class="hover:text-white transition-colors">Propiedades en venta</a></li>
-            <li><a href={withBase('/propiedades?op=Arriendo')} class="hover:text-white transition-colors">Propiedades en arriendo</a></li>
-            <li><a href={withBase('/vende-o-arrienda')} class="hover:text-white transition-colors">Vende o arrienda con nosotros</a></li>
-            <li><a href={withBase('/servicios')} class="hover:text-white transition-colors">Servicios inmobiliarios</a></li>
+            <li><a href={withBase('/propiedades-en-papudo')} class="hover:text-white transition-colors">Propiedades en Papudo</a></li>
+            <li><a href={withBase('/casas-en-papudo')} class="hover:text-white transition-colors">Casas en Papudo</a></li>
+            <li><a href={withBase('/departamentos-en-papudo')} class="hover:text-white transition-colors">Departamentos en Papudo</a></li>
+            <li><a href={withBase('/parcelas-y-terrenos')} class="hover:text-white transition-colors">Parcelas y terrenos</a></li>
+            <li><a href={withBase('/propiedades-en-los-molles')} class="hover:text-white transition-colors">Propiedades en Los Molles</a></li>
+            <li><a href={withBase('/propiedades-en-la-ligua')} class="hover:text-white transition-colors">Propiedades en La Ligua</a></li>
           </ul>
         </div>
 
         <div>
-          <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Contacto</h3>
+          <h3 class="text-white font-medium text-sm mb-4">Corretaje</h3>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href={withBase('/propiedades')} class="hover:text-white transition-colors">Catálogo completo</a></li>
+            <li><a href={withBase('/vende-o-arrienda')} class="hover:text-white transition-colors">Vende o arrienda con nosotros</a></li>
+            <li><a href={withBase('/servicios')} class="hover:text-white transition-colors">Servicios inmobiliarios</a></li>
+            <li><a href={withBase('/nosotros')} class="hover:text-white transition-colors">Quiénes somos</a></li>
+            <li><a href={withBase('/privacidad')} class="hover:text-white transition-colors">Política de privacidad</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-white font-medium text-sm mb-4">Oficina y contacto</h3>
           <ul class="space-y-2.5 text-sm">
             <li>
-              <a href={waGeneral} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+              <a
+                href={waGeneral}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track-wa="footer"
+                data-wa-utm="true"
+                class="hover:text-white transition-colors tabular-nums"
+              >
                 WhatsApp: {SITE.whatsappDisplay}
               </a>
             </li>
             <li>
-              <a href={SITE.secondaryPhoneHref} class="hover:text-white transition-colors">
+              <a href={SITE.secondaryPhoneHref} data-track-call="footer" class="hover:text-white transition-colors tabular-nums">
                 Teléfono: {SITE.secondaryPhone}
               </a>
             </li>
@@ -215,18 +334,9 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
                 {SITE.email}
               </a>
             </li>
-            <li class="text-eden-100/70">{SITE.address}</li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Información</h3>
-          <ul class="space-y-2.5 text-sm">
-            <li><a href={withBase('/nosotros')} class="hover:text-white transition-colors">Quiénes somos</a></li>
-            <li><a href={withBase('/contacto')} class="hover:text-white transition-colors">Agendar reunión</a></li>
-            <li><a href={withBase('/privacidad')} class="hover:text-white transition-colors">Política de privacidad</a></li>
+            <li class="text-eden-100/70 pt-1">{SITE.address}</li>
             {SITE.social.facebook && (
-              <li>
+              <li class="pt-1">
                 <a href={SITE.social.facebook} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
                   Facebook Oficial
                 </a>
@@ -244,34 +354,262 @@ const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
       </div>
 
       <div class="border-t border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 pb-20 sm:pb-6 lg:pr-40 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-eden-100/60">
+        <div
+          class:list={[
+            'max-w-7xl mx-auto px-4 sm:px-6 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-eden-100/55',
+            hideFloatingWaOnMobile ? 'pb-24 sm:pb-6' : 'pb-20 sm:pb-6',
+          ]}
+        >
           <span>© {new Date().getFullYear()} {SITE.name}. Todos los derechos reservados.</span>
-          <span>Valores referenciales en UF/CLP sujetos a confirmación comercial.</span>
+          <span>Valores referenciales en UF y pesos sujetos a confirmación comercial.</span>
         </div>
       </div>
     </footer>
 
-    <!-- Boton flotante de WhatsApp -->
+    <!-- Boton flotante discreto de WhatsApp (se oculta en movil dentro de fichas para no chocar con barra fija) -->
     <a
       href={waGeneral}
       target="_blank"
       rel="noopener noreferrer"
+      data-track-wa="floating"
+      data-wa-utm="true"
       aria-label="Consultar por WhatsApp"
-      class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 bg-[#25D366] hover:bg-[#1fb959] text-white font-semibold px-4 py-3 rounded-full shadow-lg hover:shadow-xl transition-all"
+      class:list={[
+        'fixed bottom-5 right-5 z-40 items-center gap-2 bg-[#1c8748] hover:bg-[#17723c] text-white font-medium px-4 py-3 rounded-md shadow-md transition-colors',
+        hideFloatingWaOnMobile ? 'hidden lg:inline-flex' : 'inline-flex',
+      ]}
     >
-      <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+      <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7.01c0 5.46-4.44 9.89-9.88 9.89Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.47 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
       </svg>
-      <span class="hidden sm:inline text-sm">Consultar</span>
+      <span class="hidden sm:inline text-sm">WhatsApp</span>
     </a>
 
-    <script>
-      const btn = document.getElementById('mobile-menu-btn');
-      const menu = document.getElementById('mobile-menu');
-      btn?.addEventListener('click', () => {
-        const open = menu?.classList.toggle('hidden') === false;
-        btn.setAttribute('aria-expanded', String(open));
-      });
+    <!-- Motor liviano de atribucion Ads (UTMs/fbclid/gclid), eventos Pixel/GA4 y Favoritos -->
+    <script
+      is:inline
+      define:vars={{
+        gadsId: ANALYTICS.googleAdsId,
+        gadsLabel: ANALYTICS.googleAdsConversionLabel,
+      }}
+    >
+      (function () {
+        var ATTR_KEY = 'eden_attribution_v1';
+        var FAV_KEY = 'eden_favorites_v1';
+
+        function readAttribution() {
+          try {
+            var raw = sessionStorage.getItem(ATTR_KEY) || localStorage.getItem(ATTR_KEY);
+            return raw ? JSON.parse(raw) : {};
+          } catch (e) {
+            return {};
+          }
+        }
+
+        function captureAttribution() {
+          try {
+            var qs = new URLSearchParams(window.location.search);
+            var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid'];
+            var hasNew = false;
+            var incoming = {};
+            keys.forEach(function (k) {
+              var v = qs.get(k);
+              if (v) {
+                incoming[k] = v;
+                hasNew = true;
+              }
+            });
+
+            var current = readAttribution();
+            if (hasNew || !current.landing_page) {
+              var merged = Object.assign({}, current, incoming, {
+                landing_page: hasNew ? window.location.pathname : current.landing_page || window.location.pathname,
+                referrer: current.referrer || document.referrer || '',
+                captured_at: new Date().toISOString(),
+              });
+              if (!merged.utm_source) {
+                if (merged.fbclid) merged.utm_source = 'meta';
+                else if (merged.gclid) merged.utm_source = 'google_ads';
+              }
+              var serialized = JSON.stringify(merged);
+              sessionStorage.setItem(ATTR_KEY, serialized);
+              localStorage.setItem(ATTR_KEY, serialized);
+            }
+          } catch (e) {}
+        }
+
+        function generateEventId(prefix) {
+          return (prefix || 'ev') + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+        }
+
+        function track(eventName, params, eventId) {
+          var payload = params || {};
+          var eid = eventId || generateEventId(eventName.toLowerCase());
+          try {
+            if (typeof window.fbq === 'function') {
+              window.fbq('track', eventName, payload, { eventID: eid });
+            }
+          } catch (e) {}
+          try {
+            if (typeof window.gtag === 'function') {
+              var gaMap = {
+                ViewContent: 'view_item',
+                Search: 'search',
+                Contact: 'contact',
+                Lead: 'generate_lead',
+              };
+              window.gtag('event', gaMap[eventName] || eventName, payload);
+              if (eventName === 'Lead' && gadsId && gadsLabel) {
+                window.gtag('event', 'conversion', {
+                  send_to: gadsId + '/' + gadsLabel,
+                  value: payload.value || 1,
+                  currency: 'CLP',
+                });
+              }
+            }
+          } catch (e) {}
+          return eid;
+        }
+
+        function formatCampaignTag() {
+          var attr = readAttribution();
+          var parts = [];
+          if (attr.utm_source) parts.push(attr.utm_source);
+          if (attr.utm_campaign) parts.push(attr.utm_campaign);
+          if (parts.length === 0) return '';
+          return ' [Ref: ' + parts.join(' / ') + ']';
+        }
+
+        // Favoritos (localStorage)
+        function getFavorites() {
+          try {
+            var raw = localStorage.getItem(FAV_KEY);
+            var arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function setFavorites(ids) {
+          try {
+            localStorage.setItem(FAV_KEY, JSON.stringify(ids));
+          } catch (e) {}
+          syncFavoriteUi();
+          window.dispatchEvent(new CustomEvent('eden:favorites-changed', { detail: { ids: ids } }));
+        }
+
+        function toggleFavorite(id) {
+          var list = getFavorites();
+          var idx = list.indexOf(id);
+          if (idx >= 0) list.splice(idx, 1);
+          else list.push(id);
+          setFavorites(list);
+          return idx < 0;
+        }
+
+        function syncFavoriteUi() {
+          var favs = getFavorites();
+          var count = favs.length;
+          var headerLink = document.getElementById('header-fav-link');
+          var headerCount = document.getElementById('header-fav-count');
+          var mobileLink = document.getElementById('mobile-fav-link');
+          var mobileCount = document.getElementById('mobile-fav-count');
+          if (headerLink && headerCount) {
+            headerCount.textContent = String(count);
+            headerLink.classList.toggle('hidden', count === 0);
+            headerLink.classList.toggle('inline-flex', count > 0);
+          }
+          if (mobileLink && mobileCount) {
+            mobileCount.textContent = String(count);
+            mobileLink.classList.toggle('hidden', count === 0);
+            mobileLink.classList.toggle('block', count > 0);
+          }
+          document.querySelectorAll('[data-fav-toggle]').forEach(function (btn) {
+            var pid = btn.getAttribute('data-fav-toggle');
+            var active = favs.indexOf(pid) >= 0;
+            btn.setAttribute('aria-pressed', String(active));
+            var svg = btn.querySelector('svg');
+            if (svg) {
+              svg.setAttribute('fill', active ? 'currentColor' : 'none');
+            }
+            btn.classList.toggle('text-eden-900', active);
+            btn.classList.toggle('bg-white', active);
+          });
+        }
+
+        window.EdenAnalytics = {
+          getAttribution: readAttribution,
+          generateEventId: generateEventId,
+          track: track,
+          formatCampaignTag: formatCampaignTag,
+        };
+
+        window.EdenFavorites = {
+          getAll: getFavorites,
+          toggle: toggleFavorite,
+          sync: syncFavoriteUi,
+        };
+
+        captureAttribution();
+
+        document.addEventListener('DOMContentLoaded', function () {
+          // Menu movil
+          var menuBtn = document.getElementById('mobile-menu-btn');
+          var menu = document.getElementById('mobile-menu');
+          menuBtn &&
+            menuBtn.addEventListener('click', function () {
+              var open = menu && menu.classList.toggle('hidden') === false;
+              menuBtn.setAttribute('aria-expanded', String(Boolean(open)));
+            });
+
+          syncFavoriteUi();
+
+          // Delegacion de eventos para Favoritos, WhatsApp y Telefono
+          document.addEventListener('click', function (ev) {
+            var target = ev.target;
+            if (!(target instanceof Element)) return;
+
+            var favBtn = target.closest('[data-fav-toggle]');
+            if (favBtn) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              var pid = favBtn.getAttribute('data-fav-toggle');
+              if (pid) toggleFavorite(pid);
+              return;
+            }
+
+            var waEl = target.closest('[data-track-wa]');
+            if (waEl) {
+              var tag = formatCampaignTag();
+              if (tag && waEl.getAttribute('data-wa-utm') === 'true' && waEl.tagName === 'A') {
+                var href = waEl.getAttribute('href') || '';
+                if (href.indexOf('wa.me/') !== -1 && href.indexOf(encodeURIComponent(tag)) === -1) {
+                  waEl.setAttribute('href', href + encodeURIComponent(tag));
+                }
+              }
+              track('Contact', {
+                content_category: 'whatsapp',
+                source_placement: waEl.getAttribute('data-track-wa') || 'web',
+                content_ids: waEl.getAttribute('data-prop-id') ? [waEl.getAttribute('data-prop-id')] : undefined,
+                content_name: waEl.getAttribute('data-prop-title') || undefined,
+                value: Number(waEl.getAttribute('data-prop-value') || 0) || undefined,
+                currency: 'CLP',
+              });
+              return;
+            }
+
+            var callEl = target.closest('[data-track-call]');
+            if (callEl) {
+              track('Contact', {
+                content_category: 'phone',
+                source_placement: callEl.getAttribute('data-track-call') || 'web',
+                content_ids: callEl.getAttribute('data-prop-id') ? [callEl.getAttribute('data-prop-id')] : undefined,
+              });
+            }
+          });
+        });
+      })();
     </script>
   </body>
 </html>

@@ -9,6 +9,27 @@ import type { Property } from './types';
 
 let cachedProperties: Property[] | null = null;
 
+/**
+ * Valida que las coordenadas correspondan a territorio chileno continental
+ * (descarta coordenadas por defecto de plantillas antiguas como Miami 25.68, -80.43).
+ */
+export function sanitizeChileCoords(
+  coords: { lat: number; lng: number } | null | undefined
+): { lat: number; lng: number } | null {
+  if (!coords) return null;
+  const { lat, lng } = coords;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat < -56.5 || lat > -17.0 || lng < -76.5 || lng > -66.0) return null;
+  return { lat, lng };
+}
+
+function sanitizePropertiesList(list: Property[]): Property[] {
+  return list.map((p) => ({
+    ...p,
+    coordenadas: sanitizeChileCoords(p.coordenadas),
+  }));
+}
+
 function readMediaManifest(): Record<string, string[]> {
   try {
     const manifestPath = path.resolve(process.cwd(), 'src/data/media-manifest.json');
@@ -38,7 +59,7 @@ export async function getProperties(): Promise<Property[]> {
     try {
       const liveProps = JSON.parse(fs.readFileSync(liveFile, 'utf8')) as Property[];
       if (Array.isArray(liveProps) && liveProps.length > 0) {
-        cachedProperties = liveProps;
+        cachedProperties = sanitizePropertiesList(liveProps);
         return cachedProperties;
       }
     } catch (err) {
@@ -50,7 +71,7 @@ export async function getProperties(): Promise<Property[]> {
     try {
       const fromSheets = await loadPropertiesFromGoogleSheets(manifest);
       if (fromSheets && fromSheets.length > 0) {
-        cachedProperties = fromSheets;
+        cachedProperties = sanitizePropertiesList(fromSheets);
         return cachedProperties;
       }
       console.warn('[Eden] DATA_SOURCE=google pero no hay credenciales o filas validas; usando seed migrado.');
@@ -60,18 +81,20 @@ export async function getProperties(): Promise<Property[]> {
   }
 
   const r2PublicUrl = process.env.R2_PUBLIC_URL?.trim() || '';
-  cachedProperties = (seedProperties as Property[])
-    .filter((p) => p.estado === 'Disponible' || p.estado === 'Reservada')
-    .map((p) => {
-      const r2Fotos = manifest[p.carpetaFotosDrive];
-      if (r2Fotos && r2Fotos.length > 0 && r2PublicUrl) {
-        const resolved = r2Fotos.map((f) =>
-          /^https?:\/\//i.test(f) ? f : `${r2PublicUrl.replace(/\/$/, '')}/${f.replace(/^\//, '')}`
-        );
-        return { ...p, fotoPortada: resolved[0], fotos: resolved };
-      }
-      return p;
-    });
+  cachedProperties = sanitizePropertiesList(
+    (seedProperties as Property[])
+      .filter((p) => p.estado === 'Disponible' || p.estado === 'Reservada')
+      .map((p) => {
+        const r2Fotos = manifest[p.carpetaFotosDrive];
+        if (r2Fotos && r2Fotos.length > 0 && r2PublicUrl) {
+          const resolved = r2Fotos.map((f) =>
+            /^https?:\/\//i.test(f) ? f : `${r2PublicUrl.replace(/\/$/, '')}/${f.replace(/^\//, '')}`
+          );
+          return { ...p, fotoPortada: resolved[0], fotos: resolved };
+        }
+        return p;
+      })
+  );
 
   return cachedProperties;
 }
