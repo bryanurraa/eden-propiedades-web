@@ -1,0 +1,321 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PropertyCard from '../../components/PropertyCard.astro';
+import PropertyGallery from '../../components/PropertyGallery.astro';
+import { SITE, withBase } from '../../config/site';
+import { buildPropertyWhatsAppUrl, getProperties } from '../../lib/properties';
+import { formatEquivalentPrice, formatNumberCL, formatPrimaryPrice, getUfValue } from '../../lib/uf';
+import type { Property } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const all = await getProperties();
+  return all.map((property) => ({
+    params: { slug: property.slug },
+    props: { property, allProperties: all },
+  }));
+}
+
+interface Props {
+  property: Property;
+  allProperties: Property[];
+}
+
+const { property, allProperties } = Astro.props;
+const uf = await getUfValue();
+
+const primaryPrice = formatPrimaryPrice(property.precio, property.moneda, property.precioUnidad);
+const eqPrice = formatEquivalentPrice(property.precio, property.moneda, uf.valor, property.precioUnidad);
+const waUrl = buildPropertyWhatsAppUrl(property);
+
+const paragraphs = property.descripcion
+  .split(/\n{2,}/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+
+const similar = allProperties
+  .filter((p) => p.id !== property.id && (p.comuna === property.comuna || p.tipo === property.tipo))
+  .slice(0, 3);
+
+const seoDesc = `${property.operacion} de ${property.tipo} en ${property.comuna} (${primaryPrice}). ${property.dormitorios ? `${property.dormitorios} dormitorios, ` : ''}${property.banos ? `${property.banos} baños, ` : ''}${property.m2Construidos ? `${property.m2Construidos} m² construidos.` : ''} Consulta con Eden Propiedades.`;
+---
+
+<BaseLayout
+  title={`${property.titulo} — ${property.comuna}`}
+  description={seoDesc}
+  ogImage={property.fotoPortada || SITE.heroImagePath}
+>
+  {property.coordenadas && (
+    <Fragment slot="head">
+      <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+      />
+    </Fragment>
+  )}
+
+  <article class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
+    <!-- Breadcrumbs -->
+    <nav class="text-xs text-neutral-500 mb-6 flex flex-wrap items-center gap-1.5" aria-label="Ruta de navegación">
+      <a href={withBase('/')} class="hover:text-eden-800">Inicio</a>
+      <span>/</span>
+      <a href={withBase('/propiedades')} class="hover:text-eden-800">Propiedades</a>
+      <span>/</span>
+      <a href={withBase(`/propiedades?comuna=${encodeURIComponent(property.comuna)}`)} class="hover:text-eden-800">
+        {property.comuna}
+      </a>
+      <span>/</span>
+      <span class="text-neutral-800 font-medium">{property.id}</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Columna izquierda: Galeria + Detalles + Mapa -->
+      <div class="lg:col-span-8 space-y-8">
+        <PropertyGallery fotos={property.fotos} titulo={property.titulo} />
+
+        <!-- Resumen de atributos -->
+        <div class="bg-white rounded-2xl border border-sand-200 p-6">
+          <h2 class="text-xl font-bold text-eden-950 mb-4">Características principales</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <div class="p-3.5 rounded-xl bg-sand-50">
+              <span class="block text-xs text-neutral-500">Tipo</span>
+              <strong class="text-sm text-eden-950">{property.tipo}</strong>
+            </div>
+            <div class="p-3.5 rounded-xl bg-sand-50">
+              <span class="block text-xs text-neutral-500">Operación</span>
+              <strong class="text-sm text-eden-950">{property.operacion}</strong>
+            </div>
+            {property.dormitorios !== null && (
+              <div class="p-3.5 rounded-xl bg-sand-50">
+                <span class="block text-xs text-neutral-500">Dormitorios</span>
+                <strong class="text-sm text-eden-950">{property.dormitorios}</strong>
+              </div>
+            )}
+            {property.banos !== null && (
+              <div class="p-3.5 rounded-xl bg-sand-50">
+                <span class="block text-xs text-neutral-500">Baños</span>
+                <strong class="text-sm text-eden-950">{property.banos}</strong>
+              </div>
+            )}
+            {property.estacionamientos !== null && (
+              <div class="p-3.5 rounded-xl bg-sand-50">
+                <span class="block text-xs text-neutral-500">Estacionamientos</span>
+                <strong class="text-sm text-eden-950">{property.estacionamientos}</strong>
+              </div>
+            )}
+            {property.m2Construidos !== null && (
+              <div class="p-3.5 rounded-xl bg-sand-50">
+                <span class="block text-xs text-neutral-500">Superficie construida</span>
+                <strong class="text-sm text-eden-950">{formatNumberCL(property.m2Construidos)} m²</strong>
+              </div>
+            )}
+            {property.m2Terreno !== null && (
+              <div class="p-3.5 rounded-xl bg-sand-50">
+                <span class="block text-xs text-neutral-500">Superficie terreno</span>
+                <strong class="text-sm text-eden-950">{formatNumberCL(property.m2Terreno)} m²</strong>
+              </div>
+            )}
+            {property.gastosComunesClp !== null && (
+              <div class="p-3.5 rounded-xl bg-sand-50">
+                <span class="block text-xs text-neutral-500">Gastos comunes</span>
+                <strong class="text-sm text-eden-950">CLP {formatNumberCL(property.gastosComunesClp)}</strong>
+              </div>
+            )}
+            {property.contribucionesClp !== null && (
+              <div class="p-3.5 rounded-xl bg-sand-50">
+                <span class="block text-xs text-neutral-500">Contribuciones</span>
+                <strong class="text-sm text-eden-950">CLP {formatNumberCL(property.contribucionesClp)}</strong>
+              </div>
+            )}
+            {property.mascotas && (
+              <div class="p-3.5 rounded-xl bg-sand-50">
+                <span class="block text-xs text-neutral-500">Mascotas</span>
+                <strong class="text-sm text-eden-950">{property.mascotas}</strong>
+              </div>
+            )}
+            {property.disponibleDesde && (
+              <div class="p-3.5 rounded-xl bg-sand-50">
+                <span class="block text-xs text-neutral-500">Disponibilidad</span>
+                <strong class="text-sm text-eden-950">{property.disponibleDesde}</strong>
+              </div>
+            )}
+          </div>
+
+          {property.caracteristicas.length > 0 && (
+            <div class="mt-6 pt-5 border-t border-sand-100">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-3">Equipamiento y entorno</h3>
+              <div class="flex flex-wrap gap-2">
+                {property.caracteristicas.map((feat) => (
+                  <span class="px-3 py-1 rounded-full bg-eden-50 text-eden-900 border border-eden-100 text-xs font-medium">
+                    ✓ {feat}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <!-- Descripcion -->
+        <div class="bg-white rounded-2xl border border-sand-200 p-6 sm:p-8">
+          <h2 class="text-xl font-bold text-eden-950 mb-4">Descripción de la propiedad</h2>
+          <div class="space-y-3 text-sm sm:text-base text-neutral-700 leading-relaxed whitespace-pre-line">
+            {paragraphs.length > 0 ? (
+              paragraphs.map((p) => <p>{p}</p>)
+            ) : (
+              <p>Contáctanos por WhatsApp para recibir la ficha completa y coordinar una visita a esta propiedad.</p>
+            )}
+          </div>
+          {property.observacionesPublicas && (
+            <div class="mt-5 p-4 rounded-xl bg-eden-50 border border-eden-100 text-sm text-eden-900">
+              <strong>Observaciones:</strong> {property.observacionesPublicas}
+            </div>
+          )}
+        </div>
+
+        <!-- Mapa referencial de zona (sin exponer direccion exacta) -->
+        {property.coordenadas && (
+          <div class="bg-white rounded-2xl border border-sand-200 p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-xl font-bold text-eden-950">Ubicación referencial</h2>
+                <p class="text-xs text-neutral-500">
+                  {property.comuna}{property.sector ? ` · ${property.sector}` : ''} — La dirección exacta se entrega al confirmar visita por seguridad de los propietarios.
+                </p>
+              </div>
+            </div>
+            <div
+              id="property-map"
+              data-lat={property.coordenadas.lat}
+              data-lng={property.coordenadas.lng}
+              class="w-full h-72 rounded-xl overflow-hidden border border-sand-200 z-0"
+            ></div>
+          </div>
+        )}
+      </div>
+
+      <!-- Columna derecha sticky: Precio y Contacto WhatsApp contextual -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
+        <div class="bg-white rounded-2xl border border-sand-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-eden-900 text-white text-xs font-semibold">
+              {property.operacion}
+            </span>
+            <span class="font-mono text-xs text-neutral-500">Cód. {property.id}</span>
+          </div>
+
+          <p class="mt-4 text-xs font-semibold uppercase tracking-wider text-gold-600">
+            {property.comuna}{property.sector ? ` · ${property.sector}` : ''}
+          </p>
+          <h1 class="mt-1 text-2xl font-bold text-eden-950 leading-snug">{property.titulo}</h1>
+
+          <div class="mt-5 p-4 rounded-xl bg-sand-50 border border-sand-200/80">
+            <span class="block text-xs text-neutral-500">Valor publicado</span>
+            <div class="text-3xl font-bold text-eden-900 mt-0.5">{primaryPrice}</div>
+            {eqPrice && (
+              <div class="text-xs text-neutral-600 mt-1">
+                {eqPrice} <span class="text-neutral-400">(UF {formatNumberCL(uf.valor, 2)})</span>
+              </div>
+            )}
+          </div>
+
+          <div class="mt-5 space-y-2.5">
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1fb959] text-white font-semibold py-3.5 px-5 rounded-xl transition-colors shadow-xs"
+            >
+              <span>Consultar o agendar visita por WhatsApp</span>
+            </a>
+
+            <a
+              href={`tel:+${SITE.whatsappNumber}`}
+              class="w-full inline-flex items-center justify-center gap-2 bg-eden-50 hover:bg-eden-100 text-eden-900 font-semibold py-3 px-5 rounded-xl transition-colors text-sm"
+            >
+              Llamar: {SITE.whatsappDisplay}
+            </a>
+
+            <button
+              id="copy-link-btn"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 border border-sand-200 hover:bg-sand-50 text-neutral-700 font-medium py-2.5 px-4 rounded-xl transition-colors text-xs cursor-pointer"
+            >
+              🔗 Copiar enlace de esta ficha
+            </button>
+          </div>
+
+          <p class="mt-4 text-[11px] text-neutral-500 leading-relaxed">
+            Al hacer clic en WhatsApp se incluirá automáticamente el código <strong>{property.id}</strong> para responderte más rápido.
+          </p>
+        </div>
+
+        <div class="bg-eden-950 text-eden-100 rounded-2xl p-6 text-sm space-y-2">
+          <p class="font-display text-base font-semibold text-white">¿Necesitas financiamiento o asesoría?</p>
+          <p class="text-xs text-eden-100/80 leading-relaxed">
+            Te orientamos en visitas, antecedentes legales, gastos asociados y alternativas similares en {property.comuna}.
+          </p>
+          <a href={withBase('/contacto')} class="inline-block pt-1 text-xs font-semibold text-sand-200 hover:underline">
+            Escribir por formulario →
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Propiedades similares -->
+    {similar.length > 0 && (
+      <section class="mt-16 pt-12 border-t border-sand-200">
+        <h2 class="text-2xl sm:text-3xl font-bold text-eden-950 mb-6">Otras propiedades que te pueden interesar</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {similar.map((item) => <PropertyCard property={item} ufValue={uf.valor} />)}
+        </div>
+      </section>
+    )}
+  </article>
+
+  <script>
+    const copyBtn = document.getElementById('copy-link-btn');
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        copyBtn.textContent = '✓ Enlace copiado';
+        setTimeout(() => {
+          copyBtn.textContent = '🔗 Copiar enlace de esta ficha';
+        }, 2500);
+      } catch {
+        // fallback silencioso
+      }
+    });
+  </script>
+
+  {property.coordenadas && (
+    <script
+      is:inline
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+  )}
+  {property.coordenadas && (
+    <script is:inline>
+      window.addEventListener('DOMContentLoaded', () => {
+        const el = document.getElementById('property-map');
+        if (!el || typeof L === 'undefined') return;
+        const lat = Number(el.getAttribute('data-lat'));
+        const lng = Number(el.getAttribute('data-lng'));
+        if (!lat || !lng) return;
+        const map = L.map(el, { scrollWheelZoom: false }).setView([lat, lng], 14);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap',
+        }).addTo(map);
+        L.circle([lat, lng], {
+          radius: 380,
+          color: '#1b4d3e',
+          fillColor: '#256451',
+          fillOpacity: 0.22,
+          weight: 2,
+        }).addTo(map);
+      });
+    </script>
+  )}
+</BaseLayout>

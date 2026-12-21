@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, buildWhatsAppUrl } from '../config/site';
+---
+
+<BaseLayout
+  title="Servicios Inmobiliarios"
+  description="Corretaje de propiedades, desarrollo de loteos y proyectos, tasaciones comerciales y administración de condominios con Eden Propiedades."
+>
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
+    <div class="max-w-3xl mb-12">
+      <span class="text-xs font-semibold uppercase tracking-widest text-gold-600">Soluciones integrales</span>
+      <h1 class="mt-1 text-3xl sm:text-5xl font-bold text-eden-950">Nuestros servicios inmobiliarios</h1>
+      <p class="mt-3 text-base text-neutral-600 leading-relaxed">
+        Acompañamos a familias, propietarios e inversionistas en cada etapa de su decisión inmobiliaria en Papudo, Provincia de Petorca, Región de Valparaíso y Región Metropolitana.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {SITE.services.map((srv, idx) => {
+        const wa = buildWhatsAppUrl(`Hola Eden Propiedades, me gustaría cotizar o consultar por el servicio de ${srv.title}.`);
+        return (
+          <div id={srv.id} class="bg-white rounded-2xl border border-sand-200 p-7 sm:p-8 shadow-xs flex flex-col">
+            <span class="text-xs font-bold uppercase tracking-wider text-gold-600">Servicio 0{idx + 1}</span>
+            <h2 class="mt-2 text-2xl font-bold text-eden-950">{srv.title}</h2>
+            <p class="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed">{srv.description}</p>
+            <ul class="mt-5 space-y-2 text-sm text-neutral-700 flex-1">
+              {srv.highlights.map((h) => (
+                <li class="flex items-start gap-2">
+                  <span class="text-eden-700 font-bold">✓</span>
+                  <span>{h}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-6 pt-5 border-t border-sand-100">
+              <a
+                href={wa}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-eden-800 hover:bg-eden-700 text-white text-sm font-semibold transition-colors"
+              >
+                Consultar por este servicio →
+              </a>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

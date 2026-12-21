@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PropertyCatalogClient from '../components/PropertyCatalogClient.astro';
+import { getProperties } from '../lib/properties';
+import { getUfValue } from '../lib/uf';
+
+const [properties, uf] = await Promise.all([getProperties(), getUfValue()]);
+---
+
+<BaseLayout
+  title="Propiedades en Venta"
+  description="Casas, departamentos, parcelas y terrenos en venta en Papudo, La Ligua, Los Molles, Región de Valparaíso y Santiago."
+>
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14">
+    <div class="mb-8">
+      <span class="text-xs font-semibold uppercase tracking-widest text-gold-600">Compra de bienes raíces</span>
+      <h1 class="mt-1 text-3xl sm:text-4xl font-bold text-eden-950">Propiedades en venta</h1>
+      <p class="mt-2 text-sm text-neutral-600">
+        Encuentra casas, departamentos, parcelas y terrenos disponibles para compra o inversión.
+      </p>
+    </div>
+
+    <PropertyCatalogClient properties={properties} ufValue={uf.valor} initialOperation="Venta" />
+  </section>
+</BaseLayout>

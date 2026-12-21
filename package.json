@@ -1,0 +1,20 @@
+{
+  "name": "eden-propiedades-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sitio web oficial V1 de Eden Propiedades (Astro + Tailwind CSS + Cloudflare Pages + Google Sheets/Drive)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "sync:wp": "node scripts/migrate-from-wp.mjs",
+    "sync:drive-r2": "node scripts/sync-drive-to-r2.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.16.0",
+    "@astrojs/sitemap": "^3.6.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

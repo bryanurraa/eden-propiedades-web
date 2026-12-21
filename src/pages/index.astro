@@ -1,0 +1,220 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PropertyCard from '../components/PropertyCard.astro';
+import { SITE, buildWhatsAppUrl, withBase } from '../config/site';
+import { getComunasSummary, getProperties, getUniqueOperations, getUniqueTypes } from '../lib/properties';
+import { formatNumberCL, getUfValue } from '../lib/uf';
+
+const [properties, uf] = await Promise.all([getProperties(), getUfValue()]);
+const comunas = getComunasSummary(properties);
+const tipos = getUniqueTypes(properties);
+const operaciones = getUniqueOperations(properties);
+
+// Destacadas: prioriza marcadas como destacadas y mas recientes
+const featured = [...properties]
+  .sort((a, b) => Number(b.destacada) - Number(a.destacada) || b.fechaPublicacion.localeCompare(a.fechaPublicacion))
+  .slice(0, 6);
+
+const topZones = comunas.slice(0, 6);
+const waPublish = buildWhatsAppUrl('Hola Eden Propiedades, tengo una propiedad y me gustaría publicarla con ustedes.');
+---
+
+<BaseLayout title={`${SITE.name} — Corretaje y Gestión Inmobiliaria en Papudo y Chile`}>
+  <!-- HERO INMERSIVO + BUSCADOR REAL -->
+  <section class="relative bg-eden-950 text-white overflow-hidden">
+    <img
+      src={withBase(SITE.heroImagePath)}
+      alt="Vista costera de Papudo, Chile"
+      class="absolute inset-0 w-full h-full object-cover opacity-35"
+      loading="eager"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-eden-950/75 via-eden-950/65 to-eden-950/90"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-20 sm:pt-24 sm:pb-28">
+      <div class="max-w-3xl">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/12 border border-white/20 text-xs font-semibold tracking-wide text-sand-100 backdrop-blur-xs">
+          🏡 Papudo · La Ligua · Los Molles · V Región & RM
+        </span>
+        <h1 class="mt-5 text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight text-white">
+          Encuentra tu propiedad ideal junto al mar o el valle
+        </h1>
+        <p class="mt-4 text-base sm:text-lg text-eden-100/90 max-w-2xl leading-relaxed">
+          {SITE.tagline}. Asesoría inmobiliaria cercana y transparente en compra, venta, arriendo de propiedades, parcelas y proyectos.
+        </p>
+      </div>
+
+      <!-- Buscador principal (solo comunas y tipos reales activos en la planilla) -->
+      <form
+        action={withBase('/propiedades')}
+        method="get"
+        class="mt-10 bg-white text-neutral-900 rounded-2xl p-4 sm:p-5 shadow-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
+      >
+        <div>
+          <label for="hero-op" class="block text-xs font-semibold text-neutral-500 mb-1">Operación</label>
+          <select id="hero-op" name="op" class="w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-eden-700/30">
+            <option value="">Venta y Arriendo</option>
+            {operaciones.map((op) => <option value={op}>{op}</option>)}
+          </select>
+        </div>
+
+        <div>
+          <label for="hero-comuna" class="block text-xs font-semibold text-neutral-500 mb-1">Comuna / Sector</label>
+          <select id="hero-comuna" name="comuna" class="w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-eden-700/30">
+            <option value="">Todas ({comunas.length} zonas)</option>
+            {comunas.map((c) => (
+              <option value={c.comuna}>{c.comuna} ({c.count})</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label for="hero-tipo" class="block text-xs font-semibold text-neutral-500 mb-1">Tipo de propiedad</label>
+          <select id="hero-tipo" name="tipo" class="w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-eden-700/30">
+            <option value="">Todos los tipos</option>
+            {tipos.map((t) => <option value={t}>{t}</option>)}
+          </select>
+        </div>
+
+        <div>
+          <label for="hero-q" class="block text-xs font-semibold text-neutral-500 mb-1">Palabra clave</label>
+          <input
+            id="hero-q"
+            name="q"
+            type="text"
+            placeholder="Ej: Punta Puyai, piscina..."
+            class="w-full rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-eden-700/30"
+          />
+        </div>
+
+        <div class="flex items-end">
+          <button
+            type="submit"
+            class="w-full bg-eden-800 hover:bg-eden-700 text-white font-semibold py-2.5 px-5 rounded-xl transition-colors shadow-sm cursor-pointer"
+          >
+            Buscar propiedades
+          </button>
+        </div>
+      </form>
+
+      <!-- Indicadores rapidos -->
+      <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-xs sm:text-sm text-eden-100/85">
+        <span><strong class="text-white">{properties.length}</strong> propiedades activas</span>
+        <span><strong class="text-white">{comunas.length}</strong> comunas y sectores</span>
+        <span>UF referencial del día: <strong class="text-white">CLP {formatNumberCL(uf.valor, 2)}</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROPIEDADES DESTACADAS -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-widest text-gold-600">Selección reciente</span>
+        <h2 class="mt-1 text-3xl sm:text-4xl font-bold text-eden-950">Propiedades destacadas</h2>
+      </div>
+      <a href={withBase('/propiedades')} class="text-sm font-semibold text-eden-800 hover:text-eden-600 inline-flex items-center gap-1">
+        Ver las {properties.length} propiedades →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {featured.map((p) => <PropertyCard property={p} ufValue={uf.valor} />)}
+    </div>
+  </section>
+
+  <!-- EXPLORAR POR ZONA -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24">
+    <div class="mb-8">
+      <span class="text-xs font-semibold uppercase tracking-widest text-gold-600">Cobertura real</span>
+      <h2 class="mt-1 text-3xl sm:text-4xl font-bold text-eden-950">Explora por comuna</h2>
+      <p class="mt-2 text-sm text-neutral-600">Zonas actualizadas automáticamente según nuestras propiedades vigentes.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {topZones.map((zone) => (
+        <a
+          href={withBase(`/propiedades?comuna=${encodeURIComponent(zone.comuna)}`)}
+          class="group relative h-52 rounded-2xl overflow-hidden bg-eden-900 shadow-xs hover:shadow-lg transition-all"
+        >
+          <img
+            src={withBase(zone.cover || SITE.heroImagePath)}
+            alt={`Propiedades en ${zone.comuna}`}
+            loading="lazy"
+            class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-eden-950/85 via-eden-950/25 to-transparent"></div>
+          <div class="absolute bottom-4 left-5 right-5 flex items-end justify-between">
+            <div>
+              <h3 class="text-xl font-display font-bold text-white">{zone.comuna}</h3>
+              <p class="text-xs text-sand-100/90 mt-0.5">
+                {zone.count} {zone.count === 1 ? 'propiedad disponible' : 'propiedades disponibles'}
+              </p>
+            </div>
+            <span class="w-9 h-9 rounded-full bg-white/15 group-hover:bg-white text-white group-hover:text-eden-950 flex items-center justify-center transition-colors">
+              →
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- SERVICIOS INMOBILIARIOS -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24">
+    <div class="bg-white rounded-3xl border border-sand-200 p-8 sm:p-12 shadow-xs">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-widest text-gold-600">Gestión integral</span>
+          <h2 class="mt-1 text-3xl sm:text-4xl font-bold text-eden-950">Nuestros servicios</h2>
+        </div>
+        <a href={withBase('/servicios')} class="text-sm font-semibold text-eden-800 hover:underline">
+          Ver detalle completo →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {SITE.services.map((srv, idx) => (
+          <div class="p-5 rounded-2xl bg-sand-50 border border-sand-200/80 flex flex-col">
+            <span class="text-xs font-bold text-gold-600">0{idx + 1}</span>
+            <h3 class="mt-2 font-display text-lg font-bold text-eden-950">{srv.title}</h3>
+            <p class="mt-2 text-sm text-neutral-600 leading-relaxed flex-1">{srv.short}</p>
+            <a href={withBase(`/servicios#${srv.id}`)} class="mt-4 text-xs font-semibold text-eden-800 hover:underline">
+              Más información →
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA CAPTACION -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24">
+    <div class="rounded-3xl bg-eden-900 text-white p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+      <div class="max-w-2xl">
+        <span class="text-xs font-semibold uppercase tracking-widest text-sand-200">Propietarios</span>
+        <h2 class="mt-2 text-3xl sm:text-4xl font-bold text-white">
+          ¿Quieres vender o arrendar tu propiedad con nosotros?
+        </h2>
+        <p class="mt-3 text-eden-100/85 text-sm sm:text-base leading-relaxed">
+          Evaluamos tu propiedad, preparamos su ficha comercial y coordinamos visitas con interesados calificados en Papudo, La Ligua, Los Molles y todo Chile.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a
+          href={withBase('/vende-o-arrienda')}
+          class="px-6 py-3.5 rounded-xl bg-white text-eden-950 font-semibold text-sm hover:bg-sand-100 transition-colors"
+        >
+          Publicar mi propiedad
+        </a>
+        <a
+          href={waPublish}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-6 py-3.5 rounded-xl border border-white/30 text-white font-semibold text-sm hover:bg-white/10 transition-colors"
+        >
+          Hablar por WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

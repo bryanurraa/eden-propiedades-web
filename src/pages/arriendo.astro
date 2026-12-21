@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PropertyCatalogClient from '../components/PropertyCatalogClient.astro';
+import { buildWhatsAppUrl } from '../config/site';
+import { getProperties } from '../lib/properties';
+import { getUfValue } from '../lib/uf';
+
+const [properties, uf] = await Promise.all([getProperties(), getUfValue()]);
+const waRent = buildWhatsAppUrl('Hola Eden Propiedades, busco opciones de arriendo (año corrido o temporada). ¿Qué disponibilidad tienen?');
+---
+
+<BaseLayout
+  title="Propiedades en Arriendo"
+  description="Arriendos año corrido y de temporada en Papudo, La Ligua y alrededores con Eden Propiedades."
+>
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14">
+    <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-widest text-gold-600">Año corrido y temporada</span>
+        <h1 class="mt-1 text-3xl sm:text-4xl font-bold text-eden-950">Propiedades en arriendo</h1>
+        <p class="mt-2 text-sm text-neutral-600">
+          ¿Buscas arriendo de verano o año corrido fuera de catálogo? Escríbenos directo para revisar disponibilidad reciente.
+        </p>
+      </div>
+      <a
+        href={waRent}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-eden-800 hover:bg-eden-700 text-white text-sm font-semibold shrink-0"
+      >
+        Consultar arriendos por WhatsApp
+      </a>
+    </div>
+
+    <PropertyCatalogClient properties={properties} ufValue={uf.valor} initialOperation="Arriendo" />
+  </section>
+</BaseLayout>

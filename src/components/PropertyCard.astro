@@ -1,0 +1,92 @@
+---
+import type { Property } from '../lib/types';
+import { withBase } from '../config/site';
+import { formatEquivalentPrice, formatNumberCL, formatPrimaryPrice } from '../lib/uf';
+
+interface Props {
+  property: Property;
+  ufValue: number;
+}
+
+const { property, ufValue } = Astro.props;
+const primaryPrice = formatPrimaryPrice(property.precio, property.moneda, property.precioUnidad);
+const eqPrice = formatEquivalentPrice(property.precio, property.moneda, ufValue, property.precioUnidad);
+const cover = withBase(property.fotoPortada || '/images/hero-papudo.jpg');
+const detailHref = withBase(`/propiedad/${property.slug}`);
+---
+
+<article class="group bg-white rounded-2xl overflow-hidden border border-sand-200/90 shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col">
+  <a href={detailHref} class="relative block aspect-[4/3] overflow-hidden bg-sand-100">
+    <img
+      src={cover}
+      alt={property.titulo}
+      loading="lazy"
+      decoding="async"
+      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+    />
+    <div class="absolute inset-x-0 top-0 p-3 flex items-start justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5">
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-eden-900/90 text-white backdrop-blur-xs">
+          {property.operacion}
+        </span>
+        <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-white/90 text-eden-950 backdrop-blur-xs">
+          {property.tipo}
+        </span>
+        {property.estado === 'Reservada' && (
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-600 text-white">
+            Reservada
+          </span>
+        )}
+      </div>
+      {property.fotos.length > 1 && (
+        <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-black/55 text-white backdrop-blur-xs">
+          📷 {property.fotos.length}
+        </span>
+      )}
+    </div>
+    <span class="absolute bottom-2.5 left-3 px-2 py-0.5 rounded bg-black/50 text-white text-[11px] font-mono">
+      {property.id}
+    </span>
+  </a>
+
+  <div class="p-5 flex-1 flex flex-col">
+    <div class="mb-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-gold-600">
+        {property.comuna}{property.sector ? ` · ${property.sector}` : ''}
+      </p>
+      <a href={detailHref} class="block mt-1">
+        <h3 class="text-base font-bold text-neutral-900 group-hover:text-eden-800 transition-colors line-clamp-2 leading-snug">
+          {property.titulo}
+        </h3>
+      </a>
+    </div>
+
+    <div class="mt-1 mb-4">
+      <div class="text-xl font-bold text-eden-900">{primaryPrice}</div>
+      {eqPrice && <div class="text-xs text-neutral-500 mt-0.5">{eqPrice}</div>}
+    </div>
+
+    <div class="mt-auto pt-3.5 border-t border-sand-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-neutral-600">
+      {property.dormitorios !== null && (
+        <span class="inline-flex items-center gap-1" title="Dormitorios">
+          <strong class="text-neutral-900">{property.dormitorios}</strong> dorm.
+        </span>
+      )}
+      {property.banos !== null && (
+        <span class="inline-flex items-center gap-1" title="Baños">
+          <strong class="text-neutral-900">{property.banos}</strong> baños
+        </span>
+      )}
+      {property.m2Construidos !== null && (
+        <span class="inline-flex items-center gap-1" title="Superficie construida">
+          <strong class="text-neutral-900">{formatNumberCL(property.m2Construidos)}</strong> m² const.
+        </span>
+      )}
+      {property.m2Terreno !== null && (
+        <span class="inline-flex items-center gap-1" title="Superficie de terreno">
+          <strong class="text-neutral-900">{formatNumberCL(property.m2Terreno)}</strong> m² terr.
+        </span>
+      )}
+    </div>
+  </div>
+</article>

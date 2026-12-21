@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+media_migrada/
+.DS_Store
+Thumbs.db

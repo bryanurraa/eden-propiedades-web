@@ -1,0 +1,285 @@
+---
+import '../styles/global.css';
+import { SITE, buildWhatsAppUrl, withBase } from '../config/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  canonicalPath?: string;
+  extraHead?: string;
+}
+
+const {
+  title,
+  description = SITE.description,
+  ogImage = `${SITE.url}${SITE.heroImagePath}`,
+  canonicalPath = Astro.url.pathname,
+} = Astro.props;
+
+const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const canonicalUrl = new URL(canonicalPath, Astro.site || SITE.url).toString();
+const absoluteOgImage = /^https?:\/\//i.test(ogImage)
+  ? ogImage
+  : new URL(withBase(ogImage), Astro.site || SITE.url).toString();
+const waGeneral = buildWhatsAppUrl('Hola Eden Propiedades, vengo desde la página web y me gustaría hacer una consulta.');
+
+const navLinks = [
+  { href: withBase('/'), raw: '/', label: 'Inicio' },
+  { href: withBase('/propiedades'), raw: '/propiedades', label: 'Propiedades' },
+  { href: withBase('/venta'), raw: '/venta', label: 'Venta' },
+  { href: withBase('/arriendo'), raw: '/arriendo', label: 'Arriendo' },
+  { href: withBase('/vende-o-arrienda'), raw: '/vende-o-arrienda', label: 'Vende o Arrienda' },
+  { href: withBase('/servicios'), raw: '/servicios', label: 'Servicios' },
+  { href: withBase('/nosotros'), raw: '/nosotros', label: 'Nosotros' },
+  { href: withBase('/contacto'), raw: '/contacto', label: 'Contacto' },
+];
+const basePrefix = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+const currentPath = Astro.url.pathname.replace(basePrefix, '') || '/';
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/png" href={withBase(SITE.logoPath)} />
+
+    <!-- OpenGraph / WhatsApp Link Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={absoluteOgImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Tipografia elegante -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <slot name="head" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-sand-50 text-neutral-900 antialiased">
+    <!-- Barra superior de contacto rapido -->
+    <div class="hidden md:block bg-eden-950 text-eden-100/90 text-xs">
+      <div class="max-w-7xl mx-auto px-6 py-2 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-5">
+          <span>📍 {SITE.address}</span>
+          <a href={`mailto:${SITE.email}`} class="hover:text-white transition-colors">✉ {SITE.email}</a>
+        </div>
+        <div class="flex items-center gap-4">
+          <a href={waGeneral} target="_blank" rel="noopener noreferrer" class="hover:text-white font-medium transition-colors">
+            WhatsApp: {SITE.whatsappDisplay}
+          </a>
+          <span class="opacity-40">|</span>
+          <span>{SITE.hours}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header principal -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-sand-200/80 shadow-xs">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+        <a href={withBase('/')} class="flex items-center gap-3 shrink-0 group">
+          <img
+            src={withBase(SITE.logoPath)}
+            alt={SITE.name}
+            class="h-12 w-auto object-contain rounded-sm"
+            loading="eager"
+          />
+          <div class="leading-tight">
+            <span class="block font-display text-lg font-semibold text-eden-900 group-hover:text-eden-700 transition-colors">
+              {SITE.name}
+            </span>
+            <span class="block text-[11px] uppercase tracking-wider text-neutral-500">
+              Gestión Inmobiliaria
+            </span>
+          </div>
+        </a>
+
+        <!-- Navegacion escritorio -->
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Navegación principal">
+          {navLinks.map((item) => {
+            const active =
+              item.raw === '/'
+                ? currentPath === '/'
+                : currentPath.startsWith(item.raw);
+            return (
+              <a
+                href={item.href}
+                class:list={[
+                  'px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                  active
+                    ? 'bg-eden-50 text-eden-800 font-semibold'
+                    : 'text-neutral-700 hover:text-eden-800 hover:bg-sand-100/70',
+                ]}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <a
+            href={waGeneral}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden sm:inline-flex items-center gap-2 bg-eden-800 hover:bg-eden-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shadow-xs"
+          >
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7.01c0 5.46-4.44 9.89-9.88 9.89Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.47 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+            </svg>
+            <span>WhatsApp</span>
+          </a>
+
+          <!-- Boton menu movil -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            class="lg:hidden p-2.5 rounded-xl border border-sand-200 text-eden-900 hover:bg-sand-100"
+            aria-label="Abrir menú"
+            aria-expanded="false"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Menu movil desplegable -->
+      <div id="mobile-menu" class="hidden lg:hidden border-t border-sand-200 bg-white px-4 py-4 space-y-1">
+        {navLinks.map((item) => (
+          <a
+            href={item.href}
+            class="block px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-800 hover:bg-eden-50 hover:text-eden-800"
+          >
+            {item.label}
+          </a>
+        ))}
+        <a
+          href={waGeneral}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-3 block text-center bg-eden-800 text-white font-semibold py-2.5 rounded-xl text-sm"
+        >
+          Escribir por WhatsApp ({SITE.whatsappDisplay})
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- Footer limpio y corregido -->
+    <footer class="bg-eden-950 text-eden-100/85 mt-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <img src={withBase(SITE.logoPath)} alt={SITE.name} class="h-11 w-auto rounded bg-white/95 p-1" />
+            <span class="font-display text-xl font-semibold text-white">{SITE.name}</span>
+          </div>
+          <p class="text-sm leading-relaxed text-eden-100/75">
+            {SITE.tagline}. Asesoría cercana, gestión confiable y acompañamiento profesional en Papudo, La Ligua, Los Molles, Región de Valparaíso y RM.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Explorar</h3>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href={withBase('/propiedades')} class="hover:text-white transition-colors">Todas las propiedades</a></li>
+            <li><a href={withBase('/venta')} class="hover:text-white transition-colors">Propiedades en venta</a></li>
+            <li><a href={withBase('/arriendo')} class="hover:text-white transition-colors">Propiedades en arriendo</a></li>
+            <li><a href={withBase('/vende-o-arrienda')} class="hover:text-white transition-colors">Vende o arrienda con nosotros</a></li>
+            <li><a href={withBase('/servicios')} class="hover:text-white transition-colors">Servicios inmobiliarios</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Contacto</h3>
+          <ul class="space-y-2.5 text-sm">
+            <li>
+              <a href={waGeneral} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+                WhatsApp: {SITE.whatsappDisplay}
+              </a>
+            </li>
+            <li>
+              <a href={SITE.secondaryPhoneHref} class="hover:text-white transition-colors">
+                Teléfono: {SITE.secondaryPhone}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${SITE.email}`} class="hover:text-white transition-colors">
+                {SITE.email}
+              </a>
+            </li>
+            <li class="text-eden-100/70">{SITE.address}</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Información</h3>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href={withBase('/nosotros')} class="hover:text-white transition-colors">Quiénes somos</a></li>
+            <li><a href={withBase('/contacto')} class="hover:text-white transition-colors">Agendar reunión</a></li>
+            <li><a href={withBase('/privacidad')} class="hover:text-white transition-colors">Política de privacidad</a></li>
+            {SITE.social.facebook && (
+              <li>
+                <a href={SITE.social.facebook} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+                  Facebook Oficial
+                </a>
+              </li>
+            )}
+            {SITE.social.instagram && (
+              <li>
+                <a href={SITE.social.instagram} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+                  Instagram Oficial
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-eden-100/60">
+          <span>© {new Date().getFullYear()} {SITE.name}. Todos los derechos reservados.</span>
+          <span>Valores referenciales en UF/CLP sujetos a confirmación comercial.</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Boton flotante de WhatsApp -->
+    <a
+      href={waGeneral}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Consultar por WhatsApp"
+      class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 bg-[#25D366] hover:bg-[#1fb959] text-white font-semibold px-4 py-3 rounded-full shadow-lg hover:shadow-xl transition-all"
+    >
+      <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7.01c0 5.46-4.44 9.89-9.88 9.89Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.47 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/>
+      </svg>
+      <span class="hidden sm:inline text-sm">Consultar</span>
+    </a>
+
+    <script>
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      btn?.addEventListener('click', () => {
+        const open = menu?.classList.toggle('hidden') === false;
+        btn.setAttribute('aria-expanded', String(open));
+      });
+    </script>
+  </body>
+</html>

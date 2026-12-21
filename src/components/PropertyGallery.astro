@@ -1,0 +1,178 @@
+---
+import { withBase } from '../config/site';
+
+interface Props {
+  fotos: string[];
+  titulo: string;
+}
+
+const { fotos, titulo } = Astro.props;
+const safeFotos = (fotos.length > 0 ? fotos : ['/images/hero-papudo.jpg']).map((f) => withBase(f));
+---
+
+<div class="space-y-3" data-gallery-root>
+  <!-- Imagen principal -->
+  <div class="relative aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden bg-sand-100 border border-sand-200 group">
+    <img
+      id="gallery-main-img"
+      src={safeFotos[0]}
+      alt={`${titulo} — Foto 1`}
+      class="w-full h-full object-cover cursor-zoom-in transition-opacity duration-200"
+    />
+
+    {safeFotos.length > 1 && (
+      <>
+        <button
+          id="gallery-prev"
+          type="button"
+          aria-label="Foto anterior"
+          class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-eden-950 shadow-md flex items-center justify-center transition-all"
+        >
+          ‹
+        </button>
+        <button
+          id="gallery-next"
+          type="button"
+          aria-label="Siguiente foto"
+          class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-eden-950 shadow-md flex items-center justify-center transition-all"
+        >
+          ›
+        </button>
+      </>
+    )}
+
+    <div class="absolute bottom-3 right-3 flex items-center gap-2">
+      <span id="gallery-counter" class="px-3 py-1 rounded-full bg-black/65 text-white text-xs font-medium backdrop-blur-xs">
+        1 / {safeFotos.length}
+      </span>
+      <button
+        id="gallery-zoom-btn"
+        type="button"
+        class="px-3 py-1 rounded-full bg-white/90 hover:bg-white text-eden-950 text-xs font-semibold shadow-xs"
+      >
+        Ampliar ⤢
+      </button>
+    </div>
+  </div>
+
+  <!-- Miniaturas -->
+  {safeFotos.length > 1 && (
+    <div class="flex gap-2 overflow-x-auto pb-1">
+      {safeFotos.map((src, idx) => (
+        <button
+          type="button"
+          data-thumb-index={idx}
+          class:list={[
+            'gallery-thumb relative shrink-0 w-24 h-16 rounded-xl overflow-hidden border-2 transition-all',
+            idx === 0 ? 'border-eden-800 ring-2 ring-eden-800/20' : 'border-transparent opacity-75 hover:opacity-100',
+          ]}
+          aria-label={`Ver foto ${idx + 1}`}
+        >
+          <img src={src} alt={`${titulo} miniatura ${idx + 1}`} loading="lazy" class="w-full h-full object-cover" />
+        </button>
+      ))}
+    </div>
+  )}
+</div>
+
+<!-- Lightbox pantalla completa -->
+<div
+  id="gallery-lightbox"
+  class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-xs flex items-center justify-center p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Visor de fotografías"
+>
+  <button
+    id="lightbox-close"
+    type="button"
+    aria-label="Cerrar visor"
+    class="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white text-2xl flex items-center justify-center"
+  >
+    ×
+  </button>
+  {safeFotos.length > 1 && (
+    <>
+      <button
+        id="lightbox-prev"
+        type="button"
+        aria-label="Foto anterior"
+        class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-white text-3xl flex items-center justify-center"
+      >
+        ‹
+      </button>
+      <button
+        id="lightbox-next"
+        type="button"
+        aria-label="Foto siguiente"
+        class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 text-white text-3xl flex items-center justify-center"
+      >
+        ›
+      </button>
+    </>
+  )}
+  <div class="max-w-5xl max-h-[88vh] flex flex-col items-center">
+    <img id="lightbox-img" src={safeFotos[0]} alt={titulo} class="max-h-[82vh] max-w-full object-contain rounded-lg" />
+    <span id="lightbox-counter" class="mt-3 text-white/80 text-sm">1 / {safeFotos.length}</span>
+  </div>
+</div>
+
+<script define:vars={{ safeFotos, titulo }}>
+  let current = 0;
+  const mainImg = document.getElementById('gallery-main-img');
+  const counter = document.getElementById('gallery-counter');
+  const lightbox = document.getElementById('gallery-lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  const lbCounter = document.getElementById('lightbox-counter');
+  const thumbs = Array.from(document.querySelectorAll('.gallery-thumb'));
+
+  function setIndex(next) {
+    current = (next + safeFotos.length) % safeFotos.length;
+    const src = safeFotos[current];
+    if (mainImg) {
+      mainImg.setAttribute('src', src);
+      mainImg.setAttribute('alt', `${titulo} — Foto ${current + 1}`);
+    }
+    if (lbImg) lbImg.setAttribute('src', src);
+    const label = `${current + 1} / ${safeFotos.length}`;
+    if (counter) counter.textContent = label;
+    if (lbCounter) lbCounter.textContent = label;
+    thumbs.forEach((btn, idx) => {
+      const active = idx === current;
+      btn.classList.toggle('border-eden-800', active);
+      btn.classList.toggle('opacity-100', active);
+      btn.classList.toggle('border-transparent', !active);
+      btn.classList.toggle('opacity-75', !active);
+    });
+  }
+
+  document.getElementById('gallery-prev')?.addEventListener('click', () => setIndex(current - 1));
+  document.getElementById('gallery-next')?.addEventListener('click', () => setIndex(current + 1));
+  document.getElementById('lightbox-prev')?.addEventListener('click', () => setIndex(current - 1));
+  document.getElementById('lightbox-next')?.addEventListener('click', () => setIndex(current + 1));
+  thumbs.forEach((btn) => {
+    btn.addEventListener('click', () => setIndex(Number(btn.getAttribute('data-thumb-index') || 0)));
+  });
+
+  function openLb() {
+    lightbox?.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLb() {
+    lightbox?.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  mainImg?.addEventListener('click', openLb);
+  document.getElementById('gallery-zoom-btn')?.addEventListener('click', openLb);
+  document.getElementById('lightbox-close')?.addEventListener('click', closeLb);
+  lightbox?.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLb();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox || lightbox.classList.contains('hidden')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') setIndex(current - 1);
+    if (e.key === 'ArrowRight') setIndex(current + 1);
+  });
+</script>
