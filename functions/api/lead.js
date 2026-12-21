@@ -82,7 +82,7 @@ export async function onRequestPost({ request, env }) {
 
     if (env.GOOGLE_SHEET_ID && env.GOOGLE_SERVICE_ACCOUNT_JSON) {
       const token = await getGoogleToken(env.GOOGLE_SERVICE_ACCOUNT_JSON);
-      const tab = env.GOOGLE_LEADS_TAB || 'Leads_Interesados';
+      const tab = env.GOOGLE_LEADS_TAB || 'Interesados';
       const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(env.GOOGLE_SHEET_ID)}/values/${encodeURIComponent(`${tab}!A:N`)}:append?valueInputOption=USER_ENTERED`;
       const row = [
         fecha,
