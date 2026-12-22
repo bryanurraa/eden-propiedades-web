@@ -105,20 +105,23 @@ export interface ZoneSummary {
   id: string;
   label: string;
   places: string;
+  text?: string;
   count: number;
   cover: string;
 }
 
-const ZONE_DEFS: Array<{ id: string; label: string; comunas: string[]; preferredPropIds: string[] }> = [
+const ZONE_DEFS: Array<{ id: string; label: string; text?: string; comunas: string[]; preferredPropIds: string[] }> = [
   {
     id: 'papudo',
     label: 'Papudo y Punta Puyai',
+    text: 'Papudo Centro y Playa Chica tienen acceso directo a la bahía, comercio, restaurantes y colegios. En Punta Puyai hay condominios con acceso controlado, vista al mar y salida rápida a Zapallar.',
     comunas: ['Papudo'],
     preferredPropIds: ['EDEN-005', 'EDEN-006', 'EDEN-007', 'EDEN-008'],
   },
   {
     id: 'petorca',
     label: 'Los Molles y La Ligua',
+    text: 'Parcelas con vista al mar y terrenos amplios, también en Pichicuy y Huaquén.',
     comunas: ['Los Molles', 'La Ligua', 'Pichicuy', 'Huaquén'],
     preferredPropIds: ['EDEN-013', 'EDEN-022', 'EDEN-037'],
   },
@@ -166,6 +169,7 @@ export function getZonesSummary(properties: Property[]): ZoneSummary[] {
     return {
       id: def.id,
       label: def.label,
+      text: def.text,
       places: listPlaces(matching.map((p) => p.comuna)),
       count: matching.length,
       cover,

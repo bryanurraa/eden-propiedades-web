@@ -1,0 +1,133 @@
+---
+import type { Property } from '../lib/types';
+import PropertyCard from './PropertyCard.astro';
+
+interface Props {
+  properties: Property[];
+  ufValue: number;
+}
+const { properties, ufValue } = Astro.props;
+const arrows = [
+  { dir: -1, label: 'Ver destacadas anteriores', side: 'left-2 xl:-left-5', path: 'M15.75 19.5 8.25 12l7.5-7.5' },
+  { dir: 1, label: 'Ver más destacadas', side: 'right-2 xl:-right-5', path: 'm8.25 4.5 7.5 7.5-7.5 7.5' },
+];
+---
+
+<div class="carousel" data-carousel>
+  <ul class="carousel-track">
+    {properties.map((p) => (
+      <li>
+        <PropertyCard property={p} ufValue={ufValue} />
+      </li>
+    ))}
+  </ul>
+  {arrows.map((arrow) => (
+    <button
+      type="button"
+      data-dir={arrow.dir}
+      aria-label={arrow.label}
+      class:list={[
+        'carousel-arrow absolute z-20 w-11 h-11 rounded-full bg-white text-eden-950 shadow-md border border-sand-200 hover:bg-eden-900 hover:text-white flex items-center justify-center transition-colors cursor-pointer',
+        arrow.side,
+      ]}
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d={arrow.path} />
+      </svg>
+    </button>
+  ))}
+</div>
+
+<style>
+  /* --card es el ancho de una tarjeta; la foto es 4:3, asi las flechas quedan al centro de la foto */
+  .carousel {
+    --gap: 1rem;
+    --card: 84cqw;
+    position: relative;
+    container-type: inline-size;
+  }
+  .carousel-track {
+    display: flex;
+    gap: var(--gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+  .carousel-track > li {
+    flex: 0 0 var(--card);
+    scroll-snap-align: start;
+  }
+  .carousel-arrow {
+    top: calc(var(--card) * 0.375 - 1.375rem);
+  }
+  @media (min-width: 640px) {
+    .carousel {
+      --gap: 1.5rem;
+      --card: calc((100cqw - 1.5rem) / 2);
+    }
+  }
+  @media (min-width: 1024px) {
+    .carousel {
+      --card: calc((100cqw - 3rem) / 3);
+    }
+  }
+</style>
+
+<script>
+  const PAUSE = 3500; // tiempo quieto entre una propiedad y la siguiente
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = matchMedia('(hover: hover)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('.carousel-track')!;
+    const cards = () => Array.from(track.children) as HTMLElement[];
+    const position = (card: HTMLElement) => card.offsetLeft - cards()[0].offsetLeft;
+
+    // Tarjeta donde quedo o hacia donde va: asi los clics seguidos se suman. Se olvida si la persona desliza
+    let goal: HTMLElement | null = null;
+    let lastTouch = 0;
+
+    // Avanza o retrocede una tarjeta. En los extremos trae la del otro lado, asi nunca se devuelve
+    const move = (dir: number) => {
+      const left = track.scrollLeft;
+      const current =
+        goal ?? cards().reduce((a, b) => (Math.abs(position(b) - left) < Math.abs(position(a) - left) ? b : a));
+      const step = position(cards()[1]);
+      const next = position(current) + dir * step;
+      if (next > track.scrollWidth - track.clientWidth + 8) {
+        track.append(cards()[0]);
+        track.scrollTo({ left: left - step, behavior: 'instant' });
+      } else if (next < -8) {
+        track.prepend(cards().at(-1)!);
+        track.scrollTo({ left: left + step, behavior: 'instant' });
+      }
+      goal = (dir > 0 ? current.nextElementSibling : current.previousElementSibling) as HTMLElement;
+      track.scrollTo({ left: position(goal), behavior: calm ? 'instant' : 'smooth' });
+    };
+
+    for (const type of ['touchstart', 'touchmove', 'wheel', 'keydown']) {
+      track.addEventListener(type, () => {
+        goal = null;
+        lastTouch = Date.now();
+      }, { passive: true });
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((button) => {
+      button.addEventListener('click', () => {
+        lastTouch = Date.now();
+        move(Number(button.dataset.dir));
+      });
+    });
+
+    if (calm) return;
+    // Se mueve solo mientras esta a la vista, y espera si la persona lo esta mirando o usando
+    let visible = false;
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.5 }).observe(root);
+    setInterval(() => {
+      const busy = (canHover && root.matches(':hover')) || root.querySelector(':focus-visible') || Date.now() - lastTouch < 6000;
+      if (visible && !document.hidden && !busy) move(1);
+    }, PAUSE);
+  });
+</script>

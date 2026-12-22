@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
 import PropertyCatalogClient from '../components/PropertyCatalogClient.astro';
 import { getProperties } from '../lib/properties';
 import { getUfValue } from '../lib/uf';
@@ -12,14 +13,12 @@ const [properties, uf] = await Promise.all([getProperties(), getUfValue()]);
   title="Catálogo de Propiedades"
   description="Explora todas las casas, departamentos, parcelas y terrenos disponibles en venta y arriendo con Eden Propiedades en Papudo y Chile."
 >
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14">
-    <div class="pb-6 border-b border-sand-200 mb-8">
-      <h1 class="font-heading text-3xl sm:text-4xl font-semibold text-eden-950">Propiedades</h1>
-      <p class="mt-2 text-sm text-ink-600">
-        Al elegir una comuna o un tipo, los demás filtros muestran solo lo que hay disponible.
-      </p>
-    </div>
+  <PageHeader
+    title="Propiedades"
+    text="Al elegir una comuna o un tipo, los demás filtros muestran solo lo que hay disponible."
+  />
 
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
     <PropertyCatalogClient properties={properties} ufValue={uf.valor} />
   </section>
 </BaseLayout>

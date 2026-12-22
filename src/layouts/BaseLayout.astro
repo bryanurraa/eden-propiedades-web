@@ -248,27 +248,16 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
     </main>
 
     <!-- Footer editorial con enlaces locales SEO -->
-    <footer class="bg-eden-950 text-eden-100/80 mt-24 border-t border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-        <div>
+    <footer class="bg-eden-950 text-eden-100/80 mt-12 sm:mt-16 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] gap-x-12 lg:gap-x-20 gap-y-12">
+        <div class="sm:col-span-2 lg:col-span-1 max-w-lg">
           <div class="mb-5">
             <img src={withBase(siteMedia.logo)} alt={SITE.name} class="h-12 w-auto rounded-md bg-white px-3 py-1.5" />
           </div>
-          <p class="text-sm leading-relaxed text-eden-100/75">
-            {SITE.tagline}. Corretaje y gestión inmobiliaria presencial en Papudo, Punta Puyai, La Ligua, Los Molles, Región de Valparaíso y RM.
+          <h2 class="font-heading text-lg font-semibold text-white leading-snug">Tu próximo lugar empieza con una conversación</h2>
+          <p class="mt-2 text-sm leading-relaxed text-eden-100/85">
+            Te escuchamos con calma, respondemos tus dudas y te acompañamos en cada paso, ya sea que quieras comprar, vender o arrendar.
           </p>
-        </div>
-
-        <div>
-          <h3 class="text-white font-medium text-sm mb-4">Zonas principales</h3>
-          <ul class="space-y-2.5 text-sm">
-            <li><a href={withBase('/propiedades-en-papudo')} class="hover:text-white transition-colors">Propiedades en Papudo</a></li>
-            <li><a href={withBase('/casas-en-papudo')} class="hover:text-white transition-colors">Casas en Papudo</a></li>
-            <li><a href={withBase('/departamentos-en-papudo')} class="hover:text-white transition-colors">Departamentos en Papudo</a></li>
-            <li><a href={withBase('/parcelas-y-terrenos')} class="hover:text-white transition-colors">Parcelas y terrenos</a></li>
-            <li><a href={withBase('/propiedades-en-los-molles')} class="hover:text-white transition-colors">Propiedades en Los Molles</a></li>
-            <li><a href={withBase('/propiedades-en-la-ligua')} class="hover:text-white transition-colors">Propiedades en La Ligua</a></li>
-          </ul>
         </div>
 
         <div>
@@ -283,7 +272,7 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
         </div>
 
         <div>
-          <h3 class="text-white font-medium text-sm mb-4">Oficina y contacto</h3>
+          <h3 class="text-white font-medium text-sm mb-4">Contacto</h3>
           <ul class="space-y-2.5 text-sm">
             <li>
               <a
@@ -298,31 +287,16 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
               </a>
             </li>
             <li>
-              <a href={SITE.secondaryPhoneHref} data-track-call="footer" class="hover:text-white transition-colors tabular-nums">
-                Teléfono: {SITE.secondaryPhone}
-              </a>
-            </li>
-            <li>
               <a href={`mailto:${SITE.email}`} class="hover:text-white transition-colors">
                 {SITE.email}
               </a>
             </li>
-            <li class="text-eden-100/70 pt-1">{SITE.address}</li>
             <li class="text-eden-100/70">{SITE.hours}</li>
-            {SITE.social.facebook && (
-              <li class="pt-1">
-                <a href={SITE.social.facebook} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
-                  Facebook Oficial
-                </a>
-              </li>
-            )}
-            {SITE.social.instagram && (
-              <li>
-                <a href={SITE.social.instagram} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
-                  Instagram Oficial
-                </a>
-              </li>
-            )}
+            <li class="pt-1 flex gap-5">
+              {Object.entries({ Facebook: SITE.social.facebook, Instagram: SITE.social.instagram }).map(([name, href]) => (
+                <a href={href} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">{name}</a>
+              ))}
+            </li>
           </ul>
         </div>
       </div>

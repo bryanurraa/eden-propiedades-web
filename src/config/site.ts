@@ -31,21 +31,20 @@ export const SITE = {
   // Telefonos y WhatsApp principal (preparado para Agente IA Fase 2)
   whatsappNumber: '56994100285',
   whatsappDisplay: '+56 9 9410 0285',
-  secondaryPhone: '+56 9 4909 4411',
-  secondaryPhoneHref: 'tel:+56949094411',
 
   // Correo corporativo oficial
   email: 'contacto@eden-propiedades.cl',
 
   // Direccion fisica oficina
   address: 'Ruta E-30-F km 7, Papudo, Región de Valparaíso, Chile',
-  officeCoords: { lat: -32.5152, lng: -71.3948 },
+  /** Kilometro 7 de la Ruta E-30-F, contado desde el cruce con la Ruta 5. */
+  officeCoords: { lat: -32.48415, lng: -71.37835 },
   hours: 'Lunes a Sábado, 09:30 a 19:00 hrs',
 
   // Redes sociales
   social: {
     facebook: 'https://www.facebook.com/share/1BUw2qA6Gr/',
-    instagram: '',
+    instagram: 'https://www.instagram.com/ebenezer_gestion_inmobiliaria',
   },
 
   // Valor UF referencial fallback
@@ -56,29 +55,36 @@ export const SITE = {
     {
       id: 'corretaje',
       title: 'Compra, venta y arriendo',
+      short: 'Casas, departamentos, parcelas y terrenos, desde el precio hasta la firma.',
       description:
         'Definimos el precio contigo, tomamos las fotos, publicamos la propiedad y coordinamos las visitas. Te acompañamos en el estudio de títulos, la promesa y la escritura, o en el contrato si es arriendo.',
     },
     {
       id: 'proyectos',
       title: 'Proyectos y loteos',
+      short: 'Venta de parcelas, condominios y loteos por etapas.',
       description:
         'Vendemos parcelas, condominios y loteos. Ordenamos los precios y las etapas, mostramos el terreno a los interesados y te informamos de cada reserva y cierre.',
     },
     {
       id: 'tasaciones',
       title: 'Tasaciones',
+      short: 'Un informe con el valor de mercado de tu propiedad.',
       description:
         'Visitamos la propiedad, revisamos sus antecedentes municipales y la comparamos con otras de la zona. Recibes un informe con su valor de mercado, para vender, comprar, heredar o repartir.',
     },
     {
       id: 'administracion',
       title: 'Administración',
+      short: 'Arriendos de todo el año, segundas viviendas y condominios.',
       description:
         'Nos hacemos cargo de los pagos, los reajustes, los gastos comunes y las mantenciones, y te rendimos cuentas. Sirve para arriendos de todo el año, segundas viviendas y condominios.',
     },
   ],
 } as const;
+
+/** En el telefono abre la aplicacion de Google Maps con la ruta hasta la oficina. */
+export const OFFICE_MAPS_URL = `https://www.google.com/maps/dir/?api=1&destination=${SITE.officeCoords.lat},${SITE.officeCoords.lng}`;
 
 export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent(message)}`;

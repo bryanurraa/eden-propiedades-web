@@ -1,45 +1,107 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PhotoSlides from '../components/PhotoSlides.astro';
 import { SITE, withBase } from '../config/site';
+import { getProperties, getZonesSummary } from '../lib/properties';
 import { getSiteMedia } from '../lib/siteMedia';
 
 const siteMedia = getSiteMedia();
+// La foto de la playa ya esta arriba: la zona de Papudo usa la otra, salvo que tenga una propia
+const properties = await getProperties();
+const zones = getZonesSummary(properties).map((zone) =>
+  zone.id === 'papudo'
+    ? { ...zone, places: 'Centro, Playa Chica y borde costero', cover: siteMedia.zonas[zone.id] || siteMedia.hero }
+    : zone
+);
+
+// Portadas elegidas a mano. Si una propiedad deja de estar publicada, su foto sale sola
+const photos = [
+  { src: siteMedia.nosotros, label: 'Papudo', alt: 'Playa de Papudo vista desde un edificio frente al mar' },
+  ...[
+    { id: 'EDEN-006', label: 'Casa en Papudo' },
+    { id: 'EDEN-022', label: 'Atardecer en Los Molles' },
+    { id: 'EDEN-007', label: 'Casa en Punta Puyai' },
+    { id: 'EDEN-036', label: 'Primavera en La Ligua' },
+    { id: 'EDEN-002', label: 'Piscina en Papudo' },
+  ].flatMap(({ id, label }) => {
+    const property = properties.find((p) => p.id === id);
+    return property?.fotoPortada ? [{ src: property.fotoPortada, label }] : [];
+  }),
+];
+
+const steps = [
+  {
+    title: 'Si quieres comprar',
+    text: 'Conversamos sobre lo que necesitas, te mostramos opciones y coordinamos las visitas. Si decides avanzar, te acompañamos en el estudio de títulos, la promesa y la escritura.',
+  },
+  {
+    title: 'Si quieres vender',
+    text: 'Revisamos otras propiedades de tu sector y definimos el precio contigo. Después tomamos las fotos, la publicamos y conversamos con los interesados.',
+  },
+  {
+    title: 'Si quieres arrendar',
+    text: 'Te ayudamos a encontrar un lugar o a arrendar el tuyo, coordinamos las visitas y te acompañamos hasta firmar el contrato.',
+  },
+];
 ---
 
 <BaseLayout
   title="Quiénes Somos"
   description="Conoce a Eden Propiedades: corretaje y gestión inmobiliaria presencial en Papudo, La Ligua, Los Molles y Chile."
 >
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14">
+  <PageHeader title="Nosotros" text={`${SITE.tagline}.`} />
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center">
       <div>
-        <h1 class="font-heading text-3xl sm:text-4xl font-semibold text-eden-950 leading-tight">Una corredora con oficina en Papudo</h1>
-        <div class="mt-5 space-y-4 text-base text-ink-800 leading-relaxed">
+        <h2 class="font-heading text-2xl sm:text-3xl font-semibold text-eden-950 leading-tight">Detrás de cada propiedad hay una historia</h2>
+        <div class="mt-4 space-y-4 text-base text-ink-800 leading-relaxed">
           <p>
-            Eden Propiedades está a cargo de María José Verdugo, corredora de propiedades. Desde Papudo atiende la provincia de Petorca, el resto de la Región de Valparaíso y Santiago.
+            Puede ser la casa para las vacaciones en familia, el primer departamento o la parcela que esperaste por años. Cuéntanos la tuya.
           </p>
           <p>
-            Visita las propiedades que publica, acompaña a quienes las quieren conocer y sigue cada venta o arriendo hasta la firma.
+            Comprar, vender o arrendar es una decisión importante, y no tienes que tomarla a solas. Nos damos el tiempo de conocerte, de responder lo que te preocupa y de mantenerte al tanto de cada avance.
+          </p>
+          <p>
+            Nuestra oficina está en Papudo, en la <span class="whitespace-nowrap">{SITE.address.split(',')[0]}</span>. Atendemos de {SITE.hours.toLowerCase()}.
           </p>
         </div>
-        <p class="mt-5 text-sm text-ink-600 leading-relaxed">
-          {SITE.address.replace(', Región de Valparaíso, Chile', '')}<br />
-          {SITE.hours}
-        </p>
         <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <a href={withBase('/propiedades')} class="px-5 py-3 rounded-sm bg-eden-900 hover:bg-eden-800 text-white text-sm font-medium transition-colors">
-            Ver propiedades
+          <a href={withBase('/contacto')} class="px-5 py-3 rounded-sm bg-eden-900 hover:bg-eden-800 text-white text-sm font-medium transition-colors">
+            Conversemos
           </a>
-          <a href={withBase('/contacto')} class="text-sm font-medium text-eden-900 link-editorial">Contacto y mapa</a>
+          <a href={withBase('/propiedades')} class="text-sm font-medium text-eden-900 link-editorial">Ver propiedades</a>
         </div>
       </div>
-      <div class="overflow-hidden rounded-md aspect-[3/2] bg-sand-100">
-        <img
-          src={withBase(siteMedia.nosotros)}
-          alt="Playa de Papudo vista desde un edificio frente al mar"
-          class="w-full h-full object-cover scale-[1.02]"
-        />
-      </div>
+      <PhotoSlides photos={photos} />
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
+    <h2 class="font-heading text-2xl font-semibold text-eden-950 mb-5">Cómo te acompañamos</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-7">
+      {steps.map((step) => (
+        <div class="pt-4 border-t-2 border-eden-900">
+          <h3 class="font-heading text-lg font-semibold text-eden-950">{step.title}</h3>
+          <p class="mt-1.5 text-sm sm:text-base text-ink-800 leading-relaxed">{step.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
+    <h2 class="font-heading text-2xl font-semibold text-eden-950 mb-5">Dónde trabajamos</h2>
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-x-4 gap-y-6">
+      {zones.map((zone, idx) => (
+        <a href={withBase(`/propiedades?zona=${zone.id}`)} class:list={['group block', idx === 0 && 'col-span-2 lg:col-span-1']}>
+          <div class:list={['overflow-hidden rounded-md bg-sand-100', idx === 0 ? 'aspect-[2/1] lg:aspect-[4/3]' : 'aspect-[4/3]']}>
+            <img src={withBase(zone.cover)} alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500" />
+          </div>
+          <h3 class="mt-3 font-heading text-base font-semibold text-eden-950 leading-snug group-hover:underline underline-offset-4">{zone.label}</h3>
+          <p class="mt-0.5 text-sm text-ink-600 leading-snug">{zone.places}</p>
+        </a>
+      ))}
     </div>
   </section>
 </BaseLayout>

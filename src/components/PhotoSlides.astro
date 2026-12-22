@@ -1,0 +1,111 @@
+---
+import { withBase } from '../config/site';
+
+interface Props {
+  photos: Array<{ src: string; label: string; alt?: string }>;
+}
+const { photos } = Astro.props;
+---
+
+<!-- Fotos que se alternan solas, con un acercamiento lento -->
+<div class="relative isolate overflow-hidden rounded-md aspect-[3/2] bg-sand-100" data-slides>
+  {photos.map((photo, idx) => (
+    <figure class:list={['slide', idx === 0 && 'is-active']} aria-hidden={idx === 0 ? 'false' : 'true'}>
+      <img src={withBase(photo.src)} alt={photo.alt || photo.label} loading={idx === 0 ? 'eager' : 'lazy'} class="w-full h-full object-cover" />
+      <figcaption class="absolute inset-x-0 bottom-0 px-4 pt-12 pb-3.5 bg-gradient-to-t from-black/65 to-transparent text-white text-sm font-medium">
+        {photo.label}
+      </figcaption>
+    </figure>
+  ))}
+  {photos.length > 1 && (
+    <div class="absolute bottom-1 right-2 z-10 flex">
+      {photos.map((photo, idx) => (
+        <button type="button" data-slide={idx} aria-label={`Ver foto ${idx + 1}: ${photo.label}`} aria-current={idx === 0 ? 'true' : 'false'} class="dot cursor-pointer"></button>
+      ))}
+    </div>
+  )}
+</div>
+
+<style>
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .slide.is-active {
+    opacity: 1;
+  }
+  .slide img {
+    transform: scale(1.02);
+    transition: transform 6s ease-out;
+  }
+  [data-slides='on'] .slide.is-active img {
+    transform: scale(1.12);
+  }
+  .dot {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 2.25rem;
+  }
+  .dot::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.55);
+    transition: background-color 0.3s;
+  }
+  .dot[aria-current='true']::before {
+    background: #fff;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide,
+    .slide img {
+      transition: none;
+    }
+    [data-slides='on'] .slide.is-active img {
+      transform: scale(1.02);
+    }
+  }
+</style>
+
+<script>
+  const PAUSE = 4000;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = matchMedia('(hover: hover)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-slides]').forEach((root) => {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('.slide'));
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-slide]'));
+    let current = 0;
+    let lastTouch = 0;
+
+    const show = (idx: number) => {
+      current = idx % slides.length;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('is-active', i === current);
+        slide.setAttribute('aria-hidden', String(i !== current));
+      });
+      dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === current)));
+    };
+    dots.forEach((dot, i) =>
+      dot.addEventListener('click', () => {
+        lastTouch = Date.now();
+        show(i);
+      })
+    );
+    root.dataset.slides = 'on';
+
+    if (calm || slides.length < 2) return;
+    let visible = false;
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.3 }).observe(root);
+    setInterval(() => {
+      const busy = (canHover && root.matches(':hover')) || root.querySelector(':focus-visible') || Date.now() - lastTouch < 6000;
+      const next = slides[(current + 1) % slides.length].querySelector('img')!;
+      if (visible && !document.hidden && !busy && next.complete) show(current + 1);
+    }, PAUSE);
+  });
+</script>

@@ -1,0 +1,74 @@
+---
+import { OFFICE_MAPS_URL, SITE } from '../config/site';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<!-- El mapa completo es un enlace: en el telefono abre la aplicacion de Google Maps con la ruta -->
+<div class:list={['relative isolate overflow-hidden rounded-md bg-eden-100', className]}>
+  <div class="absolute inset-0 z-0" data-office-map data-lat={SITE.officeCoords.lat} data-lng={SITE.officeCoords.lng}></div>
+  <a
+    href={OFFICE_MAPS_URL}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Cómo llegar a la oficina con Google Maps"
+    class="absolute inset-0 z-10"
+  ></a>
+  <a
+    href="https://www.openstreetmap.org/copyright"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="absolute bottom-0 right-0 z-20 bg-white/85 px-1.5 py-0.5 text-[10px] text-ink-600 hover:underline"
+  >
+    © OpenStreetMap
+  </a>
+</div>
+
+<script>
+  const LEAFLET = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet';
+
+  const attach = (tag: string, props: Record<string, string>) =>
+    new Promise((resolve, reject) => {
+      const el = Object.assign(document.createElement(tag), props, { crossOrigin: '', onload: resolve, onerror: reject });
+      document.head.append(el);
+    });
+
+  // El mapa se dibuja cuando estan listos el programa y sus estilos
+  let ready: Promise<any> | undefined;
+  const loadLeaflet = () =>
+    (ready ??= Promise.all([
+      attach('link', { rel: 'stylesheet', href: `${LEAFLET}.css`, integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=' }),
+      attach('script', { src: `${LEAFLET}.js`, integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=' }),
+    ]).then(() => (window as any).L));
+
+  // Se carga recien al acercarse a la seccion, para no frenar el inicio
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        const el = target as HTMLElement;
+        loadLeaflet().then((L) => {
+          const point = [Number(el.dataset.lat), Number(el.dataset.lng)];
+          const map = L.map(el, {
+            zoomControl: false,
+            attributionControl: false,
+            dragging: false,
+            touchZoom: false,
+            doubleClickZoom: false,
+            scrollWheelZoom: false,
+            boxZoom: false,
+            keyboard: false,
+          }).setView(point, 12);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+          L.circleMarker(point, { radius: 11, color: '#ffffff', weight: 3, fillColor: '#153c30', fillOpacity: 1 }).addTo(map);
+        }, () => {});
+      }
+    },
+    { rootMargin: '400px' }
+  );
+  document.querySelectorAll('[data-office-map]').forEach((el) => observer.observe(el));
+</script>
