@@ -17,6 +17,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { publishPhoto } from './small-photos.mjs';
 
 function loadDotEnv() {
   const envFile = path.resolve(process.cwd(), '.env');
@@ -182,6 +183,7 @@ async function driveDownloadCached(token, file, cacheIndex) {
       buf: fs.readFileSync(cachedFile),
       filename: cached.filename,
       contentType: cached.contentType,
+      cacheFile: cachedFile,
       fromCache: true,
     };
   }
@@ -201,7 +203,7 @@ async function driveDownloadCached(token, file, cacheIndex) {
     filename: optimized.filename,
     contentType: optimized.contentType,
   };
-  return { ...optimized, fromCache: false };
+  return { ...optimized, cacheFile: destCache, fromCache: false };
 }
 
 function parseCsv(text) {
@@ -315,7 +317,7 @@ async function syncDriveMedia(token) {
         if (!data.fromCache) await uploadToR2(key, data.buf, data.contentType);
         publicPath = `${R2_PUBLIC_URL.replace(/\/$/, '')}/${key}`;
       } else {
-        fs.writeFileSync(path.join(outSiteMediaDir, data.filename), data.buf);
+        await publishPhoto(outSiteMediaDir, data, sharpMod);
         publicPath = `/images/drive/${data.filename}`;
       }
       if (lower.startsWith('hero')) siteMedia.hero = publicPath;
@@ -342,9 +344,7 @@ async function syncDriveMedia(token) {
           if (!data.fromCache) await uploadToR2(key, data.buf, data.contentType);
           siteMedia.zonas[zoneKey] = `${R2_PUBLIC_URL.replace(/\/$/, '')}/${key}`;
         } else {
-          const zDir = path.join(outSiteMediaDir, 'zonas');
-          fs.mkdirSync(zDir, { recursive: true });
-          fs.writeFileSync(path.join(zDir, data.filename), data.buf);
+          await publishPhoto(path.join(outSiteMediaDir, 'zonas'), data, sharpMod);
           siteMedia.zonas[zoneKey] = `/images/drive/zonas/${data.filename}`;
         }
       }
@@ -379,9 +379,7 @@ async function syncDriveMedia(token) {
         if (!data.fromCache) await uploadToR2(key, data.buf, data.contentType);
         urls.push(`${R2_PUBLIC_URL.replace(/\/$/, '')}/${key}`);
       } else {
-        const propOutDir = path.join(outMediaDir, pf.name);
-        fs.mkdirSync(propOutDir, { recursive: true });
-        fs.writeFileSync(path.join(propOutDir, data.filename), data.buf);
+        await publishPhoto(path.join(outMediaDir, pf.name), data, sharpMod);
         urls.push(`/media/${pf.name}/${data.filename}`);
       }
     }

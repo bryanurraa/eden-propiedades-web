@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import PhotoSlides from '../components/PhotoSlides.astro';
 import { SITE, withBase } from '../config/site';
+import { photoSet } from '../lib/photos';
 import { getProperties, getZonesSummary } from '../lib/properties';
 import { getSiteMedia } from '../lib/siteMedia';
 
@@ -96,7 +97,7 @@ const steps = [
       {zones.map((zone, idx) => (
         <a href={withBase(`/propiedades?zona=${zone.id}`)} class:list={['group block', idx === 0 && 'col-span-2 lg:col-span-1']}>
           <div class:list={['overflow-hidden rounded-md bg-sand-100', idx === 0 ? 'aspect-[2/1] lg:aspect-[4/3]' : 'aspect-[4/3]']}>
-            <img src={withBase(zone.cover)} alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500" />
+            <img src={withBase(zone.cover)} {...photoSet(zone.cover, '(min-width: 1024px) 320px, 60vw')} alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500" />
           </div>
           <h3 class="mt-3 font-heading text-base font-semibold text-eden-950 leading-snug group-hover:underline underline-offset-4">{zone.label}</h3>
           <p class="mt-0.5 text-sm text-ink-600 leading-snug">{zone.places}</p>

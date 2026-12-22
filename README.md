@@ -11,6 +11,8 @@ Sitio web moderno y publicable para **Eden Propiedades** (`eden-propiedades.cl`)
 - `src/lib/properties.ts`: Capa dual `DATA_SOURCE=seed` (39 propiedades migradas en `src/data/properties.seed.json`) o `DATA_SOURCE=google` (lectura en vivo desde Google Sheets + fotos R2).
 - `src/lib/uf.ts`: Conversor automático **UF ↔ CLP** con el valor oficial del día que publica el SII (respaldo: `findic.cl`).
 - `public/_redirects`: **100 reglas de redirección 301** desde las antiguas URLs de WordPress (`/property/<slug>/`, `/status/venta/`, `/city/...`) hacia las nuevas rutas limpias.
+- Estadísticas: `BaseLayout.astro` avisa al agente cada visita, búsqueda y contacto, sin cookies ni datos personales. Se ven en el panel del agente, en `/estadisticas`.
+- `scripts/small-photos.mjs`: al sincronizar con Drive crea copias livianas de cada foto. `photoSet()` (`src/lib/photos.ts`) hace que cada pantalla baje la que necesita.
 - `src/components/FormSender.astro`: envía los tres formularios (ficha, `/vende-o-arrienda` y `/contacto`) al agente (`FORM_API_URL` en `site.ts`), que los anota en la planilla de interesados y avisa a la corredora. Si no responde, ofrece mandar lo mismo por WhatsApp.
 - `scripts/sync-drive-to-r2.mjs`: Sincronizador de carpetas de fotos desde **Google Drive → Cloudflare R2** (evita errores 403 por *hotlinking* directo de Drive).
 - `scripts/google-apps-script-publicar.gs`: Código para agregar el botón **"🏡 Eden Propiedades → 🚀 Publicar cambios en la página web"** dentro de Google Sheets.

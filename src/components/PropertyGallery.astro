@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../config/site';
+import { photoSet, smallPhoto } from '../lib/photos';
 
 interface Props {
   fotos: string[];
@@ -7,7 +8,11 @@ interface Props {
 }
 
 const { fotos, titulo } = Astro.props;
-const safeFotos = (fotos.length > 0 ? fotos : ['/images/hero-papudo.jpg']).map((f) => withBase(f));
+const files = fotos.length > 0 ? fotos : ['/images/hero-papudo.jpg'];
+const safeFotos = files.map((f) => withBase(f));
+// La principal pide lo mismo en celular y escritorio: asi el celular baja una sola copia
+const mainSets = files.map((f) => photoSet(f, '(min-width: 1024px) 720px, 75vw'));
+const sideSets = files.map((f) => photoSet(f, '(min-width: 1024px) 340px, 30vw'));
 const count = safeFotos.length;
 const mosaicSide = safeFotos.slice(1, 5);
 ---
@@ -25,6 +30,7 @@ const mosaicSide = safeFotos.slice(1, 5);
         >
           <img
             src={safeFotos[0]}
+            {...mainSets[0]}
             alt={`${titulo} — Fotografía principal`}
             loading="eager"
             fetchpriority="high"
@@ -42,8 +48,9 @@ const mosaicSide = safeFotos.slice(1, 5);
             >
               <img
                 src={src}
+                {...sideSets[idx + 1]}
                 alt={`${titulo} — Fotografía ${idx + 2}`}
-                loading="eager"
+                loading="lazy"
                 class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               />
             </button>
@@ -59,6 +66,7 @@ const mosaicSide = safeFotos.slice(1, 5);
         >
           <img
             src={safeFotos[0]}
+            {...mainSets[0]}
             alt={`${titulo} — Fotografía principal`}
             loading="eager"
             fetchpriority="high"
@@ -74,8 +82,9 @@ const mosaicSide = safeFotos.slice(1, 5);
             >
               <img
                 src={src}
+                {...sideSets[idx + 1]}
                 alt={`${titulo} — Fotografía ${idx + 2}`}
-                loading="eager"
+                loading="lazy"
                 class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               />
             </button>
@@ -92,8 +101,9 @@ const mosaicSide = safeFotos.slice(1, 5);
           >
             <img
               src={src}
+              {...mainSets[idx]}
               alt={`${titulo} — Fotografía ${idx + 1}`}
-              loading="eager"
+              loading={idx === 0 ? 'eager' : 'lazy'}
               fetchpriority={idx === 0 ? 'high' : undefined}
               class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
             />
@@ -108,6 +118,7 @@ const mosaicSide = safeFotos.slice(1, 5);
       >
         <img
           src={safeFotos[0]}
+          {...mainSets[0]}
           alt={titulo}
           loading="eager"
           fetchpriority="high"
@@ -130,6 +141,7 @@ const mosaicSide = safeFotos.slice(1, 5);
     <img
       id="mobile-gallery-img"
       src={safeFotos[0]}
+      {...mainSets[0]}
       alt={`${titulo} — Foto 1`}
       loading="eager"
       fetchpriority="high"
@@ -214,6 +226,7 @@ const mosaicSide = safeFotos.slice(1, 5);
       id="lightbox-img"
       src={safeFotos[0]}
       alt={titulo}
+      loading="lazy"
       class="max-h-full max-w-full object-contain rounded-sm select-none"
     />
 
@@ -233,7 +246,7 @@ const mosaicSide = safeFotos.slice(1, 5);
 
   {count > 1 && (
     <div class="flex gap-2 overflow-x-auto justify-start sm:justify-center pb-1" id="lightbox-thumbs">
-      {safeFotos.map((src, idx) => (
+      {files.map((_, idx) => (
         <button
           type="button"
           data-lb-thumb={idx}
@@ -243,14 +256,14 @@ const mosaicSide = safeFotos.slice(1, 5);
           ]}
           aria-label={`Ir a foto ${idx + 1}`}
         >
-          <img src={src} alt="" loading="lazy" class="w-full h-full object-cover" />
+          <img src={smallPhoto(files[idx])} alt="" loading="lazy" class="w-full h-full object-cover" />
         </button>
       ))}
     </div>
   )}
 </div>
 
-<script define:vars={{ safeFotos, titulo }}>
+<script define:vars={{ safeFotos, titulo, srcsets: mainSets.map((set) => set.srcset || '') }}>
   let current = 0;
   const mobileImg = document.getElementById('mobile-gallery-img');
   const mobileCounter = document.getElementById('mobile-counter');
@@ -263,6 +276,7 @@ const mosaicSide = safeFotos.slice(1, 5);
     current = (next + safeFotos.length) % safeFotos.length;
     const src = safeFotos[current];
     if (mobileImg) {
+      mobileImg.setAttribute('srcset', srcsets[current]);
       mobileImg.setAttribute('src', src);
       mobileImg.setAttribute('alt', `${titulo} — Foto ${current + 1}`);
     }

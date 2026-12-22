@@ -6,6 +6,7 @@ import { OFFICE_MAPS_URL, SITE, withBase } from '../config/site';
 import { getOperationGroup, getTypeGroup } from '../lib/filters';
 import { getComunasSummary, getProperties, getZoneForComuna, getZonesSummary } from '../lib/properties';
 import { buildRealEstateAgentSchema } from '../lib/schema';
+import { photoSet } from '../lib/photos';
 import { getSiteMedia } from '../lib/siteMedia';
 import { formatNumberCL, getUfValue } from '../lib/uf';
 
@@ -13,6 +14,7 @@ const [properties, uf] = await Promise.all([getProperties(), getUfValue()]);
 const siteMedia = getSiteMedia();
 const comunas = getComunasSummary(properties);
 const zones = getZonesSummary(properties);
+const zoneCovers = zones.map((zone, idx) => (idx === 0 && !siteMedia.zonas[zone.id] && siteMedia.nosotros) || zone.cover);
 const searchItems = properties.map((p) => ({
   operacion: getOperationGroup(p.operacion),
   comuna: p.comuna,
@@ -45,6 +47,7 @@ const selectClass = 'w-full rounded-sm border border-sand-300 bg-white px-3 py-2
   <section class="relative isolate overflow-hidden bg-eden-950">
     <img
       src={withBase(siteMedia.hero)}
+      {...photoSet(siteMedia.hero, '(min-width: 768px) 100vw, 120vw')}
       alt=""
       loading="eager"
       fetchpriority="high"
@@ -116,9 +119,10 @@ const selectClass = 'w-full rounded-sm border border-sand-300 bg-white px-3 py-2
             ]}
           >
             <img
-              src={withBase((idx === 0 && !siteMedia.zonas[zone.id] && siteMedia.nosotros) || zone.cover)}
+              src={withBase(zoneCovers[idx])}
+              {...photoSet(zoneCovers[idx], idx === 0 ? '(min-width: 1024px) 640px, 90vw' : '(min-width: 1024px) 340px, 55vw')}
               alt=""
-              loading="eager"
+              loading="lazy"
               class="absolute inset-0 w-full h-full object-cover scale-[1.02] group-hover:scale-[1.05] transition-transform duration-500"
             />
             <div class="absolute inset-x-0 bottom-0 h-full bg-gradient-to-t from-black/85 via-black/45 to-transparent"></div>

@@ -3,6 +3,7 @@ import type { Property } from '../lib/types';
 import { SITE, withBase } from '../config/site';
 import { getOperationGroup, getTypeGroup } from '../lib/filters';
 import { stripAllDecorativeEmojis } from '../lib/formatDescription';
+import { smallPhoto } from '../lib/photos';
 import { getZoneForComuna, ZONE_LABELS } from '../lib/properties';
 import { formatPrimaryPrice } from '../lib/uf';
 import PropertyCard from './PropertyCard.astro';
@@ -48,7 +49,7 @@ const searchIndex = properties.map((p) => ({
   priceLabel: formatPrimaryPrice(p.precio, p.moneda, p.precioUnidad),
   precioClpEq: p.moneda === 'UF' ? Math.round(p.precio * ufValue) : p.precio,
   precioUfEq: p.moneda === 'UF' ? p.precio : Math.round(p.precio / ufValue),
-  cover: withBase(p.fotoPortada || '/images/hero-papudo.jpg'),
+  cover: smallPhoto(p.fotoPortada || '/images/hero-papudo.jpg'),
   lat: p.coordenadas?.lat ?? null,
   lng: p.coordenadas?.lng ?? null,
   fecha: p.fechaPublicacion,
@@ -597,6 +598,7 @@ const catalogData = JSON.stringify({ searchIndex, zoneLabels: ZONE_LABELS, waNum
     }
 
     if (!fromUser) return;
+    countSearchLater();
     // Con una pausa breve: los navegadores limitan cuantas veces se puede cambiar la direccion
     clearTimeout(urlTimer);
     urlTimer = setTimeout(writeUrl, 200);
@@ -613,6 +615,41 @@ const catalogData = JSON.stringify({ searchIndex, zoneLabels: ZONE_LABELS, waNum
       }, 700);
     }
   }
+
+  /** Lo elegido, en palabras: "Venta · Casa · Papudo · hasta UF 7.000". */
+  function describeSearch(): string {
+    if (onlyFavorites) return '';
+    const inPesos = elCurr?.value === 'CLP';
+    const price = (value: string) => `${inPesos ? '$' : 'UF '}${Number(value).toLocaleString('es-CL')}`;
+    return [
+      operacion,
+      elTipo?.value,
+      elComuna?.value,
+      activeZone && zoneLabels[activeZone],
+      elDorm?.value && `${elDorm.value} o más dormitorios`,
+      elMin?.value && `desde ${price(elMin.value)}`,
+      elMax?.value && `hasta ${price(elMax.value)}`,
+      (elQuery?.value || '').trim().toLowerCase(),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  // Para las estadisticas vale la busqueda terminada, no cada filtro que se va tocando
+  const SEARCH_PAUSE = 4000;
+  let countTimer: ReturnType<typeof setTimeout>;
+  let lastCounted = '';
+  function countSearch() {
+    clearTimeout(countTimer);
+    const text = describeSearch();
+    if (text && text !== lastCounted) eden.EdenAnalytics?.count({ type: 'search', text, isEmpty: lastMatched.length === 0 });
+    lastCounted = text;
+  }
+  function countSearchLater() {
+    clearTimeout(countTimer);
+    countTimer = setTimeout(countSearch, SEARCH_PAUSE);
+  }
+  window.addEventListener('pagehide', countSearch);
 
   function resetFilters() {
     operacion = '';
@@ -677,4 +714,7 @@ const catalogData = JSON.stringify({ searchIndex, zoneLabels: ZONE_LABELS, waNum
   toggleMore(Boolean(elQuery?.value || elMin?.value || elMax?.value));
   updatePricePlaceholders();
   applyFilters(false);
+  // Llego con filtros puestos desde el inicio. Al recargar o volver atras ya estaba contada
+  if (eden.EdenAnalytics?.isRevisit) lastCounted = describeSearch();
+  else countSearchLater();
 </script>

@@ -2,6 +2,7 @@
 import type { Property } from '../lib/types';
 import { withBase } from '../config/site';
 import { getOperationGroup, isLandType } from '../lib/filters';
+import { photoSet } from '../lib/photos';
 import { formatEquivalentPrice, formatNumberCL, formatPrimaryPrice } from '../lib/uf';
 
 interface Props {
@@ -13,7 +14,7 @@ interface Props {
 const { property, ufValue, eager = false } = Astro.props;
 const primaryPrice = formatPrimaryPrice(property.precio, property.moneda, property.precioUnidad);
 const eqPrice = formatEquivalentPrice(property.precio, property.moneda, ufValue, property.precioUnidad);
-const cover = withBase(property.fotoPortada || '/images/hero-papudo.jpg');
+const cover = property.fotoPortada || '/images/hero-papudo.jpg';
 const detailHref = withBase(`/propiedad/${property.slug}`);
 // Casi todo esta en venta: la etiqueta solo avisa lo que se sale de lo comun
 const isRental = getOperationGroup(property.operacion) === 'Arriendo';
@@ -40,7 +41,8 @@ if (showDistinctLand && property.m2Terreno !== null) {
 <article class="group relative">
   <div class="relative aspect-[4/3] overflow-hidden rounded-md bg-sand-100">
     <img
-      src={cover}
+      src={withBase(cover)}
+      {...photoSet(cover, '(min-width: 1024px) 400px, (min-width: 640px) 45vw, 75vw')}
       alt={`${property.titulo} en ${property.comuna}`}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"

@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../config/site';
+import { photoSet } from '../lib/photos';
 import { getSiteMedia } from '../lib/siteMedia';
 
 interface Props {
@@ -14,6 +15,7 @@ const siteMedia = getSiteMedia();
 <section class="relative isolate overflow-hidden bg-eden-950">
   <img
     src={withBase(siteMedia.hero)}
+    {...photoSet(siteMedia.hero, '(min-width: 768px) 100vw, 120vw')}
     alt=""
     loading="eager"
     fetchpriority="high"
