@@ -1,75 +1,45 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE, buildWhatsAppUrl, withBase } from '../config/site';
-import { getComunasSummary, getProperties } from '../lib/properties';
+import { SITE, withBase } from '../config/site';
 import { getSiteMedia } from '../lib/siteMedia';
 
-const properties = await getProperties();
 const siteMedia = getSiteMedia();
-const comunas = getComunasSummary(properties);
-const wa = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría conocer más sobre cómo trabajan.');
 ---
 
 <BaseLayout
   title="Quiénes Somos"
   description="Conoce a Eden Propiedades: corretaje y gestión inmobiliaria presencial en Papudo, La Ligua, Los Molles y Chile."
 >
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 space-y-14">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      <div class="lg:col-span-7 space-y-4">
-        <h1 class="font-heading text-3xl sm:text-5xl font-semibold text-eden-950 leading-tight">
-          {SITE.tagline}
-        </h1>
-        <p class="text-base text-ink-800 leading-relaxed">
-          En <strong>{SITE.name}</strong> acompañamos a familias, propietarios e inversionistas en decisiones inmobiliarias reales, con trato directo, información transparente y respaldo profesional de principio a fin.
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center">
+      <div>
+        <h1 class="font-heading text-3xl sm:text-4xl font-semibold text-eden-950 leading-tight">Una corredora con oficina en Papudo</h1>
+        <div class="mt-5 space-y-4 text-base text-ink-800 leading-relaxed">
+          <p>
+            Eden Propiedades está a cargo de María José Verdugo, corredora de propiedades. Desde Papudo atiende la provincia de Petorca, el resto de la Región de Valparaíso y Santiago.
+          </p>
+          <p>
+            Visita las propiedades que publica, acompaña a quienes las quieren conocer y sigue cada venta o arriendo hasta la firma.
+          </p>
+        </div>
+        <p class="mt-5 text-sm text-ink-600 leading-relaxed">
+          {SITE.address.replace(', Región de Valparaíso, Chile', '')}<br />
+          {SITE.hours}
         </p>
-        <p class="text-sm sm:text-base text-ink-600 leading-relaxed">
-          Con oficina presencial en <strong>Papudo</strong> y operación activa en la <strong>Provincia de Petorca, Región de Valparaíso y Región Metropolitana</strong>, conocemos en terreno el valor real de cada sector: desde departamentos en primera línea en Punta Puyai hasta casas familiares en Papudo Centro, parcelas en Los Molles y propiedades urbanas en Santiago.
-        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href={withBase('/propiedades')} class="px-5 py-3 rounded-sm bg-eden-900 hover:bg-eden-800 text-white text-sm font-medium transition-colors">
+            Ver propiedades
+          </a>
+          <a href={withBase('/contacto')} class="text-sm font-medium text-eden-900 link-editorial">Contacto y mapa</a>
+        </div>
       </div>
-      <div class="lg:col-span-5">
+      <div class="overflow-hidden rounded-md aspect-[3/2] bg-sand-100">
         <img
           src={withBase(siteMedia.nosotros)}
-          alt="Playa de Papudo, base de operaciones de Eden Propiedades"
-          class="w-full aspect-[4/3] object-cover rounded-md border border-sand-200"
+          alt="Playa de Papudo vista desde un edificio frente al mar"
+          class="w-full h-full object-cover scale-[1.02]"
         />
       </div>
-    </div>
-
-    <!-- Franja continua con divisores verticales (sin tarjetas genericas en fila) -->
-    <div class="bg-white border border-sand-200 rounded-md grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-sand-200">
-      <div class="p-6 sm:p-8">
-        <div class="font-heading text-3xl font-semibold text-eden-950 tabular-nums">{properties.length}</div>
-        <p class="text-sm font-medium text-ink-950 mt-1">Propiedades activas</p>
-        <p class="text-xs text-ink-600 mt-1">Catálogo vivo actualizado de forma permanente.</p>
-      </div>
-      <div class="p-6 sm:p-8">
-        <div class="font-heading text-3xl font-semibold text-eden-950 tabular-nums">{comunas.length}</div>
-        <p class="text-sm font-medium text-ink-950 mt-1">Comunas y localidades</p>
-        <p class="text-xs text-ink-600 mt-1">Desde el litoral de Papudo y Los Molles hasta Santiago y el sur.</p>
-      </div>
-      <div class="p-6 sm:p-8">
-        <div class="font-heading text-3xl font-semibold text-eden-950">Presencial</div>
-        <p class="text-sm font-medium text-ink-950 mt-1">Atención en terreno</p>
-        <p class="text-xs text-ink-600 mt-1">Oficina física en Papudo y seguimiento directo en cada gestión.</p>
-      </div>
-    </div>
-
-    <div class="bg-eden-950 text-white rounded-md p-8 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-      <div>
-        <h2 class="font-heading text-2xl font-semibold text-white">¿Conversemos sobre tu próxima propiedad?</h2>
-        <p class="text-sm text-eden-100/80 mt-1.5">Visítanos en {SITE.address} o escríbenos directamente por WhatsApp.</p>
-      </div>
-      <a
-        href={wa}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-track-wa="nosotros-cta"
-        data-wa-utm="true"
-        class="px-5 py-3 rounded-sm bg-white text-eden-950 font-medium text-sm hover:bg-sand-100 shrink-0 transition-colors"
-      >
-        Escribir por WhatsApp
-      </a>
     </div>
   </section>
 </BaseLayout>

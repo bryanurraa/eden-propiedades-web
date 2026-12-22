@@ -25,19 +25,14 @@ const agentSchema = buildRealEstateAgentSchema(siteOrigin, siteMedia.logo);
   </Fragment>
 
   <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
-    <div class="max-w-2xl pb-8 border-b border-sand-200 mb-10">
-      <h1 class="font-heading text-3xl sm:text-5xl font-semibold text-eden-950">Contacto</h1>
-      <p class="mt-2.5 text-sm sm:text-base text-ink-600">
-        Estamos disponibles para responder tus consultas sobre propiedades, agendar visitas en terreno o evaluar tu inmueble.
-      </p>
-    </div>
+    <h1 class="font-heading text-3xl sm:text-4xl font-semibold text-eden-950 mb-8">Contacto</h1>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
       <!-- Datos de contacto y mapa -->
       <div class="lg:col-span-5 space-y-5">
         <dl class="bg-white rounded-md border border-sand-200 px-6 divide-y divide-sand-100 text-sm">
           <div class="py-4">
-            <dt class="text-xs text-ink-500">WhatsApp principal</dt>
+            <dt class="text-xs text-ink-500">WhatsApp</dt>
             <dd class="mt-0.5">
               <a
                 href={waDirect}
@@ -52,7 +47,7 @@ const agentSchema = buildRealEstateAgentSchema(siteOrigin, siteMedia.logo);
             </dd>
           </div>
           <div class="py-4">
-            <dt class="text-xs text-ink-500">Teléfono alternativo</dt>
+            <dt class="text-xs text-ink-500">Teléfono</dt>
             <dd class="mt-0.5">
               <a href={SITE.secondaryPhoneHref} data-track-call="contact-info" class="text-base font-medium text-ink-950 hover:underline tabular-nums">
                 {SITE.secondaryPhone}
@@ -142,23 +137,13 @@ const agentSchema = buildRealEstateAgentSchema(siteOrigin, siteMedia.logo);
 
           <div id="contact-status" class="hidden rounded-sm p-3.5 text-sm"></div>
 
-          <div class="flex flex-col sm:flex-row gap-3">
+          <div>
             <button
               type="submit"
-              class="flex-1 bg-eden-900 hover:bg-eden-800 text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm cursor-pointer"
+              class="w-full sm:w-auto bg-eden-900 hover:bg-eden-800 text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm cursor-pointer"
             >
               Enviar mensaje
             </button>
-            <a
-              href={waDirect}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-track-wa="contact-form-button"
-              data-wa-utm="true"
-              class="text-center bg-[#1c8748] hover:bg-[#17723c] text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm"
-            >
-              Ir a WhatsApp
-            </a>
           </div>
         </form>
       </div>

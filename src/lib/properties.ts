@@ -142,6 +142,8 @@ const ZONE_DEFS: Array<{ id: string; label: string; comunas: string[]; preferred
   },
 ];
 
+export const ZONE_LABELS: Record<string, string> = Object.fromEntries(ZONE_DEFS.map((z) => [z.id, z.label]));
+
 export function getZoneForComuna(comuna: string): string {
   const found = ZONE_DEFS.find((z) => z.comunas.includes(comuna));
   return found ? found.id : 'otras';

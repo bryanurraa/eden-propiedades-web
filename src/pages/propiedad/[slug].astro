@@ -4,6 +4,7 @@ import PropertyCard from '../../components/PropertyCard.astro';
 import PropertyGallery from '../../components/PropertyGallery.astro';
 import { SITE, withBase } from '../../config/site';
 import { parseCommercialDescription } from '../../lib/formatDescription';
+import { getTypeGroup, isLandType } from '../../lib/filters';
 import { buildPropertyWhatsAppUrl, getProperties } from '../../lib/properties';
 import { buildBreadcrumbSchema, buildPropertyListingSchema } from '../../lib/schema';
 import { formatEquivalentPrice, formatNumberCL, formatPrimaryPrice, getUfValue } from '../../lib/uf';
@@ -31,10 +32,10 @@ const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
 const primaryPrice = formatPrimaryPrice(property.precio, property.moneda, property.precioUnidad);
 const eqPrice = formatEquivalentPrice(property.precio, property.moneda, uf.valor, property.precioUnidad);
 const waUrl = buildPropertyWhatsAppUrl(property);
-const shareWaUrl = `https://wa.me/?text=${encodeURIComponent(`Mira esta propiedad de Eden Propiedades: ${property.titulo} (${primaryPrice} · ${property.comuna}) ${SITE.url}/propiedad/${property.slug}`)}`;
-
 const descriptionBlocks = parseCommercialDescription(property.descripcion);
 
+// Un terreno sin casa no tiene metros construidos, aunque la planilla los traiga en esa columna
+const isBareLand = isLandType(property.tipo) && property.dormitorios === null;
 const isDepto = property.tipo.toLowerCase() === 'departamento';
 const showDistinctLand =
   property.m2Terreno !== null &&
@@ -55,9 +56,17 @@ const priceInUf =
       : property.precio / uf.valor
     : 0;
 
+// Primero de la misma comuna, y dentro de ella las del mismo tipo
+const typeGroup = getTypeGroup(property.tipo);
+const closeness = (p: Property) => (p.comuna === property.comuna ? 2 : 0) + (getTypeGroup(p.tipo) === typeGroup ? 1 : 0);
 const similar = allProperties
-  .filter((p) => p.id !== property.id && (p.comuna === property.comuna || p.tipo === property.tipo))
+  .filter((p) => p.id !== property.id && closeness(p) > 0)
+  .sort((a, b) => closeness(b) - closeness(a))
   .slice(0, 3);
+const similarInComuna = similar.every((p) => p.comuna === property.comuna);
+const similarHref = withBase(
+  similarInComuna ? `/propiedades?comuna=${encodeURIComponent(property.comuna)}` : `/propiedades?tipo=${encodeURIComponent(typeGroup)}`
+);
 
 // Metricas clave para la franja superior
 const headlineMetrics: Array<{ label: string; value: string }> = [];
@@ -65,7 +74,7 @@ if (property.dormitorios !== null) headlineMetrics.push({ label: 'Dormitorios', 
 if (property.banos !== null) headlineMetrics.push({ label: 'Baños', value: String(property.banos) });
 if (property.m2Construidos !== null) {
   headlineMetrics.push({
-    label: isDepto ? 'Superficie total' : 'Superficie construida',
+    label: isDepto ? 'Superficie total' : isBareLand ? 'Superficie terreno' : 'Superficie construida',
     value: `${formatNumberCL(property.m2Construidos)} m²`,
   });
 }
@@ -73,17 +82,12 @@ if (showDistinctLand && property.m2Terreno !== null) {
   headlineMetrics.push({ label: 'Superficie terreno', value: `${formatNumberCL(property.m2Terreno)} m²` });
 }
 
-// Tabla tecnica ordenada en 2 columnas (sin cajitas grises repetitivas)
-const specRows: Array<{ label: string; value: string }> = [
-  { label: 'Operación', value: property.operacion },
-  { label: 'Tipo de propiedad', value: property.tipo },
-  { label: 'Comuna', value: property.comuna },
-];
-if (property.sector) specRows.push({ label: 'Sector', value: property.sector });
+// Solo lo que no esta ya en el encabezado
+const specRows: Array<{ label: string; value: string }> = [];
 if (property.estacionamientos !== null) specRows.push({ label: 'Estacionamientos', value: String(property.estacionamientos) });
 if (property.gastosComunesClp !== null) specRows.push({ label: 'Gastos comunes', value: `$${formatNumberCL(property.gastosComunesClp)}` });
 if (property.contribucionesClp !== null) specRows.push({ label: 'Contribuciones', value: `$${formatNumberCL(property.contribucionesClp)}` });
-if (property.disponibleDesde) specRows.push({ label: 'Disponibilidad', value: property.disponibleDesde });
+if (property.disponibleDesde && property.disponibleDesde !== 'Inmediata') specRows.push({ label: 'Disponibilidad', value: property.disponibleDesde });
 if (property.mascotas) specRows.push({ label: 'Mascotas', value: property.mascotas });
 if (property.modalidadLegal) specRows.push({ label: 'Modalidad legal', value: property.modalidadLegal });
 
@@ -134,8 +138,6 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       <a href={withBase(`/propiedades?comuna=${encodeURIComponent(property.comuna)}`)} class="hover:text-eden-900">
         {property.comuna}
       </a>
-      <span>/</span>
-      <span class="text-ink-800 font-medium truncate max-w-[260px]">{property.titulo}</span>
     </nav>
 
     <!-- Cabecera editorial de la ficha -->
@@ -155,7 +157,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           type="button"
           data-fav-toggle={property.id}
           aria-pressed="false"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm border border-sand-200 bg-white hover:border-eden-800 text-xs font-medium text-ink-800 transition-colors cursor-pointer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm border border-sand-300 bg-white hover:border-eden-800 text-sm font-medium text-ink-800 transition-colors cursor-pointer"
         >
           <svg class="w-4 h-4 text-eden-800" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
@@ -163,21 +165,12 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           <span>Guardar</span>
         </button>
 
-        <a
-          href={shareWaUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center px-3.5 py-2 rounded-sm border border-sand-200 bg-white hover:border-eden-800 text-xs font-medium text-ink-800 transition-colors"
+        <button
+          id="share-btn"
+          type="button"
+          class="inline-flex items-center px-3.5 py-2 rounded-sm border border-sand-300 bg-white hover:border-eden-800 text-sm font-medium text-ink-800 transition-colors cursor-pointer"
         >
           Compartir
-        </a>
-
-        <button
-          id="copy-link-btn"
-          type="button"
-          class="inline-flex items-center px-3.5 py-2 rounded-sm border border-sand-200 bg-white hover:border-eden-800 text-xs font-medium text-ink-800 transition-colors cursor-pointer"
-        >
-          Copiar enlace
         </button>
       </div>
     </header>
@@ -190,101 +183,72 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
       <!-- Columna principal (8 cols) -->
       <div class="lg:col-span-8 space-y-10">
-        <!-- Franja limpia de atributos principales -->
         {headlineMetrics.length > 0 && (
-          <div class="bg-white border border-sand-200 rounded-md grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-sand-200">
+          <dl class="flex flex-wrap gap-x-10 gap-y-4 pb-7 border-b border-sand-200">
             {headlineMetrics.map((m) => (
-              <div class="p-4 sm:p-5">
-                <span class="block text-xs text-ink-500">{m.label}</span>
-                <strong class="block mt-1 font-heading text-xl font-semibold text-eden-950 tabular-nums">{m.value}</strong>
+              <div class="flex flex-col-reverse">
+                <dt class="text-sm text-ink-600">{m.label}</dt>
+                <dd class="font-heading text-2xl font-semibold text-eden-950 tabular-nums">{m.value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         )}
 
-        <!-- Descripcion editorial limpia (sin emojis ni desalineaciones) -->
-        <section class="bg-white border border-sand-200 rounded-md p-6 sm:p-8">
-          <h2 class="font-heading text-xl font-semibold text-eden-950 mb-5">Descripción</h2>
-          <div class="space-y-4 text-sm sm:text-base text-ink-800 leading-relaxed max-w-3xl">
+        <section>
+          <h2 class="font-heading text-xl font-semibold text-eden-950 mb-4">Descripción</h2>
+          <div class="space-y-4 text-base text-ink-800 leading-relaxed max-w-3xl">
             {descriptionBlocks.length > 0 ? (
               descriptionBlocks.map((block) => {
                 if (block.type === 'heading') {
-                  return (
-                    <h3 class="pt-3 font-heading text-base font-semibold text-eden-950 border-b border-sand-100 pb-1.5">
-                      {block.text}
-                    </h3>
-                  );
+                  return <h3 class="pt-2 font-heading text-base font-semibold text-eden-950">{block.text}</h3>;
                 }
                 if (block.type === 'list') {
                   return (
-                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 py-1">
-                      {block.items.map((item) => (
-                        <li class="flex items-start gap-2.5 text-sm text-ink-800">
-                          <span class="mt-2 w-1.5 h-1.5 rounded-full bg-eden-800 shrink-0" aria-hidden="true"></span>
-                          <span>{item}</span>
-                        </li>
-                      ))}
+                    <ul class:list={['grid grid-cols-1 gap-x-8 gap-y-1.5 list-disc pl-5 marker:text-ink-500', block.items.every((item) => item.length <= 60) && 'sm:grid-cols-2']}>
+                      {block.items.map((item) => <li>{item}</li>)}
                     </ul>
                   );
                 }
                 return <p>{block.text}</p>;
               })
             ) : (
-              <p>Contáctanos para recibir los antecedentes completos y coordinar una visita presencial a esta propiedad.</p>
+              <p>Escríbenos y te enviamos los antecedentes de esta propiedad.</p>
             )}
+            {property.observacionesPublicas && <p>{property.observacionesPublicas}</p>}
           </div>
-
-          {property.observacionesPublicas && (
-            <div class="mt-6 p-4 rounded-sm bg-sand-50 border border-sand-200 text-sm text-ink-800">
-              <strong class="font-semibold text-eden-950">Observaciones comerciales:</strong> {property.observacionesPublicas}
-            </div>
-          )}
         </section>
 
-        <!-- Ficha tecnica ordenada en 2 columnas -->
-        <section class="bg-white border border-sand-200 rounded-md p-6 sm:p-8">
-          <h2 class="font-heading text-xl font-semibold text-eden-950 mb-5">Ficha técnica</h2>
-          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-10 divide-y divide-sand-100">
-            {specRows.map((row) => (
-              <div class="py-3 flex items-baseline justify-between gap-4 border-b border-sand-100">
-                <dt class="text-xs sm:text-sm text-ink-500">{row.label}</dt>
-                <dd class="text-sm font-medium text-ink-950 text-right tabular-nums">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          {property.caracteristicas.length > 0 && (
-            <div class="mt-7 pt-6 border-t border-sand-200">
-              <h3 class="font-heading text-sm font-semibold text-eden-950 mb-3">Equipamiento y entorno</h3>
-              <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 text-sm text-ink-800">
-                {property.caracteristicas.map((feat) => (
-                  <li class="flex items-center gap-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-eden-800 shrink-0" aria-hidden="true"></span>
-                    <span>{feat}</span>
-                  </li>
+        {(specRows.length > 0 || property.caracteristicas.length > 0) && (
+          <section class="pt-8 border-t border-sand-200">
+            <h2 class="font-heading text-xl font-semibold text-eden-950 mb-4">Detalles</h2>
+            {specRows.length > 0 && (
+              <dl class="flex flex-wrap gap-x-10 gap-y-3 text-base">
+                {specRows.map((row) => (
+                  <div>
+                    <dt class="inline text-ink-600">{row.label}: </dt>
+                    <dd class="inline font-medium text-ink-950 tabular-nums">{row.value}</dd>
+                  </div>
                 ))}
+              </dl>
+            )}
+            {property.caracteristicas.length > 0 && (
+              <ul class:list={['grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1.5 list-disc pl-5 marker:text-ink-500 text-base text-ink-800', specRows.length > 0 && 'mt-4']}>
+                {property.caracteristicas.map((feat) => <li>{feat.charAt(0).toUpperCase() + feat.slice(1)}</li>)}
               </ul>
-            </div>
-          )}
-        </section>
+            )}
+          </section>
+        )}
 
         <!-- Simulador referencial de dividendo (plegable, solo Venta >= 500 UF) -->
         {priceInUf >= 500 && (
-          <details class="bg-white border border-sand-200 rounded-md p-6 group">
+          <details class="pt-8 border-t border-sand-200 group">
             <summary class="cursor-pointer list-none flex items-center justify-between gap-4">
-              <div>
-                <h2 class="font-heading text-lg font-semibold text-eden-950">Simulador referencial de dividendo</h2>
-                <p class="text-xs text-ink-500 mt-0.5">Estima una cuota mensual aproximada según pie y plazo.</p>
-              </div>
-              <span class="text-xs font-medium text-eden-900 px-3 py-1.5 rounded-sm border border-sand-200 bg-sand-50 group-open:hidden">
-                Calcular dividendo
-              </span>
-              <span class="text-xs font-medium text-ink-600 px-3 py-1.5 rounded-sm border border-sand-200 bg-sand-50 hidden group-open:inline">
-                Ocultar
-              </span>
+              <h2 class="font-heading text-xl font-semibold text-eden-950">¿Cuánto sería el dividendo?</h2>
+              <span class="text-sm font-medium text-eden-900 link-editorial group-open:hidden">Calcular</span>
+              <span class="text-sm font-medium text-eden-900 link-editorial hidden group-open:inline">Cerrar</span>
             </summary>
 
-            <div class="mt-5 pt-5 border-t border-sand-100 space-y-4" id="mortgage-calc" data-price-uf={priceInUf.toFixed(2)} data-uf-clp={uf.valor}>
+            <div class="mt-5 space-y-4" id="mortgage-calc" data-price-uf={priceInUf.toFixed(2)} data-uf-clp={uf.valor}>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label for="mc-pie" class="block text-xs font-medium text-ink-600 mb-1">Pie (%)</label>
@@ -310,7 +274,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
                 </div>
               </div>
 
-              <div class="p-4 rounded-sm bg-sand-50 border border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="p-4 rounded-sm bg-white border border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <span class="block text-xs text-ink-600">Dividendo mensual estimado (sin seguros)</span>
                   <strong id="mc-output" class="font-heading text-xl font-semibold text-eden-950 tabular-nums">—</strong>
@@ -318,7 +282,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
                 <span id="mc-detail" class="text-xs text-ink-600 tabular-nums"></span>
               </div>
               <p class="text-[11px] text-ink-500">
-                Cálculo estrictamente referencial basado en UF ${formatNumberCL(uf.valor, 2)}. No constituye oferta ni aprobación de crédito hipotecario.
+                Cálculo referencial con la UF a ${formatNumberCL(uf.valor, 2)}. La tasa y la aprobación dependen del banco.
               </p>
             </div>
           </details>
@@ -326,18 +290,16 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
         <!-- Mapa referencial de zona -->
         {property.coordenadas && (
-          <section class="bg-white border border-sand-200 rounded-md p-6">
+          <section class="pt-8 border-t border-sand-200">
             <div class="mb-4">
-              <h2 class="font-heading text-xl font-semibold text-eden-950">Ubicación referencial</h2>
-              <p class="text-xs text-ink-500 mt-1">
-                {property.comuna}{property.sector ? ` · ${property.sector}` : ''} — La dirección exacta se entrega al confirmar visita por resguardo de los propietarios.
-              </p>
+              <h2 class="font-heading text-xl font-semibold text-eden-950">Ubicación aproximada</h2>
+              <p class="text-sm text-ink-600 mt-1">Te damos la dirección exacta al coordinar la visita.</p>
             </div>
             <div
               id="property-map"
               data-lat={property.coordenadas.lat}
               data-lng={property.coordenadas.lng}
-              class="w-full h-72 rounded-sm overflow-hidden border border-sand-200 z-0"
+              class="w-full h-72 rounded-md overflow-hidden z-0"
             ></div>
           </section>
         )}
@@ -346,15 +308,12 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       <!-- Columna derecha sticky: Precio, WhatsApp y Formulario directo de Lead -->
       <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-5" id="panel-consulta">
         <div class="bg-white border border-sand-200 rounded-md p-6">
-          <span class="block text-xs text-ink-500">Valor publicado</span>
-          <div class="font-heading text-3xl font-semibold text-eden-950 mt-1 tabular-nums">{primaryPrice}</div>
+          <div class="font-heading text-3xl font-semibold text-eden-950 tabular-nums">{primaryPrice}</div>
           {eqPrice && (
-            <div class="text-xs text-ink-600 mt-1 tabular-nums">
-              {eqPrice} <span class="text-ink-500">(UF ${formatNumberCL(uf.valor, 2)})</span>
-            </div>
+            <div class="text-sm text-ink-600 mt-1 tabular-nums">{eqPrice}</div>
           )}
 
-          <div class="mt-5 space-y-2.5">
+          <div class="mt-5 space-y-3">
             <a
               href={waUrl}
               target="_blank"
@@ -373,16 +332,15 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               href={`tel:+${SITE.whatsappNumber}`}
               data-track-call="property-sidebar"
               data-prop-id={property.id}
-              class="w-full inline-flex items-center justify-center bg-sand-50 hover:bg-sand-100 border border-sand-200 text-eden-950 font-medium py-2.5 px-4 rounded-sm transition-colors text-sm tabular-nums"
+              class="block text-center text-sm font-medium text-eden-900 hover:underline tabular-nums"
             >
               Llamar {SITE.whatsappDisplay}
             </a>
           </div>
 
-          <!-- Formulario corto inline (optimiza conversiones Lead en Meta Ads y guarda en Google Sheets) -->
-          <div class="mt-6 pt-6 border-t border-sand-200">
-            <h2 class="font-heading text-base font-semibold text-eden-950">Solicitar visita o antecedentes</h2>
-            <p class="text-xs text-ink-500 mt-1">Déjanos tus datos y te contactamos directamente por esta propiedad.</p>
+          <!-- Formulario corto, plegado para que haya una sola accion principal -->
+          <details class="mt-5 pt-5 border-t border-sand-200 group">
+            <summary class="cursor-pointer list-none text-center text-sm font-medium text-eden-900 hover:underline">Dejar mis datos</summary>
 
             <form id="property-lead-form" class="mt-4 space-y-3">
               <div>
@@ -392,7 +350,6 @@ const breadcrumbSchema = buildBreadcrumbSchema([
                   name="nombre"
                   type="text"
                   required
-                  placeholder="Tu nombre completo"
                   class="w-full rounded-sm border border-sand-200 bg-sand-50/70 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
                 />
               </div>
@@ -410,12 +367,12 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               </div>
 
               <div>
-                <label for="pl-msg" class="block text-xs font-medium text-ink-600 mb-1">Disponibilidad o consulta</label>
+                <label for="pl-msg" class="block text-xs font-medium text-ink-600 mb-1">Consulta</label>
                 <textarea
                   id="pl-msg"
                   name="mensaje"
                   rows="2"
-                  placeholder="Ej: Me interesa visitarla este fin de semana."
+                  placeholder="Ej: me gustaría visitarla este fin de semana"
                   class="w-full rounded-sm border border-sand-200 bg-sand-50/70 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
                 ></textarea>
               </div>
@@ -426,22 +383,20 @@ const breadcrumbSchema = buildBreadcrumbSchema([
                 type="submit"
                 class="w-full bg-eden-900 hover:bg-eden-800 text-white font-medium py-2.5 px-4 rounded-sm transition-colors text-sm cursor-pointer"
               >
-                Solicitar información
+                Enviar
               </button>
             </form>
-          </div>
+          </details>
         </div>
       </aside>
     </div>
 
     <!-- Propiedades similares -->
     {similar.length > 0 && (
-      <section class="mt-20 pt-12 border-t border-sand-200">
-        <div class="flex items-end justify-between gap-4 mb-7">
-          <h2 class="font-heading text-2xl font-semibold text-eden-950">Otras propiedades en esta zona</h2>
-          <a href={withBase(`/propiedades?comuna=${encodeURIComponent(property.comuna)}`)} class="text-sm font-medium text-eden-900 link-editorial">
-            Ver más en {property.comuna}
-          </a>
+      <section class="mt-16 pt-10 border-t border-sand-200">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 mb-5">
+          <h2 class="font-heading text-2xl font-semibold text-eden-950">{similarInComuna ? `Más en ${property.comuna}` : 'Propiedades parecidas'}</h2>
+          <a href={similarHref} class="text-sm font-medium text-eden-900 link-editorial">Ver todas</a>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {similar.map((item) => <PropertyCard property={item} ufValue={uf.valor} />)}
@@ -453,16 +408,10 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   <!-- Barra fija inferior para movil (alta conversion trafico Meta Ads / Instagram) -->
   <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/98 backdrop-blur-sm border-t border-sand-200 px-4 py-3 flex items-center justify-between gap-3">
     <div class="min-w-0">
-      <div class="text-sm font-semibold text-eden-950 truncate tabular-nums">{primaryPrice}</div>
-      <div class="text-[11px] text-ink-500 truncate">{property.comuna}</div>
+      <div class="text-base font-semibold text-eden-950 truncate tabular-nums">{primaryPrice}</div>
+      {eqPrice && <div class="text-xs text-ink-500 truncate tabular-nums">{eqPrice}</div>}
     </div>
-    <div class="flex items-center gap-2 shrink-0">
-      <a
-        href="#panel-consulta"
-        class="px-3.5 py-2.5 rounded-sm border border-sand-300 text-eden-950 text-xs font-medium"
-      >
-        Agendar
-      </a>
+    <div class="shrink-0">
       <a
         href={waUrl}
         target="_blank"
@@ -472,7 +421,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         data-prop-id={property.id}
         data-prop-title={property.titulo}
         data-prop-value={priceClpValue}
-        class="px-4 py-2.5 rounded-sm bg-[#1c8748] text-white text-xs font-medium"
+        class="inline-flex px-5 py-3 rounded-sm bg-[#1c8748] text-white text-sm font-medium"
       >
         WhatsApp
       </a>
@@ -507,14 +456,19 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       }
     });
 
-    // Copiar enlace
-    const copyBtn = document.getElementById('copy-link-btn');
-    copyBtn?.addEventListener('click', async () => {
+    // Compartir con el menu del telefono; donde no existe, copia el enlace
+    const shareBtn = document.getElementById('share-btn');
+    shareBtn?.addEventListener('click', async () => {
+      const url = window.location.origin + window.location.pathname;
       try {
-        await navigator.clipboard.writeText(window.location.href);
-        copyBtn.textContent = 'Enlace copiado';
+        if (navigator.share) {
+          await navigator.share({ title: propTitle, url });
+          return;
+        }
+        await navigator.clipboard.writeText(url);
+        shareBtn.textContent = 'Enlace copiado';
         setTimeout(() => {
-          copyBtn.textContent = 'Copiar enlace';
+          shareBtn.textContent = 'Compartir';
         }, 2500);
       } catch {}
     });

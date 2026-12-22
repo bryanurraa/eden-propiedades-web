@@ -43,7 +43,7 @@ const mosaicSide = safeFotos.slice(1, 5);
               <img
                 src={src}
                 alt={`${titulo} — Fotografía ${idx + 2}`}
-                loading={idx < 2 ? 'eager' : 'lazy'}
+                loading="eager"
                 class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
               />
             </button>

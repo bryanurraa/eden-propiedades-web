@@ -33,10 +33,10 @@ export function parseCommercialDescription(raw = ''): DescriptionBlock[] {
   let currentList: string[] = [];
 
   const flushList = () => {
-    if (currentList.length > 0) {
-      blocks.push({ type: 'list', items: currentList });
-      currentList = [];
-    }
+    if (currentList.length === 0) return;
+    // Un punto suelto se lee mejor como una frase
+    blocks.push(currentList.length === 1 ? { type: 'paragraph', text: currentList[0] } : { type: 'list', items: currentList });
+    currentList = [];
   };
 
   // Patrones de cierre repetitivo de redes/WP que la ficha ya muestra en su columna de contacto
@@ -82,11 +82,18 @@ export function parseCommercialDescription(raw = ''): DescriptionBlock[] {
     return false;
   };
 
+  let loneBullet = false;
   for (const line of rawLines) {
-    if (!line) {
-      flushList();
+    // Una linea en blanco no corta la lista: en los avisos suele haber una entre cada punto
+    if (!line) continue;
+
+    // En muchos avisos el punto viene solo en una linea y su texto en la siguiente
+    if (/^[-–—•*✓✔▪▫➤►]$/.test(line)) {
+      loneBullet = true;
       continue;
     }
+    const afterBullet = loneBullet;
+    loneBullet = false;
 
     const noTags = line.replace(/(?:\s+#[a-zA-ZáéíóúñÁÉÍÓÚÑ0-9_]+){2,}$/, '').trim();
     const cleanedForSkip = stripAllDecorativeEmojis(noTags);
@@ -94,14 +101,14 @@ export function parseCommercialDescription(raw = ''): DescriptionBlock[] {
       continue;
     }
 
-    if (isHeadingLine(noTags)) {
+    if (!afterBullet && isHeadingLine(noTags)) {
       flushList();
       const title = stripAllDecorativeEmojis(noTags).replace(/:$/, '').trim();
       if (title) blocks.push({ type: 'heading', text: title });
       continue;
     }
 
-    if (isBulletLine(noTags)) {
+    if (afterBullet || isBulletLine(noTags)) {
       const cleanedItem = stripAllDecorativeEmojis(
         noTags
           .replace(/^[-–—•*✓✔▪▫➤►]\s+/, '')
@@ -120,5 +127,7 @@ export function parseCommercialDescription(raw = ''): DescriptionBlock[] {
   }
 
   flushList();
+  // Un titulo final sin nada debajo anunciaba el telefono, que ya esta en la columna de contacto
+  while (blocks.at(-1)?.type === 'heading') blocks.pop();
   return blocks;
 }

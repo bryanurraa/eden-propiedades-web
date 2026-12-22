@@ -56,50 +56,26 @@ export const SITE = {
     {
       id: 'corretaje',
       title: 'Compra, venta y arriendo',
-      short: 'Gestión integral de casas, departamentos, parcelas y terrenos en la costa norte y el valle.',
       description:
-        'Acompañamiento completo desde la valorización comercial y fotografía en terreno hasta la firma de escritura, promesa o contrato de arriendo, filtrando interesados reales y coordinando cada visita.',
-      highlights: [
-        'Evaluación comercial realista por sector y comuna',
-        'Difusión en web propia, campañas segmentadas y cartera activa de compradores',
-        'Acompañamiento legal, estudio de títulos y gestión en Conservador',
-      ],
+        'Definimos el precio contigo, tomamos las fotos, publicamos la propiedad y coordinamos las visitas. Te acompañamos en el estudio de títulos, la promesa y la escritura, o en el contrato si es arriendo.',
     },
     {
       id: 'proyectos',
-      title: 'Desarrollo de proyectos y loteos',
-      short: 'Comercialización y gestión de parcelas, condominios y proyectos inmobiliarios.',
+      title: 'Proyectos y loteos',
       description:
-        'Asesoramos a propietarios e inversionistas en la estructuración comercial, lanzamiento y venta de loteos, parcelas de agrado y condominios en la Provincia de Petorca y Región de Valparaíso.',
-      highlights: [
-        'Estrategia de precios y etapas de venta',
-        'Atención dedicada en terreno en Papudo, La Ligua y Los Molles',
-        'Seguimiento transparente de reservas y cierres',
-      ],
+        'Vendemos parcelas, condominios y loteos. Ordenamos los precios y las etapas, mostramos el terreno a los interesados y te informamos de cada reserva y cierre.',
     },
     {
       id: 'tasaciones',
-      title: 'Tasaciones comerciales',
-      short: 'Informes de valorización respaldados en comparables reales del mercado local.',
+      title: 'Tasaciones',
       description:
-        'Determinamos el valor de mercado justo de tu propiedad urbana, costera o rural para compraventa, herencias, particiones o decisiones de inversión.',
-      highlights: [
-        'Análisis de transacciones y oferta vigente en la zona',
-        'Inspección en terreno y revisión de antecedentes municipales',
-        'Informe claro y accionable para propietarios e inversionistas',
-      ],
+        'Visitamos la propiedad, revisamos sus antecedentes municipales y la comparamos con otras de la zona. Recibes un informe con su valor de mercado, para vender, comprar, heredar o repartir.',
     },
     {
       id: 'administracion',
-      title: 'Administración de propiedades y condominios',
-      short: 'Cuidado continuo de tu inmueble o comunidad con rendición clara y oportuna.',
+      title: 'Administración',
       description:
-        'Nos encargamos de la administración integral de arriendos año corrido, propiedades de segunda vivienda y comunidades, cuidando la plusvalía y tranquilidad de los propietarios.',
-      highlights: [
-        'Control de pagos, reajustes, gastos comunes y mantenciones',
-        'Supervisión presencial en Papudo y alrededores',
-        'Comunicación directa y reportes periódicos',
-      ],
+        'Nos hacemos cargo de los pagos, los reajustes, los gastos comunes y las mantenciones, y te rendimos cuentas. Sirve para arriendos de todo el año, segundas viviendas y condominios.',
     },
   ],
 } as const;

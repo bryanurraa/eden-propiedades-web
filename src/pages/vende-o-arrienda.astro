@@ -9,42 +9,16 @@ import { SITE } from '../config/site';
 >
   <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-      <div class="lg:col-span-5 space-y-6">
-        <div>
-          <h1 class="font-heading text-3xl sm:text-4xl font-semibold text-eden-950 leading-tight">
-            Vende o arrienda tu propiedad con respaldo profesional
-          </h1>
-          <p class="mt-3 text-sm sm:text-base text-ink-600 leading-relaxed">
-            Cuéntanos los antecedentes básicos de tu inmueble y coordinamos una evaluación comercial sin compromiso. Nos encargamos de la difusión, filtro de interesados, visitas y documentación.
-          </p>
-        </div>
-
-        <!-- Lista editorial sin numeracion ni cajas -->
-        <div class="border-t border-sand-200 divide-y divide-sand-200 text-sm">
-          <div class="py-4">
-            <h2 class="font-heading text-base font-semibold text-eden-950">Valorización realista</h2>
-            <p class="text-ink-600 mt-1 leading-relaxed">
-              Analizamos cierres y oferta vigente en tu sector para definir un precio competitivo en UF o pesos.
-            </p>
-          </div>
-          <div class="py-4">
-            <h2 class="font-heading text-base font-semibold text-eden-950">Difusión segmentada y filtro de visitas</h2>
-            <p class="text-ink-600 mt-1 leading-relaxed">
-              Publicamos tu propiedad en nuestro catálogo y campañas enfocadas, coordinando visitas solo con interesados reales.
-            </p>
-          </div>
-          <div class="py-4">
-            <h2 class="font-heading text-base font-semibold text-eden-950">Acompañamiento hasta la firma</h2>
-            <p class="text-ink-600 mt-1 leading-relaxed">
-              Respaldamos todo el proceso de promesa, contrato, estudio de títulos y entrega final.
-            </p>
-          </div>
+      <div class="lg:col-span-5">
+        <h1 class="font-heading text-3xl sm:text-4xl font-semibold text-eden-950 leading-tight">Vende o arrienda tu propiedad</h1>
+        <div class="mt-5 space-y-4 text-base text-ink-800 leading-relaxed">
+          <p>Cuéntanos cómo es y dónde está. Revisamos otras propiedades de tu sector y te proponemos un precio, sin compromiso.</p>
+          <p>Después la publicamos, conversamos con los interesados y coordinamos las visitas. También te acompañamos con los papeles, hasta la firma.</p>
         </div>
       </div>
 
       <div class="lg:col-span-7 bg-white rounded-md border border-sand-200 p-6 sm:p-8">
-        <h2 class="font-heading text-xl font-semibold text-eden-950 mb-1">Envíanos los datos de tu propiedad</h2>
-        <p class="text-xs text-ink-500 mb-6">Te responderemos a la brevedad por WhatsApp o correo electrónico.</p>
+        <h2 class="font-heading text-xl font-semibold text-eden-950 mb-5">Datos de tu propiedad</h2>
 
         <form id="captacion-form" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -104,19 +78,12 @@ import { SITE } from '../config/site';
 
           <div id="captacion-status" class="hidden rounded-sm p-3.5 text-sm"></div>
 
-          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <div class="pt-2">
             <button
               type="submit"
-              class="flex-1 bg-eden-900 hover:bg-eden-800 text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm cursor-pointer"
+              class="w-full sm:w-auto bg-eden-900 hover:bg-eden-800 text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm cursor-pointer"
             >
-              Enviar solicitud
-            </button>
-            <button
-              id="captacion-wa-btn"
-              type="button"
-              class="bg-[#1c8748] hover:bg-[#17723c] text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm cursor-pointer"
-            >
-              Enviar por WhatsApp
+              Enviar
             </button>
           </div>
         </form>
@@ -138,14 +105,6 @@ import { SITE } from '../config/site';
       const msg = `Hola Eden Propiedades, quiero encargar mi propiedad:\n• Gestión: ${data.tipoConsulta || ''}\n• Tipo: ${data.propiedadTipo || ''}\n• Comuna: ${data.comuna || ''}\n• Nombre: ${data.nombre || ''}\n• Teléfono: ${data.telefono || ''}\n• Detalles: ${data.mensaje || ''}${tag}`;
       window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
-
-    document.getElementById('captacion-wa-btn')?.addEventListener('click', () => {
-      const data = getData();
-      if (window.EdenAnalytics) {
-        window.EdenAnalytics.track('Contact', { content_category: 'owner_whatsapp', city: data.comuna || '' });
-      }
-      openWhatsApp(data);
-    });
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();

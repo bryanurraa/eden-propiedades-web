@@ -63,7 +63,8 @@ export function formatPrimaryPrice(
     moneda === 'UF'
       ? `UF ${formatNumberCL(precio, precio % 1 === 0 ? 0 : 1)}`
       : `$${formatNumberCL(precio, 0)}`;
-  return unidad ? `${base} / ${unidad}` : base;
+  if (!unidad) return base;
+  return unidad.startsWith('por ') ? `${base} ${unidad}` : `${base} / ${unidad}`;
 }
 
 export function formatEquivalentPrice(

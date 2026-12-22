@@ -1,60 +1,38 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, buildWhatsAppUrl } from '../config/site';
+
+const wa = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría consultar por uno de sus servicios.');
 ---
 
 <BaseLayout
   title="Servicios Inmobiliarios"
   description="Corretaje de propiedades, desarrollo de loteos y proyectos, tasaciones comerciales y administración de condominios con Eden Propiedades."
 >
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
-    <div class="max-w-3xl pb-8 border-b border-sand-200">
-      <h1 class="font-heading text-3xl sm:text-5xl font-semibold text-eden-950">Servicios inmobiliarios</h1>
-      <p class="mt-3 text-base text-ink-600 leading-relaxed">
-        Acompañamos a familias, propietarios e inversionistas en cada etapa de su decisión inmobiliaria en Papudo, Provincia de Petorca, Región de Valparaíso y Región Metropolitana.
-      </p>
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14">
+    <h1 class="font-heading text-3xl sm:text-4xl font-semibold text-eden-950">Servicios</h1>
+
+    <div class="mt-8 border-t border-sand-200 divide-y divide-sand-200">
+      {SITE.services.map((srv) => (
+        <div id={srv.id} class="py-7 sm:py-8 grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-2 scroll-mt-24">
+          <h2 class="font-heading text-xl font-semibold text-eden-950">{srv.title}</h2>
+          <p class="md:col-span-2 text-base text-ink-800 leading-relaxed">{srv.description}</p>
+        </div>
+      ))}
     </div>
 
-    <!-- Lista arquitectonica con divisores horizontales (sin numeracion ni tarjetas en fila) -->
-    <div class="divide-y divide-sand-200">
-      {SITE.services.map((srv) => {
-        const wa = buildWhatsAppUrl(`Hola Eden Propiedades, me gustaría cotizar o consultar por el servicio de ${srv.title}.`);
-        return (
-          <div id={srv.id} class="py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start scroll-mt-24">
-            <div class="lg:col-span-5">
-              <h2 class="font-heading text-2xl font-semibold text-eden-950">{srv.title}</h2>
-              <p class="mt-3 text-sm sm:text-base text-ink-600 leading-relaxed">{srv.description}</p>
-            </div>
-
-            <div class="lg:col-span-7 bg-white border border-sand-200 rounded-md p-6 sm:p-7 flex flex-col justify-between gap-6">
-              <div>
-                <h3 class="text-xs font-medium uppercase tracking-wide text-ink-500 mb-3.5">Qué incluye</h3>
-                <ul class="space-y-2.5 text-sm text-ink-800">
-                  {srv.highlights.map((h) => (
-                    <li class="flex items-start gap-2.5">
-                      <span class="mt-2 w-1.5 h-1.5 rounded-full bg-eden-800 shrink-0" aria-hidden="true"></span>
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div class="pt-4 border-t border-sand-100">
-                <a
-                  href={wa}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-track-wa={`service-${srv.id}`}
-                  data-wa-utm="true"
-                  class="inline-flex items-center px-5 py-2.5 rounded-sm bg-eden-900 hover:bg-eden-800 text-white text-sm font-medium transition-colors"
-                >
-                  Consultar por este servicio
-                </a>
-              </div>
-            </div>
-          </div>
-        );
-      })}
+    <div class="pt-8 border-t border-sand-200 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-4">
+      <a
+        href={wa}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track-wa="services"
+        data-wa-utm="true"
+        class="self-start px-5 py-3 rounded-sm bg-eden-900 hover:bg-eden-800 text-white text-sm font-medium transition-colors"
+      >
+        Consultar por WhatsApp
+      </a>
+      <p class="text-sm text-ink-600">Cuéntanos qué necesitas y te decimos cómo funciona y cuánto cuesta.</p>
     </div>
   </section>
 </BaseLayout>
