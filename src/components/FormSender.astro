@@ -1,0 +1,75 @@
+---
+import { FORM_API_URL, SITE } from '../config/site';
+---
+
+<!-- Envia los formularios a la planilla de interesados. Debe ir antes del script de la pagina que lo usa -->
+<script is:inline define:vars={{ apiUrl: FORM_API_URL, waNumber: SITE.whatsappNumber }}>
+  const BOX = 'rounded-sm p-3.5 text-sm leading-relaxed border ';
+  const STYLES = {
+    ok: BOX + 'bg-eden-50 border-eden-100 text-eden-950',
+    error: BOX + 'bg-red-50 border-red-200 text-red-900',
+    pending: BOX + 'bg-sand-100 border-sand-200 text-ink-800',
+  };
+
+  window.EdenForms = {
+    /** `extra`: datos que no estan en el formulario. `toWhatsApp`: el mismo mensaje, escrito para WhatsApp. */
+    connect({ form, extra = {}, thanks, toWhatsApp, toEvent }) {
+      const box = form.querySelector('[data-form-status]');
+      const button = form.querySelector('button[type="submit"]');
+      const label = button.textContent;
+
+      function show(style, text, link) {
+        box.className = STYLES[style];
+        box.textContent = text;
+        if (!link) return;
+        const a = document.createElement('a');
+        a.className = 'font-medium underline';
+        a.href = `https://wa.me/${waNumber}?text=${encodeURIComponent(link.message)}`;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.dataset.trackWa = link.placement;
+        a.textContent = link.text;
+        box.append(' ', a, '.');
+      }
+
+      async function send(data) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...data, attribution: window.EdenAnalytics?.getAttribution() }),
+            signal: AbortSignal.timeout(12000),
+          });
+          return await res.json();
+        } catch {
+          return {};
+        }
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (button.disabled) return;
+        const data = { ...Object.fromEntries(new FormData(form)), ...extra };
+        button.disabled = true;
+        button.textContent = 'Enviando…';
+        box.className = 'hidden';
+        const { ok, error } = await send(data);
+        button.disabled = false;
+        button.textContent = label;
+
+        if (error) return show('error', error);
+        const message = toWhatsApp(data) + (window.EdenAnalytics?.formatCampaignTag() || '');
+        if (!ok) {
+          return show('pending', 'No pudimos guardar tu mensaje, pero lo dejamos escrito para que lo envíes tú.', {
+            text: 'Enviar por WhatsApp',
+            message,
+            placement: 'form-fallback',
+          });
+        }
+        show('ok', `${thanks} Si prefieres, también puedes`, { text: 'escribirnos por WhatsApp', message, placement: 'form-thanks' });
+        form.reset();
+        window.EdenAnalytics?.track('Lead', toEvent(data));
+      });
+    },
+  };
+</script>

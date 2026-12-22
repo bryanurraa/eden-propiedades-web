@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import { SITE, buildWhatsAppUrl } from '../config/site';
+import FormFooter from '../components/FormFooter.astro';
+import FormSender from '../components/FormSender.astro';
+import { buildWhatsAppUrl } from '../config/site';
 
 const wa = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría vender o arrendar mi propiedad. ¿Me pueden orientar?');
 
@@ -108,71 +110,20 @@ const steps = [
             ></textarea>
           </div>
 
-          <div id="captacion-status" class="hidden rounded-sm p-3.5 text-sm"></div>
-
-          <div class="pt-2">
-            <button
-              type="submit"
-              class="w-full sm:w-auto bg-eden-900 hover:bg-eden-800 text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm cursor-pointer"
-            >
-              Enviar
-            </button>
-          </div>
+          <FormFooter />
         </form>
       </div>
     </div>
   </section>
 
-  <script define:vars={{ waNumber: SITE.whatsappNumber }}>
-    const form = document.getElementById('captacion-form');
-    const statusBox = document.getElementById('captacion-status');
-
-    function getData() {
-      const fd = new FormData(form);
-      return Object.fromEntries(fd.entries());
-    }
-
-    function openWhatsApp(data) {
-      const tag = window.EdenAnalytics ? window.EdenAnalytics.formatCampaignTag() : '';
-      const msg = `Hola Eden Propiedades, quiero encargar mi propiedad:\n• Gestión: ${data.tipoConsulta || ''}\n• Tipo: ${data.propiedadTipo || ''}\n• Comuna: ${data.comuna || ''}\n• Nombre: ${data.nombre || ''}\n• Teléfono: ${data.telefono || ''}\n• Detalles: ${data.mensaje || ''}${tag}`;
-      window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-    }
-
-    form?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const data = getData();
-      const attribution = window.EdenAnalytics ? window.EdenAnalytics.getAttribution() : {};
-      const eventId = window.EdenAnalytics ? window.EdenAnalytics.generateEventId('owner_lead') : '';
-
-      if (window.EdenAnalytics) {
-        window.EdenAnalytics.track(
-          'Lead',
-          {
-            content_category: 'owner_captacion',
-            content_name: `${data.tipoConsulta} - ${data.propiedadTipo}`,
-            city: data.comuna || '',
-          },
-          eventId
-        );
-      }
-
-      try {
-        const res = await fetch('/api/lead', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...data, pageUrl: window.location.href, attribution, eventId }),
-        });
-        if (res.ok) {
-          statusBox.className = 'rounded-sm p-3.5 text-sm bg-eden-50 border border-eden-100 text-eden-950';
-          statusBox.textContent = 'Recibimos los datos de tu propiedad. La corredora te contactará a la brevedad.';
-          form.reset();
-          return;
-        }
-      } catch {}
-
-      statusBox.className = 'rounded-sm p-3.5 text-sm bg-sand-100 border border-sand-200 text-ink-800';
-      statusBox.textContent = 'Te redirigimos a WhatsApp con los datos ya preparados para atención directa.';
-      openWhatsApp(data);
+  <FormSender />
+  <script is:inline>
+    window.EdenForms.connect({
+      form: document.getElementById('captacion-form'),
+      thanks: 'Recibimos los datos de tu propiedad. Te contactaremos en nuestro horario de atención.',
+      toWhatsApp: (d) =>
+        `Hola Eden Propiedades, quiero encargar mi propiedad:\n• Gestión: ${d.tipoConsulta}\n• Tipo: ${d.propiedadTipo}\n• Comuna: ${d.comuna}\n• Nombre: ${d.nombre}\n• Teléfono: ${d.telefono}\n• Detalles: ${d.mensaje}`,
+      toEvent: (d) => ({ content_category: 'owner_captacion', content_name: `${d.tipoConsulta} - ${d.propiedadTipo}`, city: d.comuna }),
     });
   </script>
 </BaseLayout>

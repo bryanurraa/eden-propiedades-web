@@ -1,46 +1,67 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE } from '../config/site';
+import PageHeader from '../components/PageHeader.astro';
+import { ANALYTICS, SITE } from '../config/site';
+
+const measurementTools = [
+  ANALYTICS.metaPixelId && 'Meta',
+  (ANALYTICS.ga4Id || ANALYTICS.googleAdsId) && 'Google',
+].filter(Boolean);
 ---
 
-<BaseLayout title="Política de Privacidad" description="Política de tratamiento y protección de datos personales de Eden Propiedades.">
-  <section class="max-w-3xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
-    <h1 class="font-heading text-3xl sm:text-4xl font-semibold text-eden-950 mb-8">
-      Política de Privacidad y Protección de Datos
-    </h1>
+<BaseLayout title="Política de Privacidad" description="Qué datos usa Eden Propiedades, para qué y cómo pedir que se corrijan o borren.">
+  <PageHeader title="Política de privacidad" text="Qué datos usamos, para qué y cómo puedes pedir que los borremos." />
 
-    <div class="bg-white rounded-md border border-sand-200 p-6 sm:p-10 space-y-6 text-sm sm:text-base text-ink-800 leading-relaxed">
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12">
+    <div class="policy max-w-3xl text-base text-ink-800 leading-relaxed">
+      <h2>Qué datos usamos</h2>
       <p>
-        En <strong>{SITE.name}</strong> respetamos la privacidad de las personas que nos contactan a través de nuestro sitio web (<code>eden-propiedades.cl</code>) y canales oficiales de WhatsApp o correo electrónico, en cumplimiento de la <strong>Ley N° 19.628</strong> sobre Protección de la Vida Privada y alineados con los estándares de la <strong>Ley N° 21.719</strong>.
+        Los que nos das en los formularios, por WhatsApp o por correo: tu nombre, teléfono, correo, tus mensajes y lo que buscas u ofreces. También guardamos las visitas que agendas y el aviso por el que llegaste.
+      </p>
+      <p>No necesitamos tu RUT, tus claves ni tus datos bancarios para responderte. Por favor, no los envíes.</p>
+
+      <h2>Para qué los usamos</h2>
+      <p>Para responder tu consulta, mostrarte propiedades, coordinar visitas y mejorar nuestra atención. No vendemos tus datos.</p>
+
+      <h2>Asistente virtual</h2>
+      <p>
+        En WhatsApp puede responderte un asistente con inteligencia artificial. Puedes pedir hablar con una persona cuando quieras.
       </p>
 
-      <div class="pt-4 border-t border-sand-100 space-y-2">
-        <h2 class="font-heading text-lg font-semibold text-eden-950">Datos que recopilamos</h2>
-        <p>
-          Recopilamos únicamente los datos que nos proporcionas de forma voluntaria al consultar por una propiedad, solicitar una visita o encargar un inmueble: nombre, número de teléfono o WhatsApp, correo electrónico, preferencias de búsqueda (comuna, presupuesto, tipo de propiedad) y comentarios. También podemos registrar parámetros técnicos de campaña (como origen del anuncio) para medir el desempeño de nuestros avisos digitales.
-        </p>
-      </div>
+      <h2>Con quién los compartimos</h2>
+      <p>
+        Con los servicios que usamos para atenderte: WhatsApp, Google y las empresas que alojan esta página y nuestros sistemas. Algunos guardan los datos fuera de Chile. Si agendas una visita, también con quien te muestre la propiedad, cuando haga falta.
+      </p>
 
-      <div class="pt-4 border-t border-sand-100 space-y-2">
-        <h2 class="font-heading text-lg font-semibold text-eden-950">Finalidad del tratamiento</h2>
-        <p>
-          Tus datos se utilizan exclusivamente para responder consultas comerciales, enviarte fichas de propiedades acordes a tu búsqueda, coordinar visitas y gestionar el corretaje solicitado. <strong>Nunca vendemos ni cedemos tus datos a terceros con fines publicitarios ajenos a Eden Propiedades.</strong>
-        </p>
-      </div>
+      <h2>Cuánto tiempo los guardamos</h2>
+      <p>
+        Hasta 12 meses desde tu último contacto, salvo que firmemos un contrato. Después los borramos y solo conservamos el texto de las conversaciones de WhatsApp, sin los datos que te identifican.
+      </p>
 
-      <div class="pt-4 border-t border-sand-100 space-y-2">
-        <h2 class="font-heading text-lg font-semibold text-eden-950">Atención asistida por herramientas digitales</h2>
-        <p>
-          Para brindarte respuestas oportunas, {SITE.name} puede utilizar herramientas de atención automatizada en sus canales oficiales, siempre bajo supervisión de la corredora y con opción permanente de atención humana directa.
-        </p>
-      </div>
+      <h2>Tus derechos</h2>
+      <p>
+        Puedes pedirnos ver, corregir o borrar tus datos, o que dejemos de escribirte. Escríbenos a <a href={`mailto:${SITE.email}`}>{SITE.email}</a> o al WhatsApp <span class="whitespace-nowrap">{SITE.whatsappDisplay}</span>. Respondemos en un máximo de 30 días y sin costo, según la Ley N° 19.628.
+      </p>
 
-      <div class="pt-4 border-t border-sand-100 space-y-2">
-        <h2 class="font-heading text-lg font-semibold text-eden-950">Tus derechos</h2>
-        <p>
-          En cualquier momento puedes solicitar el acceso, actualización o eliminación definitiva de tus datos escribiendo a <a href={`mailto:${SITE.email}`} class="text-eden-900 font-medium underline">{SITE.email}</a> o vía WhatsApp al <strong class="tabular-nums">{SITE.whatsappDisplay}</strong>.
-        </p>
-      </div>
+      <h2>Datos en tu navegador</h2>
+      <p>
+        Esta página recuerda en tu navegador tus propiedades favoritas y el aviso por el que llegaste.
+        {measurementTools.length > 0
+          ? ` También usa cookies de ${measurementTools.join(' y ')} para saber qué avisos generan visitas y consultas.`
+          : ' No usa cookies de publicidad.'}
+      </p>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .policy > * + p { margin-top: 0.5rem; }
+  .policy > * + h2 { margin-top: 1.75rem; }
+  .policy h2 {
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-eden-950);
+  }
+  .policy a { text-decoration: underline; font-weight: 500; }
+</style>

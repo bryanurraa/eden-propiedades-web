@@ -10,6 +10,10 @@ const readPublicEnv = (key: string): string => {
   return String(fromMeta || fromProc || '').trim();
 };
 
+/** El agente recibe los formularios y los anota en la planilla de interesados. */
+export const FORM_API_URL =
+  readPublicEnv('PUBLIC_FORM_API_URL') || 'https://eden-agente-whatsapp-production.up.railway.app/api/web-form';
+
 export const ANALYTICS = {
   metaPixelId: readPublicEnv('PUBLIC_META_PIXEL_ID'),
   ga4Id: readPublicEnv('PUBLIC_GA4_ID'),

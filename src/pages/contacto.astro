@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import FormFooter from '../components/FormFooter.astro';
+import FormSender from '../components/FormSender.astro';
 import OfficeMap from '../components/OfficeMap.astro';
 import { OFFICE_MAPS_URL, SITE, buildWhatsAppUrl } from '../config/site';
 import { buildRealEstateAgentSchema } from '../lib/schema';
@@ -115,61 +117,19 @@ const agentSchema = buildRealEstateAgentSchema(siteOrigin, siteMedia.logo);
             <textarea id="ct-msg" name="mensaje" required rows="4" class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800"></textarea>
           </div>
 
-          <div id="contact-status" class="hidden rounded-sm p-3.5 text-sm"></div>
-
-          <div>
-            <button
-              type="submit"
-              class="w-full sm:w-auto bg-eden-900 hover:bg-eden-800 text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm cursor-pointer"
-            >
-              Enviar mensaje
-            </button>
-          </div>
+          <FormFooter label="Enviar mensaje" />
         </form>
       </div>
     </div>
   </section>
 
-  <script define:vars={{ waNumber: SITE.whatsappNumber }}>
-    const form = document.getElementById('contact-form');
-    const statusBox = document.getElementById('contact-status');
-
-    form?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(form).entries());
-      const attribution = window.EdenAnalytics ? window.EdenAnalytics.getAttribution() : {};
-      const eventId = window.EdenAnalytics ? window.EdenAnalytics.generateEventId('contact_lead') : '';
-
-      if (window.EdenAnalytics) {
-        window.EdenAnalytics.track(
-          'Lead',
-          {
-            content_category: 'contact_form',
-            content_name: data.tipoConsulta || 'Contacto',
-          },
-          eventId
-        );
-      }
-
-      try {
-        const res = await fetch('/api/lead', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...data, pageUrl: window.location.href, attribution, eventId }),
-        });
-        if (res.ok) {
-          statusBox.className = 'rounded-sm p-3.5 text-sm bg-eden-50 border border-eden-100 text-eden-950';
-          statusBox.textContent = 'Mensaje enviado. Nos pondremos en contacto contigo a la brevedad.';
-          form.reset();
-          return;
-        }
-      } catch {}
-
-      const tag = window.EdenAnalytics ? window.EdenAnalytics.formatCampaignTag() : '';
-      const msg = `Hola Eden Propiedades (${data.tipoConsulta || 'Contacto'}):\nNombre: ${data.nombre}\nTeléfono: ${data.telefono}\nMensaje: ${data.mensaje}${tag}`;
-      statusBox.className = 'rounded-sm p-3.5 text-sm bg-sand-100 border border-sand-200 text-ink-800';
-      statusBox.textContent = 'Te redirigimos a WhatsApp para atención inmediata.';
-      window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  <FormSender />
+  <script is:inline>
+    window.EdenForms.connect({
+      form: document.getElementById('contact-form'),
+      thanks: 'Recibimos tu mensaje. Te responderemos en nuestro horario de atención.',
+      toWhatsApp: (d) => `Hola Eden Propiedades (${d.tipoConsulta}):\nNombre: ${d.nombre}\nTeléfono: ${d.telefono}\nMensaje: ${d.mensaje}`,
+      toEvent: (d) => ({ content_category: 'contact_form', content_name: d.tipoConsulta }),
     });
   </script>
 </BaseLayout>

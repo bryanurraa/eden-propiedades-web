@@ -1,0 +1,31 @@
+---
+import { withBase } from '../config/site';
+
+interface Props {
+  label?: string;
+  isWide?: boolean;
+}
+const { label = 'Enviar', isWide = false } = Astro.props;
+---
+
+<!-- Las personas no ven este campo: solo lo llenan los robots, y asi se descartan -->
+<div class="absolute -left-[9999px]" aria-hidden="true">
+  <label>Deja este campo vacío <input type="text" name="sitioWeb" tabindex="-1" autocomplete="off" /></label>
+</div>
+
+<div data-form-status role="status" class="hidden"></div>
+
+<button
+  type="submit"
+  class:list={[
+    'w-full bg-eden-900 hover:bg-eden-800 disabled:opacity-70 disabled:cursor-wait text-white font-medium py-3 px-5 rounded-sm transition-colors text-sm cursor-pointer',
+    !isWide && 'sm:w-auto',
+  ]}
+>
+  {label}
+</button>
+
+<p class="text-xs text-ink-600 leading-relaxed">
+  Usaremos tus datos para responder tu consulta.
+  <a href={withBase('/privacidad')} class="underline">Política de privacidad</a>
+</p>

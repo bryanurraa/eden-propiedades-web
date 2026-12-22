@@ -1,5 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import FormFooter from '../../components/FormFooter.astro';
+import FormSender from '../../components/FormSender.astro';
 import PropertyCard from '../../components/PropertyCard.astro';
 import PropertyGallery from '../../components/PropertyGallery.astro';
 import { SITE, withBase } from '../../config/site';
@@ -377,14 +379,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
                 ></textarea>
               </div>
 
-              <div id="property-lead-status" class="hidden rounded-sm p-3 text-xs"></div>
-
-              <button
-                type="submit"
-                class="w-full bg-eden-900 hover:bg-eden-800 text-white font-medium py-2.5 px-4 rounded-sm transition-colors text-sm cursor-pointer"
-              >
-                Enviar
-              </button>
+              <FormFooter isWide />
             </form>
           </details>
         </div>
@@ -428,6 +423,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </div>
   </div>
 
+  <FormSender />
   <script
     define:vars={{
       propId: property.id,
@@ -437,7 +433,6 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       propSlug: property.slug,
       propPriceLabel: primaryPrice,
       propPriceClp: priceClpValue,
-      waNumber: SITE.whatsappNumber,
       siteUrl: SITE.url,
     }}
   >
@@ -473,68 +468,13 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       } catch {}
     });
 
-    // Formulario inline de la ficha -> /api/lead + evento Lead deduplicado + respaldo WhatsApp
-    const leadForm = document.getElementById('property-lead-form');
-    const leadStatus = document.getElementById('property-lead-status');
-    leadForm?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const fd = new FormData(leadForm);
-      const raw = Object.fromEntries(fd.entries());
-      const attribution = window.EdenAnalytics ? window.EdenAnalytics.getAttribution() : {};
-      const eventId = window.EdenAnalytics ? window.EdenAnalytics.generateEventId('lead') : '';
-
-      const payload = {
-        nombre: raw.nombre,
-        telefono: raw.telefono,
-        tipoConsulta: 'Consulta Propiedad',
-        propiedadId: propId,
-        propiedadTitulo: propTitle,
-        propiedadTipo: propType,
-        comuna: propComuna,
-        mensaje: raw.mensaje || `Solicita información o visita por ${propTitle}`,
-        pageUrl: window.location.href,
-        attribution,
-        eventId,
-      };
-
-      if (window.EdenAnalytics) {
-        window.EdenAnalytics.track(
-          'Lead',
-          {
-            content_ids: [propId],
-            content_type: 'home_listing',
-            content_name: propTitle,
-            city: propComuna,
-            value: propPriceClp || undefined,
-            currency: 'CLP',
-          },
-          eventId
-        );
-      }
-
-      try {
-        const res = await fetch('/api/lead', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          if (leadStatus) {
-            leadStatus.className = 'rounded-sm p-3 text-xs bg-eden-50 border border-eden-100 text-eden-950';
-            leadStatus.textContent = 'Recibimos tu solicitud. Te contactaremos a la brevedad para coordinar.';
-          }
-          leadForm.reset();
-          return;
-        }
-      } catch {}
-
-      const tag = window.EdenAnalytics ? window.EdenAnalytics.formatCampaignTag() : '';
-      const msg = `Hola Eden Propiedades, soy ${raw.nombre} (${raw.telefono}). Me interesa la propiedad: ${propTitle} (${propPriceLabel} · ${propComuna}) ${siteUrl}/propiedad/${propSlug}.${raw.mensaje ? ` Comentario: ${raw.mensaje}` : ''}${tag}`;
-      if (leadStatus) {
-        leadStatus.className = 'rounded-sm p-3 text-xs bg-sand-100 border border-sand-200 text-ink-800';
-        leadStatus.textContent = 'Abrimos WhatsApp con tu consulta preparada para atención directa.';
-      }
-      window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    window.EdenForms.connect({
+      form: document.getElementById('property-lead-form'),
+      extra: { tipoConsulta: 'Consulta Propiedad', propiedadId: propId, comuna: propComuna },
+      thanks: 'Recibimos tu consulta. Te contactaremos en nuestro horario de atención.',
+      toWhatsApp: (d) =>
+        `Hola Eden Propiedades, soy ${d.nombre} (${d.telefono}). Me interesa la propiedad: ${propTitle} (${propPriceLabel} · ${propComuna}) ${siteUrl}/propiedad/${propSlug}.${d.mensaje ? ` Comentario: ${d.mensaje}` : ''}`,
+      toEvent: () => ({ content_ids: [propId], content_type: 'home_listing', content_name: propTitle, city: propComuna, value: propPriceClp || undefined, currency: 'CLP' }),
     });
 
     // Calculadora referencial de dividendo
