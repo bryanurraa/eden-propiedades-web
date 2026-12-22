@@ -175,13 +175,9 @@ function mapRowsToProperties(
     const titulo = get(r, 'Titulo');
     if (!id || !titulo) continue;
 
-    const estadoRaw = get(r, 'Estado') || 'Disponible';
-    const estado = (['Disponible', 'Reservada', 'Vendida', 'Arrendada', 'Borrador'].includes(estadoRaw)
-      ? estadoRaw
-      : 'Disponible') as PropertyStatus;
-
-    // Solo mostramos en la web propiedades publicables (Disponible / Reservada)
-    if (estado === 'Borrador' || estado === 'Vendida' || estado === 'Arrendada') continue;
+    // Vendidas y arrendadas nunca se publican. Un estado mal escrito tampoco: ante la duda, no se muestra
+    const estado = (get(r, 'Estado') || 'Disponible') as PropertyStatus;
+    if (estado !== 'Disponible' && estado !== 'Reservada') continue;
 
     const opRaw = get(r, 'Operacion') || 'Venta';
     const operacion = (['Venta', 'Arriendo', 'Arriendo Temporada'].includes(opRaw)

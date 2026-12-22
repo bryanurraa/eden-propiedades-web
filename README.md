@@ -9,7 +9,7 @@ Sitio web moderno y publicable para **Eden Propiedades** (`eden-propiedades.cl`)
 - `src/config/site.ts`: **Archivo central de configuración** con los 20 supuestos (`S-01` a `S-20`: teléfonos, correo, dirección, redes, servicios). Al validar con la corredora, todo se ajusta aquí.
 - `src/lib/sheets.ts`: Conector oficial a **Google Sheets** (Service Account, API Key o CSV publicado). Descarta en servidor las columnas privadas (`Direccion_Exacta_Privada` y `Notas_Internas_NO_COMPARTIR`) para que **nunca** lleguen al navegador.
 - `src/lib/properties.ts`: Capa dual `DATA_SOURCE=seed` (39 propiedades migradas en `src/data/properties.seed.json`) o `DATA_SOURCE=google` (lectura en vivo desde Google Sheets + fotos R2).
-- `src/lib/uf.ts`: Conversor automático **UF ↔ CLP** conectado al valor oficial diario de `mindicador.cl` con respaldo seguro.
+- `src/lib/uf.ts`: Conversor automático **UF ↔ CLP** con el valor oficial del día que publica el SII (respaldo: `findic.cl`).
 - `public/_redirects`: **100 reglas de redirección 301** desde las antiguas URLs de WordPress (`/property/<slug>/`, `/status/venta/`, `/city/...`) hacia las nuevas rutas limpias.
 - `functions/api/lead.js`: Endpoint serverless nativo de **Cloudflare Pages Functions** que registra formularios (`/vende-o-arrienda` y `/contacto`) directo en la pestaña `Leads_Interesados` de Google Sheets y envía alerta opcional por Telegram.
 - `scripts/sync-drive-to-r2.mjs`: Sincronizador de carpetas de fotos desde **Google Drive → Cloudflare R2** (evita errores 403 por *hotlinking* directo de Drive).

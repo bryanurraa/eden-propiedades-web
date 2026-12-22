@@ -45,7 +45,9 @@ function readMediaManifest(): Record<string, string[]> {
 /**
  * Carga el inventario activo de propiedades:
  * - Si DATA_SOURCE=google y existen credenciales/URL en .env, lee directo desde Google Sheets.
- * - Si no (o ante error temporal), cae limpiamente al catalogo real migrado (`properties.seed.json`).
+ * - Si Google falla, la publicacion se detiene y sigue en linea la version anterior: el catalogo migrado
+ *   (`properties.seed.json`) tiene todo como disponible y haria reaparecer propiedades vendidas o arrendadas.
+ * - Sin DATA_SOURCE=google (pruebas en el computador) usa el catalogo migrado.
  */
 export async function getProperties(): Promise<Property[]> {
   if (cachedProperties) return cachedProperties;
@@ -68,16 +70,10 @@ export async function getProperties(): Promise<Property[]> {
   }
 
   if (source === 'google') {
-    try {
-      const fromSheets = await loadPropertiesFromGoogleSheets(manifest);
-      if (fromSheets && fromSheets.length > 0) {
-        cachedProperties = sanitizePropertiesList(fromSheets);
-        return cachedProperties;
-      }
-      console.warn('[Eden] DATA_SOURCE=google pero no hay credenciales o filas validas; usando seed migrado.');
-    } catch (err) {
-      console.warn('[Eden] Error leyendo Google Sheets, usando seed de respaldo:', err);
-    }
+    const fromSheets = await loadPropertiesFromGoogleSheets(manifest);
+    if (!fromSheets?.length) throw new Error('[Eden] DATA_SOURCE=google sin credenciales o sin propiedades publicables: no se publica.');
+    cachedProperties = sanitizePropertiesList(fromSheets);
+    return cachedProperties;
   }
 
   const r2PublicUrl = process.env.R2_PUBLIC_URL?.trim() || '';

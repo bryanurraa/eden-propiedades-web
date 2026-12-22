@@ -3,48 +3,47 @@ import type { PropertyCurrency, UfInfo } from './types';
 
 let cachedUf: UfInfo | null = null;
 
-/**
- * Obtiene el valor oficial de la UF del dia desde mindicador.cl
- * con respaldo seguro si el entorno de compilacion no tiene red.
- */
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+// Las mismas fuentes que usa el agente de WhatsApp: el SII publica la tabla oficial y findic.cl queda de respaldo
+const SOURCES: Array<{ url: (date: string) => string; read: (res: Response, date: string) => Promise<number> }> = [
+  {
+    url: (date) => `https://www.sii.cl/valores_y_fechas/uf/uf${date.slice(0, 4)}.htm`,
+    read: async (res, date) => {
+      const [, month, day] = date.split('-').map(Number);
+      const table = (await res.text()).split(`mes_${MONTHS[month - 1]}'`)[1]?.split("class='meses'")[0] || '';
+      const cell = table.match(new RegExp(`<strong>${day}</strong></th>\\s*<td[^>]*>\\s*([\\d.]+,\\d+)`));
+      return Number(cell?.[1].replace(/\./g, '').replace(',', '.'));
+    },
+  },
+  {
+    url: () => 'https://findic.cl/api/uf',
+    read: async (res, date) => {
+      const { serie } = (await res.json()) as { serie?: Array<{ fecha: string; valor: number }> };
+      return Number(serie?.find((s) => String(s.fecha).startsWith(date))?.valor);
+    },
+  },
+];
+
+/** UF del dia en Chile. Si ninguna fuente responde, usa el valor de respaldo sin fecha y avisa en el registro. */
 export async function getUfValue(): Promise<UfInfo> {
   if (cachedUf) return cachedUf;
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date());
 
-  const fallbackVal = Number(process.env.UF_FALLBACK_CLP) || SITE.defaultUfFallbackClp;
-  const today = new Date().toISOString().slice(0, 10);
-
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4500);
-    const res = await fetch('https://mindicador.cl/api/uf', {
-      signal: controller.signal,
-      headers: { Accept: 'application/json' },
-    });
-    clearTimeout(timeout);
-
-    if (res.ok) {
-      const json = (await res.json()) as {
-        serie?: Array<{ fecha: string; valor: number }>;
-      };
-      const latest = json.serie?.[0];
-      if (latest && Number.isFinite(latest.valor) && latest.valor > 30000) {
-        cachedUf = {
-          valor: latest.valor,
-          fecha: latest.fecha.slice(0, 10),
-          fuente: 'mindicador.cl',
-        };
-        return cachedUf;
-      }
+  for (const { url, read } of SOURCES) {
+    try {
+      const res = await fetch(url(today), { signal: AbortSignal.timeout(6000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const valor = await read(res, today);
+      if (!(valor > 30000 && valor < 100000)) throw new Error('valor inesperado');
+      cachedUf = { valor, fecha: today };
+      return cachedUf;
+    } catch (err) {
+      console.warn(`[Eden] UF no disponible en ${new URL(url(today)).host}: ${err instanceof Error ? err.message : err}`);
     }
-  } catch {
-    // Fallback silencioso si no hay salida a internet en build local
   }
 
-  cachedUf = {
-    valor: fallbackVal,
-    fecha: today,
-    fuente: 'fallback',
-  };
+  cachedUf = { valor: Number(process.env.UF_FALLBACK_CLP) || SITE.defaultUfFallbackClp, fecha: null };
   return cachedUf;
 }
 

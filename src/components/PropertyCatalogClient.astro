@@ -1,6 +1,7 @@
 ---
 import type { Property } from '../lib/types';
 import { SITE, withBase } from '../config/site';
+import { getOperationGroup, getTypeGroup } from '../lib/filters';
 import { stripAllDecorativeEmojis } from '../lib/formatDescription';
 import { getZoneForComuna } from '../lib/properties';
 import { formatPrimaryPrice } from '../lib/uf';
@@ -9,25 +10,23 @@ import PropertyCard from './PropertyCard.astro';
 interface Props {
   properties: Property[];
   ufValue: number;
-  initialOperation?: string;
-  initialComuna?: string;
-  initialTipo?: string;
-  initialZone?: string;
 }
 
-const {
-  properties,
-  ufValue,
-  initialOperation = '',
-  initialComuna = '',
-  initialTipo = '',
-  initialZone = '',
-} = Astro.props;
+const { properties, ufValue } = Astro.props;
 
-const comunas = Array.from(new Set(properties.map((p) => p.comuna))).sort((a, b) => a.localeCompare(b, 'es'));
-const tipos = Array.from(new Set(properties.map((p) => p.tipo))).sort((a, b) => a.localeCompare(b, 'es'));
-const ventaCount = properties.filter((p) => p.operacion === 'Venta').length;
-const arriendoCount = properties.filter((p) => p.operacion === 'Arriendo' || p.operacion === 'Arriendo Temporada').length;
+const unique = (values: string[]) => Array.from(new Set(values)).sort((a, b) => a.localeCompare(b, 'es'));
+const comunas = unique(properties.map((p) => p.comuna));
+const tipos = unique(properties.map((p) => getTypeGroup(p.tipo)));
+const hasBothOperations = unique(properties.map((p) => getOperationGroup(p.operacion))).length > 1;
+const dormOptions = [2, 3, 4].filter((n) => properties.some((p) => (p.dormitorios || 0) >= n));
+const operationPills = [
+  { value: '', label: 'Todas' },
+  { value: 'Venta', label: 'En venta' },
+  { value: 'Arriendo', label: 'En arriendo' },
+].map((pill) => ({
+  ...pill,
+  count: properties.filter((p) => !pill.value || getOperationGroup(p.operacion) === pill.value).length,
+}));
 
 const zoneLabels: Record<string, string> = {
   papudo: 'Papudo y Punta Puyai',
@@ -43,8 +42,9 @@ const searchIndex = properties.map((p) => ({
   detailUrl: withBase(`/propiedad/${p.slug}`),
   publicUrl: `${SITE.url}/propiedad/${p.slug}`,
   titulo: p.titulo,
-  operacion: p.operacion,
-  tipo: p.tipo,
+  operacion: getOperationGroup(p.operacion),
+  operacionLabel: p.operacion,
+  tipo: getTypeGroup(p.tipo),
   comuna: p.comuna,
   sector: p.sector,
   zona: getZoneForComuna(p.comuna),
@@ -62,36 +62,32 @@ const searchIndex = properties.map((p) => ({
     `${p.id} ${p.titulo} ${p.comuna} ${p.sector} ${p.tipo} ${p.operacion} ${p.modalidadLegal || ''} ${p.caracteristicas.join(' ')} ${p.descripcion}`
   ).toLowerCase(),
 }));
+
+const catalogData = JSON.stringify({ searchIndex, zoneLabels, waNumber: SITE.whatsappNumber }).replace(/</g, '\\u003c');
 ---
 
 <section class="space-y-6" data-catalog-root>
   <!-- Barra superior de operacion + vista Listado / Mapa + Favoritos -->
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <div class="inline-flex flex-wrap items-center border border-sand-200 rounded-md bg-white p-1" role="group" aria-label="Filtrar por operación">
-      <button
-        type="button"
-        data-op-pill=""
-        class="op-pill px-3.5 py-1.5 rounded-sm text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-eden-900 text-white"
-      >
-        Todas ({properties.length})
-      </button>
-      <button
-        type="button"
-        data-op-pill="Venta"
-        class="op-pill px-3.5 py-1.5 rounded-sm text-xs sm:text-sm font-medium transition-colors cursor-pointer text-ink-600 hover:text-eden-950"
-      >
-        Venta ({ventaCount})
-      </button>
-      <button
-        type="button"
-        data-op-pill="Arriendo"
-        class="op-pill px-3.5 py-1.5 rounded-sm text-xs sm:text-sm font-medium transition-colors cursor-pointer text-ink-600 hover:text-eden-950"
-      >
-        Arriendo y Temporada ({arriendoCount})
-      </button>
-    </div>
+    {hasBothOperations && (
+      <div class="inline-flex flex-wrap items-center border border-sand-200 rounded-md bg-white p-1" role="group" aria-label="Venta o arriendo">
+        {operationPills.map((pill) => (
+          <button
+            type="button"
+            data-op-pill={pill.value}
+            aria-pressed={pill.value === '' ? 'true' : 'false'}
+            class:list={[
+              'op-pill px-3.5 py-1.5 rounded-sm text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-default',
+              pill.value === '' ? 'bg-eden-900 text-white' : 'text-ink-600 hover:text-eden-950',
+            ]}
+          >
+            {pill.label} (<span data-op-count class="tabular-nums">{pill.count}</span>)
+          </button>
+        ))}
+      </div>
+    )}
 
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2 ml-auto">
       <div id="active-zone-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-sm bg-eden-50 border border-eden-100 text-xs font-medium text-eden-900">
         <span id="active-zone-text"></span>
         <button id="clear-zone-btn" type="button" class="text-eden-800 hover:text-eden-950 font-semibold cursor-pointer" aria-label="Quitar filtro de zona">×</button>
@@ -158,63 +154,47 @@ const searchIndex = properties.map((p) => ({
 
   <!-- Panel de filtros -->
   <div class="bg-white rounded-md border border-sand-200 p-4 sm:p-5 space-y-4">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-      <div class="lg:col-span-2">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex gap-3">
+      <div class="lg:flex-[2]">
         <label for="f-query" class="block text-xs font-medium text-ink-600 mb-1">Palabra clave o sector</label>
         <input
           id="f-query"
           type="search"
+          autocomplete="off"
           placeholder="Ej: Punta Puyai, piscina, vista al mar..."
           class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
         />
       </div>
 
-      <div>
-        <label for="f-operacion" class="block text-xs font-medium text-ink-600 mb-1">Operación (Venta / Arriendo)</label>
-        <select
-          id="f-operacion"
-          class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
-        >
-          <option value="">Todas</option>
-          <option value="Venta" selected={initialOperation === 'Venta'}>Venta</option>
-          <option value="Arriendo" selected={initialOperation === 'Arriendo'}>Arriendo / Temporada</option>
-        </select>
-      </div>
+      {comunas.length > 1 && (
+        <div class="lg:flex-1">
+          <label for="f-comuna" class="block text-xs font-medium text-ink-600 mb-1">Comuna</label>
+          <select id="f-comuna" autocomplete="off" class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800">
+            <option value="">Todas</option>
+            {comunas.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </div>
+      )}
 
-      <div>
-        <label for="f-comuna" class="block text-xs font-medium text-ink-600 mb-1">Comuna</label>
-        <select
-          id="f-comuna"
-          class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
-        >
-          <option value="">Todas</option>
-          {comunas.map((c) => <option value={c} selected={initialComuna === c}>{c}</option>)}
-        </select>
-      </div>
+      {tipos.length > 1 && (
+        <div class="lg:flex-1">
+          <label for="f-tipo" class="block text-xs font-medium text-ink-600 mb-1">Tipo de propiedad</label>
+          <select id="f-tipo" autocomplete="off" class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800">
+            <option value="">Todos</option>
+            {tipos.map((t) => <option value={t}>{t}</option>)}
+          </select>
+        </div>
+      )}
 
-      <div>
-        <label for="f-tipo" class="block text-xs font-medium text-ink-600 mb-1">Tipo de propiedad</label>
-        <select
-          id="f-tipo"
-          class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
-        >
-          <option value="">Todos</option>
-          {tipos.map((t) => <option value={t} selected={initialTipo === t}>{t}</option>)}
-        </select>
-      </div>
-
-      <div>
-        <label for="f-dorm" class="block text-xs font-medium text-ink-600 mb-1">Dormitorios</label>
-        <select
-          id="f-dorm"
-          class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800"
-        >
-          <option value="0">Cualquiera</option>
-          <option value="2">2 o más</option>
-          <option value="3">3 o más</option>
-          <option value="4">4 o más</option>
-        </select>
-      </div>
+      {dormOptions.length > 0 && (
+        <div class="lg:flex-1">
+          <label for="f-dorm" class="block text-xs font-medium text-ink-600 mb-1">Dormitorios</label>
+          <select id="f-dorm" autocomplete="off" class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-sm focus:outline-none focus:border-eden-800">
+            <option value="">Cualquiera</option>
+            {dormOptions.map((n) => <option value={n}>{n} o más</option>)}
+          </select>
+        </div>
+      )}
     </div>
 
     <!-- Rango de precio y orden -->
@@ -223,6 +203,7 @@ const searchIndex = properties.map((p) => ({
         <label for="f-currency" class="block text-xs font-medium text-ink-600 mb-1">Moneda</label>
         <select
           id="f-currency"
+          autocomplete="off"
           class="w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3 py-2 text-xs font-medium focus:outline-none focus:border-eden-800"
         >
           <option value="UF">UF</option>
@@ -234,6 +215,7 @@ const searchIndex = properties.map((p) => ({
         <label for="f-min" class="block text-xs font-medium text-ink-600 mb-1">Precio mínimo</label>
         <input
           id="f-min"
+          autocomplete="off"
           type="number"
           min="0"
           placeholder="Ej: 1500"
@@ -245,6 +227,7 @@ const searchIndex = properties.map((p) => ({
         <label for="f-max" class="block text-xs font-medium text-ink-600 mb-1">Precio máximo</label>
         <input
           id="f-max"
+          autocomplete="off"
           type="number"
           min="0"
           placeholder="Ej: 7000"
@@ -261,6 +244,7 @@ const searchIndex = properties.map((p) => ({
           <label for="f-sort" class="text-xs font-medium text-ink-600">Ordenar:</label>
           <select
             id="f-sort"
+            autocomplete="off"
             class="rounded-sm border border-sand-200 bg-sand-50/60 px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:border-eden-800"
           >
             <option value="recientes">Más recientes</option>
@@ -300,10 +284,13 @@ const searchIndex = properties.map((p) => ({
 
   <!-- Estado vacio -->
   <div id="catalog-empty" class="hidden text-center py-16 bg-white rounded-md border border-sand-200 px-6">
-    <p class="font-heading text-lg font-semibold text-eden-950">No encontramos propiedades con esos criterios</p>
-    <p class="text-sm text-ink-600 mt-1.5 max-w-md mx-auto">
-      Prueba ampliando tu búsqueda o escríbenos por WhatsApp para revisar opciones fuera de catálogo.
-    </p>
+    <p id="empty-title" class="font-heading text-lg font-semibold text-eden-950">No encontramos propiedades con esos criterios</p>
+    <p id="empty-hint" class="text-sm text-ink-600 mt-1.5 max-w-md mx-auto"></p>
+    <button
+      id="empty-relax"
+      type="button"
+      class="hidden mt-5 mr-2 items-center px-5 py-2.5 rounded-sm border border-sand-300 bg-white text-ink-800 text-sm font-medium hover:border-eden-800 cursor-pointer"
+    ></button>
     <button
       id="empty-reset"
       type="button"
@@ -314,90 +301,107 @@ const searchIndex = properties.map((p) => ({
   </div>
 </section>
 
-<script define:vars={{ searchIndex, initialOperation, initialComuna, initialTipo, initialZone, zoneLabels, waNumber: SITE.whatsappNumber }}>
-  const elQuery = document.getElementById('f-query');
-  const elOp = document.getElementById('f-operacion');
-  const elComuna = document.getElementById('f-comuna');
-  const elTipo = document.getElementById('f-tipo');
-  const elDorm = document.getElementById('f-dorm');
-  const elCurr = document.getElementById('f-currency');
-  const elMin = document.getElementById('f-min');
-  const elMax = document.getElementById('f-max');
-  const elSort = document.getElementById('f-sort');
-  const elCount = document.getElementById('catalog-count');
-  const elGrid = document.getElementById('catalog-grid');
-  const elEmpty = document.getElementById('catalog-empty');
-  const zoneBadge = document.getElementById('active-zone-badge');
-  const zoneText = document.getElementById('active-zone-text');
-  const opPills = Array.from(document.querySelectorAll('.op-pill'));
+<script type="application/json" id="catalog-data" set:html={catalogData} />
 
-  const favBtn = document.getElementById('fav-filter-btn');
-  const favCountEl = document.getElementById('catalog-fav-count');
-  const favBar = document.getElementById('fav-inquiry-bar');
-  const favWaBtn = document.getElementById('fav-wa-all-btn');
-  const viewListBtn = document.getElementById('view-list-btn');
-  const viewMapBtn = document.getElementById('view-map-btn');
-  const mapWrap = document.getElementById('catalog-map-wrap');
+<script>
+  import { getOperationGroup, getTypeGroup, matchesFilters, syncSelect, type FilterState } from '../lib/filters';
 
-  let activeZone = initialZone || '';
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
+  const eden = window as any;
+  const { searchIndex, zoneLabels, waNumber } = JSON.parse($('catalog-data')?.textContent || '{}');
+
+  const elQuery = $<HTMLInputElement>('f-query');
+  const elComuna = $<HTMLSelectElement>('f-comuna');
+  const elTipo = $<HTMLSelectElement>('f-tipo');
+  const elDorm = $<HTMLSelectElement>('f-dorm');
+  const elCurr = $<HTMLSelectElement>('f-currency');
+  const elMin = $<HTMLInputElement>('f-min');
+  const elMax = $<HTMLInputElement>('f-max');
+  const elSort = $<HTMLSelectElement>('f-sort');
+  const elCount = $('catalog-count');
+  const elGrid = $('catalog-grid');
+  const elEmpty = $('catalog-empty');
+  const emptyRelax = $('empty-relax');
+  const zoneBadge = $('active-zone-badge');
+  const zoneText = $('active-zone-text');
+  const opPills = Array.from(document.querySelectorAll<HTMLButtonElement>('.op-pill'));
+
+  const favBtn = $('fav-filter-btn');
+  const favCountEl = $('catalog-fav-count');
+  const favBar = $('fav-inquiry-bar');
+  const favWaBtn = $('fav-wa-all-btn');
+  const viewListBtn = $('view-list-btn');
+  const viewMapBtn = $('view-map-btn');
+  const mapWrap = $('catalog-map-wrap');
+
+  let operacion = '';
+  let activeZone = '';
   let onlyFavorites = false;
   let viewMode = 'list';
   let lastMatched = searchIndex;
-  let leafletMap = null;
-  let leafletMarkers = null;
-  let leafletPromise = null;
-  let searchTrackTimer = null;
+  let relax: (() => void) | null = null;
+  let leafletMap: any = null;
+  let leafletMarkers: any = null;
+  let leafletPromise: Promise<any> | null = null;
+  let urlTimer: ReturnType<typeof setTimeout> | undefined;
+  let searchTrackTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const cardNodes = new Map();
-  elGrid?.querySelectorAll('[data-prop-id]').forEach((node) => {
-    cardNodes.set(node.getAttribute('data-prop-id'), node);
+  const cardNodes = new Map<string, Element>();
+  // Solo la tarjeta completa: el boton "Consultar" de adentro lleva el mismo data-prop-id
+  elGrid?.querySelectorAll(':scope > [data-prop-id]').forEach((node) => {
+    cardNodes.set(node.getAttribute('data-prop-id') || '', node);
   });
 
-  // Leer parametros URL (?comuna=&zona=&tipo=&op=&q=&favoritos=1)
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('q') && elQuery) elQuery.value = params.get('q');
-  if (params.get('op') && elOp) {
-    const rawOp = params.get('op');
-    elOp.value = rawOp.toLowerCase().startsWith('arriendo') ? 'Arriendo' : rawOp;
-  } else if (initialOperation && elOp) {
-    elOp.value = initialOperation;
-  }
-  if (params.get('comuna') && elComuna) elComuna.value = params.get('comuna');
-  else if (initialComuna && elComuna) elComuna.value = initialComuna;
-
-  if (params.get('zona')) activeZone = params.get('zona');
-  if (params.get('tipo') && elTipo) elTipo.value = params.get('tipo');
-  else if (initialTipo && elTipo) elTipo.value = initialTipo;
-
-  if (params.get('dorm') && elDorm) elDorm.value = params.get('dorm');
-  if (params.get('favoritos') === '1') onlyFavorites = true;
-
-  function getFavSet() {
-    const arr = window.EdenFavorites ? window.EdenFavorites.getAll() : [];
-    return new Set(arr);
+  function setSelect(select: HTMLSelectElement | null, value: string) {
+    if (select) select.value = Array.from(select.options).some((o) => o.value === value) ? value : '';
   }
 
-  function syncToolbarUI(matchedList) {
-    const currentOp = elOp?.value || '';
-    opPills.forEach((btn) => {
-      const val = btn.getAttribute('data-op-pill') || '';
-      const active = val === currentOp;
-      btn.classList.toggle('bg-eden-900', active);
-      btn.classList.toggle('text-white', active);
-      btn.classList.toggle('text-ink-600', !active);
-    });
+  // Los filtros viven en la direccion: al volver desde una ficha o compartir el enlace se conservan
+  function readUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const op = params.get('op') || '';
+    const tipo = params.get('tipo') || '';
+    operacion = op && opPills.length > 0 ? getOperationGroup(op) : '';
+    activeZone = zoneLabels[params.get('zona') || ''] ? params.get('zona') || '' : '';
+    onlyFavorites = params.get('favoritos') === '1';
+    setSelect(elComuna, params.get('comuna') || '');
+    setSelect(elTipo, tipo && getTypeGroup(tipo));
+    setSelect(elDorm, params.get('dorm') || '');
+    if (elQuery) elQuery.value = params.get('q') || '';
+    if (elCurr) elCurr.value = params.get('moneda') === 'CLP' ? 'CLP' : 'UF';
+    if (elMin) elMin.value = params.get('min') || '';
+    if (elMax) elMax.value = params.get('max') || '';
+  }
 
-    if (activeZone && zoneLabels[activeZone]) {
-      zoneBadge?.classList.remove('hidden');
-      zoneBadge?.classList.add('inline-flex');
-      if (zoneText) zoneText.textContent = `Zona: ${zoneLabels[activeZone]}`;
-    } else {
-      zoneBadge?.classList.add('hidden');
-      zoneBadge?.classList.remove('inline-flex');
-    }
+  function writeUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const hasPrice = Boolean(elMin?.value || elMax?.value);
+    const values: Record<string, string> = {
+      op: operacion,
+      comuna: elComuna?.value || '',
+      tipo: elTipo?.value || '',
+      zona: activeZone,
+      dorm: elDorm?.value || '',
+      q: (elQuery?.value || '').trim(),
+      moneda: hasPrice && elCurr?.value === 'CLP' ? 'CLP' : '',
+      min: elMin?.value || '',
+      max: elMax?.value || '',
+      favoritos: onlyFavorites ? '1' : '',
+    };
+    for (const [key, value] of Object.entries(values)) value ? params.set(key, value) : params.delete(key);
+    const query = params.toString();
+    history.replaceState(history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+  }
 
-    const favs = getFavSet();
-    if (favCountEl) favCountEl.textContent = String(favs.size);
+  const getFavSet = (): Set<string> => new Set(eden.EdenFavorites ? eden.EdenFavorites.getAll() : []);
+
+  function syncToolbarUI(matchedList: any[]) {
+    const showZone = Boolean(activeZone);
+    zoneBadge?.classList.toggle('hidden', !showZone);
+    zoneBadge?.classList.toggle('inline-flex', showZone);
+    if (zoneText) zoneText.textContent = showZone ? `Zona: ${zoneLabels[activeZone]}` : '';
+
+    if (favCountEl) favCountEl.textContent = String(getFavSet().size);
     favBtn?.classList.toggle('bg-eden-900', onlyFavorites);
     favBtn?.classList.toggle('text-white', onlyFavorites);
     favBtn?.classList.toggle('border-eden-900', onlyFavorites);
@@ -416,8 +420,8 @@ const searchIndex = properties.map((p) => ({
     }
   }
 
-  function loadLeaflet() {
-    if (window.L) return Promise.resolve(window.L);
+  function loadLeaflet(): Promise<any> {
+    if (eden.L) return Promise.resolve(eden.L);
     if (leafletPromise) return leafletPromise;
     leafletPromise = new Promise((resolve, reject) => {
       const link = document.createElement('link');
@@ -427,17 +431,17 @@ const searchIndex = properties.map((p) => ({
 
       const script = document.createElement('script');
       script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-      script.onload = () => resolve(window.L);
+      script.onload = () => resolve(eden.L);
       script.onerror = reject;
       document.body.appendChild(script);
     });
     return leafletPromise;
   }
 
-  async function renderMap(items) {
+  async function renderMap(items: any[]) {
     if (viewMode !== 'map') return;
     const L = await loadLeaflet();
-    const mapEl = document.getElementById('catalog-map');
+    const mapEl = $('catalog-map');
     if (!mapEl || !L) return;
 
     if (!leafletMap) {
@@ -449,7 +453,7 @@ const searchIndex = properties.map((p) => ({
     }
 
     leafletMarkers.clearLayers();
-    const bounds = [];
+    const bounds: Array<[number, number]> = [];
 
     items.forEach((item) => {
       if (item.lat === null || item.lng === null) return;
@@ -464,7 +468,7 @@ const searchIndex = properties.map((p) => ({
       const popupHtml = `
         <div style="width:220px;font-family:Inter,sans-serif;">
           <img src="${item.cover}" alt="" style="width:100%;height:115px;object-fit:cover;border-radius:3px;margin-bottom:8px;" />
-          <div style="font-size:11px;color:#6d7470;">${item.comuna} · ${item.operacion}</div>
+          <div style="font-size:11px;color:#6d7470;">${item.comuna} · ${item.operacionLabel}</div>
           <div style="font-size:13px;font-weight:600;color:#161917;margin:2px 0 4px;">${item.titulo}</div>
           <div style="font-size:14px;font-weight:700;color:#0f2820;margin-bottom:8px;">${item.priceLabel}</div>
           <a href="${item.detailUrl}" style="display:inline-block;padding:6px 10px;background:#153c30;color:#fff;text-decoration:none;border-radius:3px;font-size:11px;font-weight:500;">Ver propiedad</a>
@@ -482,7 +486,7 @@ const searchIndex = properties.map((p) => ({
     }, 60);
   }
 
-  function setViewMode(mode) {
+  function setViewMode(mode: 'list' | 'map') {
     viewMode = mode;
     const isMap = mode === 'map';
     mapWrap?.classList.toggle('hidden', !isMap);
@@ -500,45 +504,99 @@ const searchIndex = properties.map((p) => ({
   }
 
   function updatePricePlaceholders() {
-    const c = elCurr?.value || 'UF';
-    if (elMin) elMin.placeholder = c === 'UF' ? 'Ej: 1500' : 'Ej: 40000000';
-    if (elMax) elMax.placeholder = c === 'UF' ? 'Ej: 7000' : 'Ej: 90000000';
+    const inUf = elCurr?.value !== 'CLP';
+    if (elMin) elMin.placeholder = inUf ? 'Ej: 1500' : 'Ej: 40000000';
+    if (elMax) elMax.placeholder = inUf ? 'Ej: 7000' : 'Ej: 90000000';
   }
 
-  function applyFilters(fromUser) {
-    const q = (elQuery?.value || '').trim().toLowerCase();
-    const op = elOp?.value || '';
-    const comuna = elComuna?.value || '';
-    const tipo = elTipo?.value || '';
-    const dorm = Number(elDorm?.value || 0);
-    const curr = elCurr?.value || 'UF';
-    const minP = elMin?.value ? Number(elMin.value) : null;
-    const maxP = elMax?.value ? Number(elMax.value) : null;
-    const sort = elSort?.value || 'recientes';
-    const favSet = onlyFavorites ? getFavSet() : null;
+  interface SearchOptions {
+    /** Filtro que se ignora, para saber que habria al cambiarlo */
+    skip?: keyof FilterState | 'dorm';
+    ignorePrice?: boolean;
+    ignoreText?: boolean;
+  }
 
-    const matched = searchIndex.filter((item) => {
-      if (favSet && !favSet.has(item.id)) return false;
-      if (op) {
-        if (op === 'Arriendo') {
-          if (item.operacion !== 'Arriendo' && item.operacion !== 'Arriendo Temporada') return false;
-        } else if (item.operacion !== op) {
-          return false;
-        }
-      }
-      if (comuna && item.comuna !== comuna) return false;
-      if (!comuna && activeZone && item.zona !== activeZone) return false;
-      if (tipo && item.tipo !== tipo) return false;
-      if (dorm > 0 && item.dormitorios < dorm) return false;
+  function search({ skip, ignorePrice, ignoreText }: SearchOptions = {}): any[] {
+    const state: FilterState = { operacion, comuna: elComuna?.value || '', tipo: elTipo?.value || '' };
+    const text = ignoreText ? '' : (elQuery?.value || '').trim().toLowerCase();
+    const dorm = skip === 'dorm' ? 0 : Number(elDorm?.value || 0);
+    const priceKey = elCurr?.value === 'CLP' ? 'precioClpEq' : 'precioUfEq';
+    const min = !ignorePrice && elMin?.value ? Number(elMin.value) : -Infinity;
+    const max = !ignorePrice && elMax?.value ? Number(elMax.value) : Infinity;
+    const favs = onlyFavorites ? getFavSet() : null;
 
-      const priceToCheck = curr === 'UF' ? item.precioUfEq : item.precioClpEq;
-      if (minP !== null && Number.isFinite(minP) && priceToCheck < minP) return false;
-      if (maxP !== null && Number.isFinite(maxP) && priceToCheck > maxP) return false;
+    return searchIndex.filter(
+      (item: any) =>
+        (!favs || favs.has(item.id)) &&
+        matchesFilters(item, state, skip === 'dorm' ? undefined : skip) &&
+        (!activeZone || item.zona === activeZone) &&
+        item.dormitorios >= dorm &&
+        item[priceKey] >= min &&
+        item[priceKey] <= max &&
+        (!text || item.searchText.includes(text))
+    );
+  }
 
-      if (q && !item.searchText.includes(q)) return false;
-      return true;
+  /** Cada filtro muestra cuantas propiedades quedan segun lo elegido en los demas y apaga lo que no tiene ninguna. */
+  function syncFilterOptions() {
+    const byComuna = search({ skip: 'comuna' });
+    syncSelect(elComuna, (value) => byComuna.filter((i) => i.comuna === value).length);
+    const byTipo = search({ skip: 'tipo' });
+    syncSelect(elTipo, (value) => byTipo.filter((i) => i.tipo === value).length);
+    const byDorm = search({ skip: 'dorm' });
+    syncSelect(elDorm, (value) => byDorm.filter((i) => i.dormitorios >= Number(value)).length);
+
+    const byOperation = search({ skip: 'operacion' });
+    opPills.forEach((pill) => {
+      const value = pill.dataset.opPill || '';
+      const active = value === operacion;
+      const count = byOperation.filter((i) => !value || i.operacion === value).length;
+      pill.classList.toggle('bg-eden-900', active);
+      pill.classList.toggle('text-white', active);
+      pill.classList.toggle('text-ink-600', !active);
+      pill.setAttribute('aria-pressed', String(active));
+      pill.disabled = count === 0 && !active && value !== '';
+      const countEl = pill.querySelector('[data-op-count]');
+      if (countEl) countEl.textContent = String(count);
     });
+  }
 
+  /** Sin resultados solo se llega por precio, palabra o guardadas: se dice cual fue y se ofrece quitarlo. */
+  function explainEmpty() {
+    const say = (title: string, hint: string, button = '', action: (() => void) | null = null) => {
+      const titleEl = $('empty-title');
+      const hintEl = $('empty-hint');
+      if (titleEl) titleEl.textContent = title;
+      if (hintEl) hintEl.textContent = hint;
+      relax = action;
+      if (emptyRelax) emptyRelax.textContent = button;
+      emptyRelax?.classList.toggle('hidden', !action);
+      emptyRelax?.classList.toggle('inline-flex', Boolean(action));
+    };
+    const plural = (n: number) => (n === 1 ? 'hay 1 propiedad' : `hay ${n} propiedades`);
+    const text = (elQuery?.value || '').trim();
+    const withoutPrice = elMin?.value || elMax?.value ? search({ ignorePrice: true }).length : 0;
+    const withoutText = text ? search({ ignoreText: true }).length : 0;
+
+    if (onlyFavorites && getFavSet().size === 0) {
+      say('Todavía no guardas propiedades', 'Toca el corazón de una propiedad para guardarla aquí.');
+    } else if (withoutPrice) {
+      say('No hay propiedades en ese rango de precio', `Sin el límite de precio ${plural(withoutPrice)}.`, 'Quitar el precio', () => {
+        if (elMin) elMin.value = '';
+        if (elMax) elMax.value = '';
+      });
+    } else if (withoutText) {
+      say(`No encontramos “${text}”`, `Sin esa palabra ${plural(withoutText)}.`, 'Quitar la palabra', () => {
+        if (elQuery) elQuery.value = '';
+      });
+    } else {
+      say('No encontramos propiedades con esos criterios', 'Prueba con menos filtros o escríbenos por WhatsApp y te ayudamos a buscar.');
+    }
+  }
+
+  function applyFilters(fromUser: boolean) {
+    const matched = search();
+    const sort = elSort?.value || 'recientes';
     matched.sort((a, b) => {
       if (sort === 'precio-asc') return (a.precioClpEq || Infinity) - (b.precioClpEq || Infinity);
       if (sort === 'precio-desc') return (b.precioClpEq || 0) - (a.precioClpEq || 0);
@@ -547,6 +605,7 @@ const searchIndex = properties.map((p) => ({
     });
 
     lastMatched = matched;
+    syncFilterOptions();
     syncToolbarUI(matched);
 
     const matchedIds = new Set(matched.map((m) => m.id));
@@ -560,18 +619,23 @@ const searchIndex = properties.map((p) => ({
 
     if (elCount) elCount.textContent = String(matched.length);
     elEmpty?.classList.toggle('hidden', matched.length > 0);
+    if (matched.length === 0) explainEmpty();
     if (viewMode === 'list') {
       elGrid?.classList.toggle('hidden', matched.length === 0);
     } else {
       renderMap(matched);
     }
 
-    if (fromUser && window.EdenAnalytics) {
+    if (!fromUser) return;
+    // Con una pausa breve: los navegadores limitan cuantas veces se puede cambiar la direccion
+    clearTimeout(urlTimer);
+    urlTimer = setTimeout(writeUrl, 200);
+    if (eden.EdenAnalytics) {
       clearTimeout(searchTrackTimer);
       searchTrackTimer = setTimeout(() => {
-        const searchSummary = [op, comuna, tipo, q].filter(Boolean).join(' | ');
+        const searchSummary = [operacion, elComuna?.value, elTipo?.value, (elQuery?.value || '').trim()].filter(Boolean).join(' | ');
         if (searchSummary) {
-          window.EdenAnalytics.track('Search', {
+          eden.EdenAnalytics.track('Search', {
             search_string: searchSummary,
             content_category: 'real_estate_catalog',
           });
@@ -581,65 +645,58 @@ const searchIndex = properties.map((p) => ({
   }
 
   function resetFilters() {
-    activeZone = initialZone || '';
+    operacion = '';
+    activeZone = '';
     onlyFavorites = false;
-    if (elQuery) elQuery.value = '';
-    if (elOp) elOp.value = initialOperation || '';
-    if (elComuna) elComuna.value = initialComuna || '';
-    if (elTipo) elTipo.value = initialTipo || '';
-    if (elDorm) elDorm.value = '0';
-    if (elMin) elMin.value = '';
-    if (elMax) elMax.value = '';
+    [elQuery, elComuna, elTipo, elDorm, elMin, elMax].forEach((el) => {
+      if (el) el.value = '';
+    });
     if (elSort) elSort.value = 'recientes';
-    applyFilters(false);
+    applyFilters(true);
   }
 
-  opPills.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (elOp) elOp.value = btn.getAttribute('data-op-pill') || '';
+  opPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      operacion = pill.dataset.opPill || '';
       applyFilters(true);
     });
   });
 
-  elComuna?.addEventListener('change', () => {
-    if (elComuna.value) activeZone = '';
-    applyFilters(true);
-  });
-
-  document.getElementById('clear-zone-btn')?.addEventListener('click', () => {
+  $('clear-zone-btn')?.addEventListener('click', () => {
     activeZone = '';
     applyFilters(true);
   });
 
   favBtn?.addEventListener('click', () => {
     onlyFavorites = !onlyFavorites;
-    applyFilters(false);
+    applyFilters(true);
   });
 
-  document.getElementById('fav-exit-btn')?.addEventListener('click', () => {
+  $('fav-exit-btn')?.addEventListener('click', () => {
     onlyFavorites = false;
-    applyFilters(false);
+    applyFilters(true);
   });
 
-  window.addEventListener('eden:favorites-changed', () => {
-    applyFilters(false);
-  });
+  window.addEventListener('eden:favorites-changed', () => applyFilters(false));
 
   viewListBtn?.addEventListener('click', () => setViewMode('list'));
   viewMapBtn?.addEventListener('click', () => setViewMode('map'));
 
+  [elQuery, elMin, elMax].forEach((el) => el?.addEventListener('input', () => applyFilters(true)));
+  [elComuna, elTipo, elDorm, elSort].forEach((el) => el?.addEventListener('change', () => applyFilters(true)));
   elCurr?.addEventListener('change', () => {
     updatePricePlaceholders();
     applyFilters(true);
   });
 
-  [elQuery, elOp, elTipo, elDorm, elMin, elMax, elSort].forEach((el) => {
-    el?.addEventListener('input', () => applyFilters(true));
-    el?.addEventListener('change', () => applyFilters(true));
+  $('f-reset')?.addEventListener('click', resetFilters);
+  $('empty-reset')?.addEventListener('click', resetFilters);
+  emptyRelax?.addEventListener('click', () => {
+    relax?.();
+    applyFilters(true);
   });
-  document.getElementById('f-reset')?.addEventListener('click', resetFilters);
-  document.getElementById('empty-reset')?.addEventListener('click', resetFilters);
 
+  readUrl();
   updatePricePlaceholders();
   applyFilters(false);
 </script>

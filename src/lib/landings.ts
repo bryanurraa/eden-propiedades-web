@@ -1,3 +1,4 @@
+import { isLandType } from './filters';
 import type { Property } from './types';
 
 export interface LocalLandingConfig {
@@ -16,8 +17,6 @@ export interface LocalLandingConfig {
   nearbyTitle?: string;
   faqs: Array<{ question: string; answer: string }>;
 }
-
-const isLandType = (tipo: string) => /parcela|terreno|sitio|loteo|campo|proyecto/i.test(tipo);
 
 export const LOCAL_LANDINGS: Record<string, LocalLandingConfig> = {
   'propiedades-en-papudo': {

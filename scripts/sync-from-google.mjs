@@ -397,8 +397,8 @@ async function main() {
   const token = await getGoogleAccessToken();
   const rows = await fetchSheetRows(token);
   if (!rows || rows.length < 2) {
-    console.warn('[sync-from-google] No se obtuvieron filas de Google Sheets; manteniendo seed de respaldo.');
-    return;
+    // Se detiene la publicacion y sigue en linea la version anterior: el respaldo mostraria propiedades ya vendidas
+    throw new Error('Google Sheets no devolvio propiedades.');
   }
 
   const { manifest, siteMedia } = await syncDriveMedia(token);

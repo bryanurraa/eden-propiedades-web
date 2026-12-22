@@ -52,6 +52,6 @@ export interface Property {
 
 export interface UfInfo {
   valor: number;
-  fecha: string;
-  fuente: 'mindicador.cl' | 'fallback';
+  /** null = valor de respaldo: no presentarlo como la UF de hoy */
+  fecha: string | null;
 }

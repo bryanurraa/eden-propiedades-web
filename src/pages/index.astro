@@ -2,7 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PropertyCard from '../components/PropertyCard.astro';
 import { SITE, buildWhatsAppUrl, withBase } from '../config/site';
-import { getComunasSummary, getProperties, getUniqueTypes, getZonesSummary } from '../lib/properties';
+import { getOperationGroup, getTypeGroup } from '../lib/filters';
+import { getComunasSummary, getProperties, getZonesSummary } from '../lib/properties';
 import { buildRealEstateAgentSchema } from '../lib/schema';
 import { getSiteMedia } from '../lib/siteMedia';
 import { formatNumberCL, getUfValue } from '../lib/uf';
@@ -11,7 +12,12 @@ const [properties, uf] = await Promise.all([getProperties(), getUfValue()]);
 const siteMedia = getSiteMedia();
 const comunas = getComunasSummary(properties);
 const zones = getZonesSummary(properties);
-const tipos = getUniqueTypes(properties);
+const searchItems = properties.map((p) => ({
+  operacion: getOperationGroup(p.operacion),
+  comuna: p.comuna,
+  tipo: getTypeGroup(p.tipo),
+}));
+const tipos = Array.from(new Set(searchItems.map((i) => i.tipo))).sort((a, b) => a.localeCompare(b, 'es'));
 
 const featured = [...properties]
   .sort((a, b) => Number(b.destacada) - Number(a.destacada) || b.fechaPublicacion.localeCompare(a.fechaPublicacion))
@@ -88,32 +94,34 @@ const agentSchema = buildRealEstateAgentSchema(siteOrigin, siteMedia.logo);
 
       <!-- Buscador principal horizontal -->
       <form
+        id="hero-search"
+        data-items={JSON.stringify(searchItems)}
         action={withBase('/propiedades')}
         method="get"
         class="mt-10 bg-white text-ink-950 rounded-md p-4 sm:p-5 shadow-xl border border-sand-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3"
       >
         <div class="lg:col-span-3">
-          <label for="hero-op" class="block text-xs font-medium text-ink-600 mb-1">Operación (Venta / Arriendo)</label>
-          <select id="hero-op" name="op" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-eden-800">
-            <option value="">Todas (Venta y Arriendo)</option>
-            <option value="Venta">Venta</option>
-            <option value="Arriendo">Arriendo y Temporada</option>
+          <label for="hero-op" class="block text-xs font-medium text-ink-600 mb-1">Comprar o arrendar</label>
+          <select id="hero-op" name="op" autocomplete="off" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-eden-800">
+            <option value="">Todas</option>
+            <option value="Venta">En venta</option>
+            <option value="Arriendo">En arriendo</option>
           </select>
         </div>
 
         <div class="lg:col-span-3">
           <label for="hero-comuna" class="block text-xs font-medium text-ink-600 mb-1">Comuna</label>
-          <select id="hero-comuna" name="comuna" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-eden-800">
-            <option value="">Todas ({comunas.length} comunas)</option>
+          <select id="hero-comuna" name="comuna" autocomplete="off" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-eden-800">
+            <option value="">Todas</option>
             {comunas.map((c) => (
-              <option value={c.comuna}>{c.comuna} ({c.count})</option>
+              <option value={c.comuna}>{c.comuna}</option>
             ))}
           </select>
         </div>
 
         <div class="lg:col-span-2">
           <label for="hero-tipo" class="block text-xs font-medium text-ink-600 mb-1">Tipo</label>
-          <select id="hero-tipo" name="tipo" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-eden-800">
+          <select id="hero-tipo" name="tipo" autocomplete="off" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-eden-800">
             <option value="">Todos</option>
             {tipos.map((t) => <option value={t}>{t}</option>)}
           </select>
@@ -157,7 +165,7 @@ const agentSchema = buildRealEstateAgentSchema(siteOrigin, siteMedia.logo);
       <div class="mt-10 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-10 gap-y-3 text-xs sm:text-sm text-sand-100/80 tabular-nums">
         <span><strong class="text-white font-semibold">{properties.length}</strong> propiedades vigentes</span>
         <span><strong class="text-white font-semibold">{comunas.length}</strong> comunas en cartera</span>
-        <span>UF referencial del día: <strong class="text-white font-semibold">${formatNumberCL(uf.valor, 2)}</strong></span>
+        <span>{uf.fecha ? `UF al ${uf.fecha.split('-').reverse().join('-')}` : 'UF referencial'}: <strong class="text-white font-semibold">${formatNumberCL(uf.valor, 2)}</strong></span>
       </div>
     </div>
   </section>
@@ -318,3 +326,29 @@ const agentSchema = buildRealEstateAgentSchema(siteOrigin, siteMedia.logo);
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  import { matchesFilters, syncSelect, type FilterItem, type FilterState } from '../lib/filters';
+
+  const form = document.getElementById('hero-search') as HTMLFormElement | null;
+  const items: FilterItem[] = JSON.parse(form?.dataset.items || '[]');
+  const selects = { operacion: 'hero-op', comuna: 'hero-comuna', tipo: 'hero-tipo' };
+  const entries = Object.entries(selects).map(([key, id]) => [key, document.getElementById(id)] as [keyof FilterState, HTMLSelectElement]);
+
+  function sync() {
+    const state = Object.fromEntries(entries.map(([key, el]) => [key, el.value])) as unknown as FilterState;
+    for (const [key, el] of entries) {
+      const available = items.filter((item) => matchesFilters(item, state, key));
+      syncSelect(el, (value) => available.filter((item) => item[key] === value).length);
+    }
+  }
+
+  if (form) {
+    form.addEventListener('change', sync);
+    // La direccion queda limpia: solo viaja lo que se eligio
+    form.addEventListener('formdata', (event) => {
+      for (const [key, value] of Array.from(event.formData.entries())) if (!value) event.formData.delete(key);
+    });
+    sync();
+  }
+</script>
