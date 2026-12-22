@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PropertyCard from '../components/PropertyCard.astro';
 import { SITE, buildWhatsAppUrl, withBase } from '../config/site';
 import { getOperationGroup, getTypeGroup } from '../lib/filters';
-import { getComunasSummary, getProperties, getZonesSummary } from '../lib/properties';
+import { getComunasSummary, getProperties, getZoneForComuna, getZonesSummary } from '../lib/properties';
 import { buildRealEstateAgentSchema } from '../lib/schema';
 import { getSiteMedia } from '../lib/siteMedia';
 import { formatNumberCL, getUfValue } from '../lib/uf';
@@ -16,54 +16,21 @@ const searchItems = properties.map((p) => ({
   operacion: getOperationGroup(p.operacion),
   comuna: p.comuna,
   tipo: getTypeGroup(p.tipo),
+  zona: getZoneForComuna(p.comuna),
 }));
 const tipos = Array.from(new Set(searchItems.map((i) => i.tipo))).sort((a, b) => a.localeCompare(b, 'es'));
 
-const featured = [...properties]
-  .sort((a, b) => Number(b.destacada) - Number(a.destacada) || b.fechaPublicacion.localeCompare(a.fechaPublicacion))
-  .slice(0, 6);
+// Tres destacadas y de tipos distintos: la mas reciente de cada uno
+const ranked = [...properties].sort(
+  (a, b) => Number(b.destacada) - Number(a.destacada) || b.fechaPublicacion.localeCompare(a.fechaPublicacion)
+);
+const firstOfEachType = tipos.map((tipo) => ranked.find((p) => getTypeGroup(p.tipo) === tipo)!);
+const featured = [...new Set([...firstOfEachType, ...ranked])].slice(0, 3);
 
-const quickLinks = [
-  { label: 'Propiedades en Papudo', href: withBase('/propiedades-en-papudo') },
-  { label: 'Casas en Papudo', href: withBase('/casas-en-papudo') },
-  { label: 'Departamentos en Papudo', href: withBase('/departamentos-en-papudo') },
-  { label: 'Parcelas y terrenos', href: withBase('/parcelas-y-terrenos') },
-  { label: 'Los Molles', href: withBase('/propiedades-en-los-molles') },
-  { label: 'La Ligua', href: withBase('/propiedades-en-la-ligua') },
-];
-
-const zoneHrefMap: Record<string, string> = {
-  papudo: withBase('/propiedades-en-papudo'),
-  petorca: withBase('/propiedades-en-los-molles'),
-};
-
-const sectorGuides = [
-  {
-    name: 'Papudo Centro y Playa Chica',
-    summary:
-      'Barrio consolidado y caminable con acceso directo a la bahía, comercio local, restaurantes y colegios. Alta demanda tanto para vivienda permanente como para segunda residencia familiar.',
-    href: withBase('/casas-en-papudo'),
-    cta: 'Ver casas en Papudo',
-  },
-  {
-    name: 'Punta Puyai y Borde Costero',
-    summary:
-      'Condominios con acceso controlado, vista despejada al mar y salida rápida hacia Ruta E-30-F y Zapallar. Uno de los sectores con mejor liquidez para departamentos de descanso e inversión.',
-    href: withBase('/departamentos-en-papudo'),
-    cta: 'Ver departamentos en Papudo',
-  },
-  {
-    name: 'Los Molles, Pichicuy y La Ligua',
-    summary:
-      'Alternativa de mayor superficie, parcelas con vista al mar y terrenos residenciales a pocos minutos de Papudo. Ideal para proyectos familiares, loteos y compradores que buscan amplitud.',
-    href: withBase('/parcelas-y-terrenos'),
-    cta: 'Ver parcelas y terrenos',
-  },
-];
-
-const waPublish = buildWhatsAppUrl('Hola Eden Propiedades, tengo una propiedad y me gustaría conversar para publicarla con ustedes.');
+const waHome = buildWhatsAppUrl('Hola María José, vengo desde la página web y me gustaría hacer una consulta.');
 const siteOrigin = (Astro.site?.toString() || SITE.url).replace(/\/$/, '');
 const agentSchema = buildRealEstateAgentSchema(siteOrigin, siteMedia.logo);
+const selectClass = 'w-full rounded-sm border border-sand-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-eden-800';
 ---
 
 <BaseLayout
@@ -71,280 +38,212 @@ const agentSchema = buildRealEstateAgentSchema(siteOrigin, siteMedia.logo);
   description="Casas, departamentos, parcelas y terrenos en venta y arriendo en Papudo, Punta Puyai, Los Molles, La Ligua y todo Chile. Asesoría inmobiliaria presencial con Eden Propiedades."
   jsonLd={agentSchema}
 >
-  <!-- HERO ARQUITECTONICO CON BUSCADOR INTEGRADO -->
-  <section class="relative bg-eden-950 text-white overflow-hidden">
-    <img
-      src={withBase(siteMedia.hero)}
-      alt="Vista costera de Papudo, Región de Valparaíso"
-      class="absolute inset-0 w-full h-full object-cover opacity-55"
-      loading="eager"
-      fetchpriority="high"
-    />
-    <div class="absolute inset-0 bg-gradient-to-b from-eden-950/70 via-eden-950/55 to-eden-950/88"></div>
+  <!-- FILTROS Y ZONAS: lo elegido arriba actualiza las zonas de abajo -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
+    <h1 class="font-heading text-[28px] sm:text-4xl font-semibold leading-tight text-eden-950 text-balance">
+      Propiedades en Papudo, la costa norte y todo Chile
+    </h1>
 
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-20 pb-20 sm:pt-28 sm:pb-24">
-      <div class="max-w-3xl">
-        <h1 class="font-heading text-4xl sm:text-5xl lg:text-[54px] font-semibold leading-[1.08] text-white">
-          Propiedades en Papudo, la costa norte y todo Chile
-        </h1>
-        <p class="mt-5 text-base sm:text-lg text-sand-100/90 max-w-2xl leading-relaxed font-normal">
-          {SITE.tagline}. Corretaje presencial en compra, venta y arriendo de casas, departamentos, parcelas y proyectos con acompañamiento directo en terreno.
-        </p>
-      </div>
-
-      <!-- Buscador principal horizontal -->
-      <form
-        id="hero-search"
-        data-items={JSON.stringify(searchItems)}
-        action={withBase('/propiedades')}
-        method="get"
-        class="mt-10 bg-white text-ink-950 rounded-md p-4 sm:p-5 shadow-xl border border-sand-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3"
-      >
-        <div class="lg:col-span-3">
-          <label for="hero-op" class="block text-xs font-medium text-ink-600 mb-1">Comprar o arrendar</label>
-          <select id="hero-op" name="op" autocomplete="off" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-eden-800">
-            <option value="">Todas</option>
-            <option value="Venta">En venta</option>
-            <option value="Arriendo">En arriendo</option>
-          </select>
-        </div>
-
-        <div class="lg:col-span-3">
-          <label for="hero-comuna" class="block text-xs font-medium text-ink-600 mb-1">Comuna</label>
-          <select id="hero-comuna" name="comuna" autocomplete="off" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-eden-800">
-            <option value="">Todas</option>
-            {comunas.map((c) => (
-              <option value={c.comuna}>{c.comuna}</option>
-            ))}
-          </select>
-        </div>
-
-        <div class="lg:col-span-2">
-          <label for="hero-tipo" class="block text-xs font-medium text-ink-600 mb-1">Tipo</label>
-          <select id="hero-tipo" name="tipo" autocomplete="off" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-medium focus:outline-none focus:border-eden-800">
-            <option value="">Todos</option>
-            {tipos.map((t) => <option value={t}>{t}</option>)}
-          </select>
-        </div>
-
-        <div class="lg:col-span-2">
-          <label for="hero-q" class="block text-xs font-medium text-ink-600 mb-1">Sector o atributo</label>
-          <input
-            id="hero-q"
-            name="q"
-            type="text"
-            placeholder="Punta Puyai, piscina..."
-            class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm focus:outline-none focus:border-eden-800"
-          />
-        </div>
-
-        <div class="lg:col-span-2 flex items-end">
-          <button
-            type="submit"
-            class="w-full bg-eden-900 hover:bg-eden-800 text-white font-medium py-2.5 px-5 rounded-sm transition-colors text-sm cursor-pointer"
-          >
-            Buscar
-          </button>
-        </div>
-      </form>
-
-      <!-- Accesos directos limpios a landings locales -->
-      <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-sand-100/85">
-        <span class="text-sand-100/60">Explorar directo:</span>
-        {quickLinks.map((link) => (
-          <a
-            href={link.href}
-            class="underline underline-offset-4 decoration-white/30 hover:decoration-white hover:text-white transition-colors"
-          >
-            {link.label}
-          </a>
-        ))}
-      </div>
-
-      <!-- Datos de mercado sobrios -->
-      <div class="mt-10 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-10 gap-y-3 text-xs sm:text-sm text-sand-100/80 tabular-nums">
-        <span><strong class="text-white font-semibold">{properties.length}</strong> propiedades vigentes</span>
-        <span><strong class="text-white font-semibold">{comunas.length}</strong> comunas en cartera</span>
-        <span>{uf.fecha ? `UF al ${uf.fecha.split('-').reverse().join('-')}` : 'UF referencial'}: <strong class="text-white font-semibold">${formatNumberCL(uf.valor, 2)}</strong></span>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROPIEDADES DESTACADAS -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-sand-200 mb-8">
+    <form
+      id="home-search"
+      data-items={JSON.stringify(searchItems)}
+      action={withBase('/propiedades')}
+      method="get"
+      class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 items-end"
+    >
       <div>
-        <h2 class="font-heading text-2xl sm:text-3xl font-semibold text-eden-950">Propiedades destacadas</h2>
-        <p class="mt-1.5 text-sm text-ink-600">Selección actualizada de casas, departamentos y terrenos disponibles en nuestra cartera.</p>
+        <label for="home-op" class="block text-xs font-medium text-ink-600 mb-1">Comprar o arrendar</label>
+        <select id="home-op" name="op" autocomplete="off" class={selectClass}>
+          <option value="">Todas</option>
+          <option value="Venta">En venta</option>
+          <option value="Arriendo">En arriendo</option>
+        </select>
       </div>
-      <a href={withBase('/propiedades')} class="text-sm font-medium text-eden-900 link-editorial shrink-0">
-        Ver catálogo completo ({properties.length})
-      </a>
+
+      <div>
+        <label for="home-tipo" class="block text-xs font-medium text-ink-600 mb-1">Tipo</label>
+        <select id="home-tipo" name="tipo" autocomplete="off" class={selectClass}>
+          <option value="">Todos</option>
+          {tipos.map((t) => <option value={t}>{t}</option>)}
+        </select>
+      </div>
+
+      <div class="col-span-2 md:col-span-1">
+        <label for="home-comuna" class="block text-xs font-medium text-ink-600 mb-1">Comuna</label>
+        <select id="home-comuna" name="comuna" autocomplete="off" class={selectClass}>
+          <option value="">Todas</option>
+          {comunas.map((c) => <option value={c.comuna}>{c.comuna}</option>)}
+        </select>
+      </div>
+
+      <button
+        id="home-submit"
+        type="submit"
+        class="col-span-2 md:col-span-1 w-full bg-eden-900 hover:bg-eden-800 text-white font-medium py-2.5 px-3 rounded-sm transition-colors text-sm whitespace-nowrap cursor-pointer tabular-nums"
+      >
+        Ver {properties.length} propiedades
+      </button>
+    </form>
+
+    <div class="mt-7 mb-3 flex items-baseline justify-between gap-4">
+      <h2 class="font-heading text-lg font-semibold text-eden-950">Explora por zona</h2>
+      <button id="home-clear" type="button" hidden class="text-sm font-medium text-eden-900 link-editorial cursor-pointer">
+        Quitar filtros
+      </button>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {featured.map((p, idx) => <PropertyCard property={p} ufValue={uf.valor} eager={idx < 3} />)}
-    </div>
-  </section>
-
-  <!-- EXPLORAR POR ZONA -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 sm:pt-24">
-    <div class="pb-6 border-b border-sand-200 mb-8">
-      <h2 class="font-heading text-2xl sm:text-3xl font-semibold text-eden-950">Explora por zona</h2>
-      <p class="mt-1.5 text-sm text-ink-600">Operación presencial en el litoral de Petorca y gestión activa en Región de Valparaíso y RM.</p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-6 gap-5">
+    <div id="home-zones" class="grid grid-cols-2 lg:grid-cols-4 lg:grid-rows-2 gap-3">
       {zones.map((zone, idx) => (
         <a
-          href={zoneHrefMap[zone.id] || withBase(`/propiedades?zona=${encodeURIComponent(zone.id)}`)}
+          href={withBase(`/propiedades?zona=${zone.id}`)}
+          data-zone={zone.id}
           class:list={[
-            'group relative h-60 rounded-md overflow-hidden bg-eden-950 border border-sand-200',
-            idx < 2 ? 'md:col-span-3' : 'md:col-span-2',
+            'group relative overflow-hidden rounded-md bg-eden-950 transition-opacity aria-disabled:opacity-40 aria-disabled:pointer-events-none',
+            idx === 0 ? 'col-span-2 lg:row-span-2 h-56 sm:h-72 lg:h-auto' : 'h-40 sm:h-48 lg:h-[205px]',
           ]}
         >
           <img
-            src={withBase(zone.cover || SITE.heroImagePath)}
-            alt={`Propiedades en ${zone.label}`}
-            loading="lazy"
-            class="w-full h-full object-cover opacity-85 group-hover:scale-[1.03] transition-transform duration-500"
+            src={withBase((idx === 0 && !siteMedia.zonas[zone.id] && siteMedia.hero) || zone.cover)}
+            alt=""
+            loading="eager"
+            fetchpriority={idx === 0 ? 'high' : undefined}
+            class="absolute inset-0 w-full h-full object-cover scale-[1.02] group-hover:scale-[1.05] transition-transform duration-500"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-eden-950/90 via-eden-950/25 to-transparent"></div>
-          <div class="absolute bottom-5 left-5 right-5">
-            <p class="text-xs text-sand-100/80 tabular-nums">
-              {zone.count} {zone.count === 1 ? 'propiedad disponible' : 'propiedades disponibles'}
+          <div class="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+          <div class="absolute bottom-0 inset-x-0 p-3.5 sm:p-4 text-white">
+            <h3 class:list={['font-heading font-semibold leading-snug', idx === 0 ? 'text-xl sm:text-2xl' : 'text-[15px] sm:text-lg']}>{zone.label}</h3>
+            <p class="text-xs sm:text-sm text-white/90 mt-0.5">
+              <span data-zone-count class="tabular-nums">{zone.count} {zone.count === 1 ? 'propiedad' : 'propiedades'}</span>
+              <span data-zone-places class:list={['hidden', idx > 0 && 'sm:block text-xs']}>{zone.places}</span>
             </p>
-            <h3 class="font-heading text-xl font-semibold text-white mt-0.5">{zone.label}</h3>
-            <p class="text-xs text-sand-100/85 mt-1">{zone.subtitle}</p>
           </div>
         </a>
       ))}
     </div>
   </section>
 
-  <!-- GUIA LOCAL DE SECTORES (AUTORIDAD LOCAL + SEO) -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 sm:pt-24">
-    <div class="bg-white border border-sand-200 rounded-md p-8 sm:p-12">
-      <div class="max-w-2xl mb-10">
-        <h2 class="font-heading text-2xl sm:text-3xl font-semibold text-eden-950">
-          Conocimiento en terreno en Papudo y la Costa Norte
-        </h2>
-        <p class="mt-2 text-sm sm:text-base text-ink-600 leading-relaxed">
-          Con oficina física en Ruta E-30-F km 7, acompañamos a familias e inversionistas que buscan comprar, arrendar o proyectar en el litoral norte de la Región de Valparaíso.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-sand-200">
-        {sectorGuides.map((sec, idx) => (
-          <div class:list={[idx === 0 ? 'pb-6 md:pb-0 md:pr-8' : idx === 1 ? 'py-6 md:py-0 md:px-8' : 'pt-6 md:pt-0 md:pl-8', 'flex flex-col']}>
-            <h3 class="font-heading text-lg font-semibold text-eden-950">{sec.name}</h3>
-            <p class="mt-2.5 text-sm text-ink-600 leading-relaxed flex-1">{sec.summary}</p>
-            <div class="mt-5">
-              <a href={sec.href} class="text-sm font-medium text-eden-900 link-editorial">
-                {sec.cta}
-              </a>
-            </div>
-          </div>
-        ))}
-      </div>
+  <!-- POCAS DESTACADAS -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 mb-5">
+      <h2 class="font-heading text-2xl font-semibold text-eden-950">Propiedades destacadas</h2>
+      <a href={withBase('/propiedades')} class="text-sm font-medium text-eden-900 link-editorial">
+        Ver las {properties.length}
+      </a>
     </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {featured.map((p, idx) => (
+        <div class:list={[idx === 2 && 'sm:hidden lg:block']}>
+          <PropertyCard property={p} ufValue={uf.valor} />
+        </div>
+      ))}
+    </div>
+
+    <p class="mt-4 text-xs text-ink-500 tabular-nums">
+      {uf.fecha ? `Conversión con la UF al ${uf.fecha.split('-').reverse().join('-')}` : 'Conversión con una UF referencial'}: ${formatNumberCL(uf.valor, 2)}
+    </p>
   </section>
 
-  <!-- SERVICIOS INMOBILIARIOS (LAYOUT EDITORIAL 40/60 SIN NUMEROS NI CAJITAS) -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 sm:pt-24">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-      <div class="lg:col-span-5 space-y-5">
-        <h2 class="font-heading text-2xl sm:text-3xl font-semibold text-eden-950">
-          Gestión inmobiliaria integral
-        </h2>
-        <p class="text-sm sm:text-base text-ink-600 leading-relaxed">
-          Trabajamos cada propiedad con dedicación directa: evaluación comercial realista, difusión enfocada en compradores calificados, coordinación ordenada de visitas y respaldo legal hasta el cierre.
+  <!-- QUIEN ATIENDE -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center">
+      <div class="overflow-hidden rounded-md aspect-[3/2] bg-sand-100">
+        <img
+          src={withBase(siteMedia.nosotros)}
+          alt="Playa de Papudo vista desde un edificio frente al mar"
+          loading="lazy"
+          class="w-full h-full object-cover scale-[1.02]"
+        />
+      </div>
+      <div>
+        <h2 class="font-heading text-2xl sm:text-3xl font-semibold text-eden-950">Te atiende María José Verdugo</h2>
+        <p class="mt-3 text-base text-ink-800 leading-relaxed">
+          Corredora de propiedades con oficina en Papudo. Responde tus dudas, te acompaña a visitar y sigue contigo hasta la firma.
         </p>
-        <div class="overflow-hidden rounded-md border border-sand-200 bg-sand-100 aspect-[4/3]">
-          <img
-            src={withBase(siteMedia.nosotros)}
-            alt="Costa de Papudo, área principal de operación de Eden Propiedades"
-            loading="lazy"
-            class="w-full h-full object-cover"
-          />
-        </div>
-        <div class="pt-1">
-          <a href={withBase('/servicios')} class="text-sm font-medium text-eden-900 link-editorial">
-            Ver detalle de todos los servicios
+        <p class="mt-4 text-sm text-ink-600 leading-relaxed">
+          {SITE.address.replace(', Región de Valparaíso, Chile', '')}<br />
+          {SITE.hours}
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a
+            href={waHome}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track-wa="home-atencion"
+            data-wa-utm="true"
+            class="px-5 py-3 rounded-sm bg-eden-900 hover:bg-eden-800 text-white font-medium text-sm transition-colors"
+          >
+            Escríbele por WhatsApp
           </a>
+          <a href={withBase('/servicios')} class="text-sm font-medium text-eden-900 link-editorial">Ver servicios</a>
         </div>
       </div>
-
-      <div class="lg:col-span-7 border-t border-sand-200 divide-y divide-sand-200">
-        {SITE.services.map((srv) => (
-          <div class="py-6 flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
-            <div class="max-w-xl">
-              <h3 class="font-heading text-lg font-semibold text-eden-950">{srv.title}</h3>
-              <p class="mt-1.5 text-sm text-ink-600 leading-relaxed">{srv.short}</p>
-            </div>
-            <a
-              href={withBase(`/servicios#${srv.id}`)}
-              class="text-xs font-medium text-eden-900 link-editorial shrink-0"
-            >
-              Más información
-            </a>
-          </div>
-        ))}
-      </div>
     </div>
-  </section>
 
-  <!-- CAPTACION PROPIETARIOS -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 sm:pt-24">
-    <div class="rounded-md bg-eden-950 text-white p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-      <div class="max-w-2xl">
-        <h2 class="font-heading text-2xl sm:text-3xl font-semibold text-white">
-          ¿Quieres vender o arrendar tu propiedad?
-        </h2>
-        <p class="mt-3 text-eden-100/80 text-sm sm:text-base leading-relaxed">
-          Evaluamos tu inmueble según comparables reales del sector, preparamos su presentación comercial y filtramos a cada interesado antes de coordinar visitas en Papudo, La Ligua, Los Molles y todo Chile.
-        </p>
+    <div class="mt-14 sm:mt-20 pt-8 border-t border-sand-300 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+      <div>
+        <h2 class="font-heading text-xl sm:text-2xl font-semibold text-eden-950">¿Quieres vender o arrendar tu propiedad?</h2>
+        <p class="mt-1.5 text-sm text-ink-600">Cuéntanos dónde está y cómo es, y te ayudamos a definir el precio.</p>
       </div>
-      <div class="flex flex-wrap gap-3 shrink-0">
-        <a
-          href={withBase('/vende-o-arrienda')}
-          class="px-5 py-3 rounded-sm bg-white text-eden-950 font-medium text-sm hover:bg-sand-100 transition-colors"
-        >
-          Evaluar mi propiedad
-        </a>
-        <a
-          href={waPublish}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-track-wa="home-captacion"
-          data-wa-utm="true"
-          class="px-5 py-3 rounded-sm border border-white/30 text-white font-medium text-sm hover:bg-white/10 transition-colors"
-        >
-          Hablar por WhatsApp
-        </a>
-      </div>
+      <a
+        href={withBase('/vende-o-arrienda')}
+        class="self-start sm:self-auto shrink-0 px-5 py-3 rounded-sm border border-eden-900 text-eden-900 hover:bg-eden-900 hover:text-white font-medium text-sm transition-colors"
+      >
+        Publicar mi propiedad
+      </a>
     </div>
   </section>
 </BaseLayout>
 
 <script>
-  import { matchesFilters, syncSelect, type FilterItem, type FilterState } from '../lib/filters';
+  import { listPlaces, matchesFilters, syncSelect, type FilterItem, type FilterState } from '../lib/filters';
 
-  const form = document.getElementById('hero-search') as HTMLFormElement | null;
-  const items: FilterItem[] = JSON.parse(form?.dataset.items || '[]');
-  const selects = { operacion: 'hero-op', comuna: 'hero-comuna', tipo: 'hero-tipo' };
-  const entries = Object.entries(selects).map(([key, id]) => [key, document.getElementById(id)] as [keyof FilterState, HTMLSelectElement]);
-
-  function sync() {
-    const state = Object.fromEntries(entries.map(([key, el]) => [key, el.value])) as unknown as FilterState;
-    for (const [key, el] of entries) {
-      const available = items.filter((item) => matchesFilters(item, state, key));
-      syncSelect(el, (value) => available.filter((item) => item[key] === value).length);
-    }
-  }
-
+  const form = document.getElementById('home-search') as HTMLFormElement | null;
   if (form) {
+    const items: Array<FilterItem & { zona: string }> = JSON.parse(form.dataset.items || '[]');
+    const submit = document.getElementById('home-submit')!;
+    const clear = document.getElementById('home-clear')!;
+    const zones = Array.from(document.querySelectorAll<HTMLAnchorElement>('#home-zones [data-zone]'));
+    const entries = Object.entries({ operacion: 'home-op', comuna: 'home-comuna', tipo: 'home-tipo' }).map(
+      ([key, id]) => [key, document.getElementById(id)] as [keyof FilterState, HTMLSelectElement]
+    );
+    const label = (n: number) => `${n} ${n === 1 ? 'propiedad' : 'propiedades'}`;
+
+    const sync = () => {
+      const state = Object.fromEntries(entries.map(([key, el]) => [key, el.value])) as unknown as FilterState;
+      for (const [key, el] of entries) {
+        const available = items.filter((item) => matchesFilters(item, state, key));
+        syncSelect(el, (value) => available.filter((item) => item[key] === value).length);
+      }
+
+      const chosen = entries.filter(([, el]) => el.value);
+      const matching = items.filter((item) => matchesFilters(item, state));
+      submit.textContent = `Ver ${label(matching.length)}`;
+      clear.hidden = !chosen.length;
+
+      for (const zone of zones) {
+        const inZone = matching.filter((item) => item.zona === zone.dataset.zone);
+        const params = new URLSearchParams(chosen.map(([, el]) => [el.name, el.value]));
+        if (!state.comuna) params.set('zona', zone.dataset.zone!);
+        zone.dataset.href ??= zone.pathname;
+        zone.querySelector('[data-zone-count]')!.textContent = inZone.length ? label(inZone.length) : 'Sin propiedades';
+        zone.querySelector('[data-zone-places]')!.textContent = listPlaces(inZone.map((item) => item.comuna));
+        if (inZone.length) {
+          zone.href = `${zone.dataset.href}?${params}`;
+          zone.removeAttribute('aria-disabled');
+        } else {
+          zone.removeAttribute('href');
+          zone.setAttribute('aria-disabled', 'true');
+        }
+      }
+    };
+
     form.addEventListener('change', sync);
+    clear.addEventListener('click', () => {
+      for (const [, el] of entries) el.value = '';
+      sync();
+      entries[0][1].focus();
+    });
     // La direccion queda limpia: solo viaja lo que se eligio
     form.addEventListener('formdata', (event) => {
       for (const [key, value] of Array.from(event.formData.entries())) if (!value) event.formData.delete(key);

@@ -48,3 +48,10 @@ export function syncSelect(select: HTMLSelectElement | null, countFor: (value: s
     option.disabled = count === 0 && !option.selected;
   }
 }
+
+/** "Buin, Quinta Normal y San Miguel": comunas sin repetir, primero las que tienen mas propiedades. */
+export function listPlaces(comunas: string[]): string {
+  const count = (name: string) => comunas.filter((c) => c === name).length;
+  const names = [...new Set(comunas)].sort((a, b) => count(b) - count(a) || a.localeCompare(b, 'es'));
+  return new Intl.ListFormat('es', { type: 'conjunction' }).format(names);
+}
