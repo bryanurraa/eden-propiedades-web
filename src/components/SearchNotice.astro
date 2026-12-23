@@ -1,0 +1,56 @@
+---
+import FormFooter from './FormFooter.astro';
+import FormSender from './FormSender.astro';
+
+interface Props {
+  /** Lo que se esta mirando sin elegir filtros: "Casas en Papudo". Al filtrar, el catalogo lo reemplaza por la busqueda. */
+  topic?: string;
+  comuna?: string;
+  tipo?: string;
+}
+const { topic = '', comuna = '', tipo = '' } = Astro.props;
+const fieldClass = 'w-full rounded-sm border border-sand-200 bg-sand-50/60 px-3.5 py-2.5 text-sm focus:outline-none focus:border-eden-800';
+---
+
+<!-- Para quien no encontro lo que busca: queda anotado en la planilla de interesados con su busqueda -->
+<div id="search-notice" class="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-5 bg-white border border-sand-200 rounded-md p-6 sm:p-8">
+  <div class="lg:col-span-4">
+    <h2 class="font-heading text-xl font-semibold text-eden-950">¿No encuentras lo que buscas?</h2>
+    <p class="mt-2 text-sm text-ink-600 leading-relaxed">Déjanos tus datos y te avisamos cuando llegue una propiedad así.</p>
+  </div>
+
+  <form id="notice-form" autocomplete="off" class="lg:col-span-8 space-y-4">
+    <input type="hidden" name="operacion" />
+    <input type="hidden" name="propiedadTipo" value={tipo} />
+    <input type="hidden" name="comuna" value={comuna} />
+    <input type="hidden" name="presupuesto" />
+
+    <div>
+      <label for="sn-msg" class="block text-xs font-medium text-ink-600 mb-1">Qué buscas *</label>
+      <textarea id="sn-msg" name="mensaje" required rows="2" maxlength="400" placeholder="Ej: casa de 3 dormitorios en Papudo, con vista al mar" class={fieldClass} set:text={topic} />
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="sn-nombre" class="block text-xs font-medium text-ink-600 mb-1">Nombre *</label>
+        <input id="sn-nombre" name="nombre" required type="text" autocomplete="name" class={fieldClass} />
+      </div>
+      <div>
+        <label for="sn-tel" class="block text-xs font-medium text-ink-600 mb-1">WhatsApp o teléfono *</label>
+        <input id="sn-tel" name="telefono" required type="tel" autocomplete="tel" placeholder="+56 9 ..." class={fieldClass} />
+      </div>
+    </div>
+
+    <FormFooter label="Avísame" purpose="avisarte" />
+  </form>
+</div>
+
+<FormSender />
+<script is:inline>
+  window.EdenForms.connect({
+    form: document.getElementById('notice-form'),
+    extra: { tipoConsulta: 'Avísame' },
+    thanks: 'Listo, anotamos tu búsqueda y te avisaremos.',
+    toWhatsApp: (d) => `Hola Eden Propiedades, soy ${d.nombre} (${d.telefono}). ¿Me avisan si llega una propiedad así? ${d.mensaje}`,
+    toEvent: () => ({ content_category: 'search_notice', content_name: 'Avísame' }),
+  });
+</script>

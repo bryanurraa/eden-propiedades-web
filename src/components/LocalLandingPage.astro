@@ -3,7 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from './PageHeader.astro';
 import PropertyCard from './PropertyCard.astro';
 import PropertyCatalogClient from './PropertyCatalogClient.astro';
+import SearchNotice from './SearchNotice.astro';
 import { SITE, buildWhatsAppUrl, withBase } from '../config/site';
+import { getTypeGroup } from '../lib/filters';
 import { SIBLING_LANDING_LINKS, type LocalLandingConfig } from '../lib/landings';
 import { getProperties } from '../lib/properties';
 import { buildBreadcrumbSchema, buildFaqSchema, buildRealEstateAgentSchema } from '../lib/schema';
@@ -22,6 +24,8 @@ const matched = allProperties.filter(config.filterFn);
 const nearby = config.nearbyFilterFn
   ? allProperties.filter(config.nearbyFilterFn).slice(0, 6)
   : [];
+
+const topic = { text: config.title, comuna: config.initialComuna, tipo: getTypeGroup(config.initialTipo || '') };
 
 const siteOrigin = (Astro.site?.toString() || SITE.url).replace(/\/$/, '');
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
@@ -72,9 +76,10 @@ if (config.faqs.length > 0) {
 
     <!-- Inventario real filtrado con vista Lista / Mapa / Favoritos -->
     {matched.length > 0 ? (
-      <PropertyCatalogClient properties={matched} ufValue={uf.valor} />
+      <PropertyCatalogClient properties={matched} ufValue={uf.valor} topic={topic} />
     ) : (
-      <div class="bg-white border border-sand-200 rounded-md p-8 text-center">
+      <>
+      <div class="mb-6 bg-white border border-sand-200 rounded-md p-8 text-center">
         <p class="font-heading text-lg font-semibold text-eden-950">
           Actualmente estamos actualizando nuevas propiedades en esta categoría
         </p>
@@ -92,6 +97,8 @@ if (config.faqs.length > 0) {
           Consultar opciones por WhatsApp
         </a>
       </div>
+      <SearchNotice topic={topic.text} comuna={topic.comuna} tipo={topic.tipo} />
+      </>
     )}
 
     <!-- Propiedades cercanas (para no perder trafico Ads cuando una subcategoria tiene pocas unidades) -->

@@ -10,11 +10,12 @@ const readPublicEnv = (key: string): string => {
   return String(fromMeta || fromProc || '').trim();
 };
 
-/** El agente recibe los formularios, que anota en la planilla de interesados, el conteo de visitas y el chat. */
+/** El agente recibe los formularios, que anota en la planilla de interesados, el conteo de visitas y el chat. Tambien entrega los lugares cercanos. */
 const AGENT_URL = readPublicEnv('PUBLIC_AGENT_URL') || 'https://eden-agente-whatsapp-production.up.railway.app';
 export const FORM_API_URL = `${AGENT_URL}/api/web-form`;
 export const VISIT_API_URL = `${AGENT_URL}/api/web-visit`;
 export const CHAT_API_URL = `${AGENT_URL}/api/web-chat`;
+export const PLACES_API_URL = `${AGENT_URL}/api/web-places`;
 
 export const ANALYTICS = {
   metaPixelId: readPublicEnv('PUBLIC_META_PIXEL_ID'),

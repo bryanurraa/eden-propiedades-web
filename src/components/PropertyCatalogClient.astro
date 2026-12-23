@@ -7,13 +7,16 @@ import { smallPhoto } from '../lib/photos';
 import { getZoneForComuna, ZONE_LABELS } from '../lib/properties';
 import { formatPrimaryPrice } from '../lib/uf';
 import PropertyCard from './PropertyCard.astro';
+import SearchNotice from './SearchNotice.astro';
 
 interface Props {
   properties: Property[];
   ufValue: number;
+  /** Lo que tienen en comun estas propiedades, si no son todas */
+  topic?: { text: string; comuna?: string; tipo?: string };
 }
 
-const { properties, ufValue } = Astro.props;
+const { properties, ufValue, topic } = Astro.props;
 
 const unique = (values: string[]) => Array.from(new Set(values)).sort((a, b) => a.localeCompare(b, 'es'));
 const comunas = unique(properties.map((p) => p.comuna));
@@ -58,7 +61,7 @@ const searchIndex = properties.map((p) => ({
   ).toLowerCase(),
 }));
 
-const catalogData = JSON.stringify({ searchIndex, zoneLabels: ZONE_LABELS, waNumber: SITE.whatsappNumber }).replace(/</g, '\\u003c');
+const catalogData = JSON.stringify({ searchIndex, topic, zoneLabels: ZONE_LABELS, waNumber: SITE.whatsappNumber }).replace(/</g, '\\u003c');
 ---
 
 <section class="space-y-6" data-catalog-root>
@@ -259,6 +262,8 @@ const catalogData = JSON.stringify({ searchIndex, zoneLabels: ZONE_LABELS, waNum
       Ver todas las propiedades
     </button>
   </div>
+
+  <SearchNotice topic={topic?.text} comuna={topic?.comuna} tipo={topic?.tipo} />
 </section>
 
 <script type="application/json" id="catalog-data" set:html={catalogData} />
@@ -268,7 +273,7 @@ const catalogData = JSON.stringify({ searchIndex, zoneLabels: ZONE_LABELS, waNum
 
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
   const eden = window as any;
-  const { searchIndex, zoneLabels, waNumber } = JSON.parse($('catalog-data')?.textContent || '{}');
+  const { searchIndex, topic, zoneLabels, waNumber } = JSON.parse($('catalog-data')?.textContent || '{}');
 
   const elQuery = $<HTMLInputElement>('f-query');
   const elComuna = $<HTMLSelectElement>('f-comuna');
@@ -559,7 +564,7 @@ const catalogData = JSON.stringify({ searchIndex, zoneLabels: ZONE_LABELS, waNum
         if (elQuery) elQuery.value = '';
       });
     } else {
-      say('No encontramos propiedades con esos criterios', 'Prueba con menos filtros o escríbenos por WhatsApp y te ayudamos a buscar.');
+      say('No encontramos propiedades con esos criterios', 'Prueba con menos filtros o pídenos aquí abajo que te avisemos.');
     }
   }
 
@@ -591,6 +596,7 @@ const catalogData = JSON.stringify({ searchIndex, zoneLabels: ZONE_LABELS, waNum
     if (countLabel) countLabel.textContent = matched.length === 1 ? 'propiedad' : 'propiedades';
     elEmpty?.classList.toggle('hidden', matched.length > 0);
     if (matched.length === 0) explainEmpty();
+    syncNotice();
     if (viewMode === 'list') {
       elGrid?.classList.toggle('hidden', matched.length === 0);
     } else {
@@ -616,23 +622,39 @@ const catalogData = JSON.stringify({ searchIndex, zoneLabels: ZONE_LABELS, waNum
     }
   }
 
+  function describePrice(): string {
+    const inPesos = elCurr?.value === 'CLP';
+    const price = (value: string) => `${inPesos ? '$' : 'UF '}${Number(value).toLocaleString('es-CL')}`;
+    return [elMin?.value && `desde ${price(elMin.value)}`, elMax?.value && `hasta ${price(elMax.value)}`].filter(Boolean).join(' · ');
+  }
+
   /** Lo elegido, en palabras: "Venta · Casa · Papudo · hasta UF 7.000". */
   function describeSearch(): string {
     if (onlyFavorites) return '';
-    const inPesos = elCurr?.value === 'CLP';
-    const price = (value: string) => `${inPesos ? '$' : 'UF '}${Number(value).toLocaleString('es-CL')}`;
     return [
       operacion,
       elTipo?.value,
       elComuna?.value,
       activeZone && zoneLabels[activeZone],
       elDorm?.value && `${elDorm.value} o más dormitorios`,
-      elMin?.value && `desde ${price(elMin.value)}`,
-      elMax?.value && `hasta ${price(elMax.value)}`,
+      describePrice(),
       (elQuery?.value || '').trim().toLowerCase(),
     ]
       .filter(Boolean)
       .join(' · ');
+  }
+
+  /** "Avísame" parte con lo que se esta buscando. Lo que la persona ya escribio no se toca: solo cambia el texto inicial. */
+  function syncNotice() {
+    $('search-notice')?.classList.toggle('hidden', onlyFavorites);
+    const form = $<HTMLFormElement>('notice-form');
+    if (!form) return;
+    const fields = form.elements as any;
+    fields.operacion.value = operacion;
+    fields.propiedadTipo.value = elTipo?.value || topic?.tipo || '';
+    fields.comuna.value = elComuna?.value || zoneLabels[activeZone] || topic?.comuna || '';
+    fields.presupuesto.value = describePrice();
+    fields.mensaje.defaultValue = [topic?.text, describeSearch()].filter(Boolean).join(' · ');
   }
 
   // Para las estadisticas vale la busqueda terminada, no cada filtro que se va tocando

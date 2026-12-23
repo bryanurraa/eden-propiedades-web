@@ -7,6 +7,7 @@ import PropertyGallery from '../../components/PropertyGallery.astro';
 import { SITE, publicUrl, withBase } from '../../config/site';
 import { parseCommercialDescription } from '../../lib/formatDescription';
 import { getTypeGroup, isLandType } from '../../lib/filters';
+import { formatPlaceDistance, getNearbyPlaces } from '../../lib/nearby';
 import { buildPropertyWhatsAppUrl, getProperties } from '../../lib/properties';
 import { buildBreadcrumbSchema, buildPropertyListingSchema } from '../../lib/schema';
 import { formatEquivalentPrice, formatNumberCL, formatPrimaryPrice, getUfValue } from '../../lib/uf';
@@ -26,7 +27,7 @@ interface Props {
 }
 
 const { property, allProperties } = Astro.props;
-const uf = await getUfValue();
+const [uf, nearby] = await Promise.all([getUfValue(), getNearbyPlaces(property.id)]);
 
 const siteOrigin = (Astro.site?.toString() || SITE.url).replace(/\/$/, '');
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
@@ -303,6 +304,25 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               data-lng={property.coordenadas.lng}
               class="w-full h-72 rounded-md overflow-hidden z-0"
             ></div>
+
+            {nearby && (
+              <Fragment>
+                <h3 class="mt-7 font-heading text-base font-semibold text-eden-950">Qué hay cerca</h3>
+                <dl class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 text-base">
+                  {nearby.places.map((place) => (
+                    <div>
+                      <dt class="text-sm text-ink-600">{place.kind.charAt(0).toUpperCase() + place.kind.slice(1)}</dt>
+                      {place.name && <dd class="font-medium text-ink-950">{place.name}</dd>}
+                      <dd class="text-sm text-ink-800 tabular-nums">A {formatPlaceDistance(place)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p class="mt-4 text-xs text-ink-600">
+                  Datos aproximados y sin contar el tránsito{nearby.isApproximate && ', medidos desde un punto referencial del terreno'}. Fuente:{' '}
+                  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="underline">© OpenStreetMap</a>.
+                </p>
+              </Fragment>
+            )}
           </section>
         )}
       </div>

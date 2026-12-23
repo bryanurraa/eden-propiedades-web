@@ -4,8 +4,9 @@ import { withBase } from '../config/site';
 interface Props {
   label?: string;
   isWide?: boolean;
+  purpose?: string;
 }
-const { label = 'Enviar', isWide = false } = Astro.props;
+const { label = 'Enviar', isWide = false, purpose = 'responder tu consulta' } = Astro.props;
 ---
 
 <!-- Las personas no ven este campo: solo lo llenan los robots, y asi se descartan -->
@@ -26,6 +27,6 @@ const { label = 'Enviar', isWide = false } = Astro.props;
 </button>
 
 <p class="text-xs text-ink-600 leading-relaxed">
-  Usaremos tus datos para responder tu consulta.
+  Usaremos tus datos para {purpose}.
   <a href={withBase('/privacidad')} class="underline">Política de privacidad</a>
 </p>

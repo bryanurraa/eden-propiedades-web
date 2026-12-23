@@ -14,7 +14,9 @@ Sitio web moderno y publicable para **Eden Propiedades** (`eden-propiedades.cl`)
 - Estadísticas: `BaseLayout.astro` avisa al agente cada visita, búsqueda y contacto, sin cookies ni datos personales. Se ven en el panel del agente, en `/estadisticas`.
 - `scripts/small-photos.mjs`: al sincronizar con Drive crea copias livianas de cada foto. `photoSet()` (`src/lib/photos.ts`) hace que cada pantalla baje la que necesita.
 - `src/components/WebChat.astro`: chat de la página, que responde el agente (`CHAT_API_URL`). El tope de gasto diario se ajusta en el agente con `WEB_CHAT_DAILY_CLP`; con `0`, el chat invita a escribir por WhatsApp.
-- `src/components/FormSender.astro`: envía los tres formularios (ficha, `/vende-o-arrienda` y `/contacto`) al agente (`FORM_API_URL` en `site.ts`), que los anota en la planilla de interesados y avisa a la corredora. Si no responde, ofrece mandar lo mismo por WhatsApp.
+- `src/components/FormSender.astro`: envía los formularios (ficha, "Avísame" de la búsqueda, `/vende-o-arrienda` y `/contacto`) al agente (`FORM_API_URL` en `site.ts`), que los anota en la planilla de interesados y avisa a la corredora. Si no responde, ofrece mandar lo mismo por WhatsApp.
+- `src/components/SearchNotice.astro`: "Avísame", bajo los resultados de la búsqueda. Parte con los filtros elegidos y queda en la planilla de interesados. El aviso lo da la corredora.
+- `src/lib/nearby.ts`: playa, colegio, centro de salud y hospital cercanos a cada propiedad. Los entrega el agente al publicar (`PLACES_API_URL`), solo cuando la descripción no dice la distancia.
 - `scripts/sync-drive-to-r2.mjs`: Sincronizador de carpetas de fotos desde **Google Drive → Cloudflare R2** (evita errores 403 por *hotlinking* directo de Drive).
 - `scripts/google-apps-script-publicar.gs`: Código para agregar el botón **"🏡 Eden Propiedades → 🚀 Publicar cambios en la página web"** dentro de Google Sheets.
 - `data/propiedades_migradas_para_sheets.csv`: Las **39 propiedades reales** listas para importar en la pestaña `Propiedades` de la Base Maestra.
