@@ -1,0 +1,307 @@
+---
+import { CHAT_API_URL, CHAT_MODE, buildWhatsAppUrl, withBase } from '../config/site';
+
+const isProperty = Astro.url.pathname.includes('/propiedad/');
+const isTest = CHAT_MODE === 'prueba';
+const suggestions = isProperty
+  ? ['¿Cuándo puedo visitarla?', '¿Qué hay cerca?', '¿Qué gastos tiene?']
+  : ['Busco una casa cerca de la playa', '¿Tienen parcelas en venta?', 'Quiero vender mi propiedad'];
+---
+
+<!-- Lo atiende el mismo agente de WhatsApp. Sin JavaScript, o si no esta activado, no aparece nada -->
+<div
+  id="web-chat"
+  hidden
+  data-api={CHAT_API_URL}
+  data-base={withBase('/')}
+  data-mode={CHAT_MODE}
+  data-greeting={`Hola, soy el asistente virtual de Eden Propiedades. ${isProperty ? '¿Qué te gustaría saber de esta propiedad?' : '¿Qué te gustaría saber?'}`}
+>
+  <button
+    type="button"
+    data-chat-open
+    aria-expanded="false"
+    aria-controls="web-chat-panel"
+    class:list={[
+      'fixed z-40 inline-flex items-center bg-eden-900 hover:bg-eden-800 text-white text-sm font-medium rounded-md shadow-md transition-colors cursor-pointer',
+      isProperty ? 'right-4 bottom-22 px-4 py-2.5 lg:right-6 lg:bottom-6 lg:px-5 lg:py-3' : 'right-20 bottom-5 h-10 px-4 sm:right-6 sm:bottom-6 sm:h-auto sm:px-5 sm:py-3',
+    ]}
+  >
+    Haz una pregunta
+  </button>
+
+  <section
+    id="web-chat-panel"
+    role="dialog"
+    aria-labelledby="web-chat-title"
+    tabindex="-1"
+    class="hidden fixed z-50 inset-0 sm:inset-auto sm:right-6 sm:bottom-6 sm:w-[25rem] sm:max-h-[min(38rem,calc(100dvh-3rem))] flex-col bg-white sm:border sm:border-sand-200 sm:rounded-md shadow-xl overflow-hidden outline-none"
+  >
+    <header class="shrink-0 bg-eden-950 text-white pl-4 pr-2 py-2.5 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h2 id="web-chat-title" class="text-base font-semibold leading-tight">Asistente virtual</h2>
+        {isTest && <p class="text-xs text-eden-100/75">Versión de prueba: solo la ves tú</p>}
+      </div>
+      <button type="button" data-chat-close class="shrink-0 px-3 py-2 text-sm text-eden-100 hover:text-white cursor-pointer">Cerrar</button>
+    </header>
+
+    <div data-chat-log role="log" aria-live="polite" tabindex="0" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 space-y-4 text-[0.9375rem] leading-relaxed text-ink-800 outline-none">
+      <div data-chat-suggestions class="hidden flex-col items-start gap-1.5">
+        {suggestions.map((text) => (
+          <button type="button" class="text-left font-medium text-eden-800 hover:text-eden-950 underline underline-offset-4 decoration-eden-800/30 py-1 cursor-pointer">{text}</button>
+        ))}
+      </div>
+    </div>
+
+    <form data-chat-form class="shrink-0 border-t border-sand-200 p-3 flex items-end gap-2">
+      <label for="web-chat-text" class="sr-only">Escribe tu pregunta</label>
+      <textarea
+        id="web-chat-text"
+        rows="1"
+        maxlength="600"
+        placeholder="Escribe tu pregunta"
+        class="flex-1 min-w-0 resize-none max-h-32 rounded-sm border border-sand-300 bg-white px-3 py-2.5 text-base leading-snug text-ink-950 placeholder:text-ink-500 focus:outline-none focus:border-eden-800"
+      ></textarea>
+      <button type="submit" class="shrink-0 bg-eden-900 hover:bg-eden-800 disabled:opacity-60 text-white text-sm font-medium px-4 py-3 rounded-sm transition-colors cursor-pointer">Enviar</button>
+    </form>
+
+    <p class="shrink-0 px-4 pb-3 text-xs text-ink-600 leading-relaxed">
+      Puede equivocarse: confirma lo importante con nosotros.
+      <a href={withBase('/privacidad')} class="underline">Privacidad</a>
+      {' · '}
+      <a
+        href={buildWhatsAppUrl('Hola Eden Propiedades, vengo desde el chat de la página web y me gustaría hacer una consulta.')}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track-wa="chat"
+        data-wa-utm="true"
+        data-chat-whatsapp
+        class="underline"
+      >Seguir por WhatsApp</a>
+    </p>
+  </section>
+</div>
+
+<script>
+  type Message = { role: 'user' | 'agent' | 'error'; text: string; photos?: string[] };
+
+  const ACTIVE_KEY = 'eden_chat_prueba';
+  const CHAT_KEY = 'eden_chat_v1';
+  const FAILED = 'No pudimos responder. Inténtalo otra vez o escríbenos por WhatsApp.';
+
+  const root = document.getElementById('web-chat')!;
+  const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const openButton = find<HTMLButtonElement>('[data-chat-open]');
+  const panel = find('#web-chat-panel');
+  const log = find('[data-chat-log]');
+  const suggestions = find('[data-chat-suggestions]');
+  const form = find<HTMLFormElement>('[data-chat-form]');
+  const input = find<HTMLTextAreaElement>('textarea');
+  const sendButton = find<HTMLButtonElement>('button[type="submit"]');
+  const isWide = window.matchMedia('(min-width: 640px)');
+  const base = root.dataset.base!.replace(/\/$/, '');
+
+  /** En modo de prueba lo activa el enlace ?chat=prueba y lo apaga ?chat=no, en ese navegador. */
+  function isActive(): boolean {
+    if (!crypto.randomUUID) return false;
+    if (root.dataset.mode === 'publico') return true;
+    const choice = new URLSearchParams(location.search).get('chat');
+    if (choice === 'prueba') localStorage.setItem(ACTIVE_KEY, '1');
+    else if (choice) localStorage.removeItem(ACTIVE_KEY);
+    return Boolean(localStorage.getItem(ACTIVE_KEY));
+  }
+
+  // Se conserva al pasar de una pagina a otra y se borra al cerrar la pestana
+  const chat: { id: string; messages: Message[]; isOpen: boolean } = { id: '', messages: [], isOpen: false };
+  const save = () => sessionStorage.setItem(CHAT_KEY, JSON.stringify(chat));
+
+  function buildLink(url: string): HTMLAnchorElement {
+    const link = document.createElement('a');
+    link.className = 'font-medium text-eden-800 underline underline-offset-2 break-words';
+    const own = url.match(/\/(propiedad\/[a-z0-9-]+|privacidad)\/?$/i);
+    if (own) {
+      link.href = `${base}/${own[1]}`;
+      link.textContent = own[1] === 'privacidad' ? 'Política de privacidad' : 'Ver la propiedad';
+    } else {
+      link.href = url;
+      link.textContent = new URL(url).hostname;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    return link;
+  }
+
+  /** Solo se reconocen enlaces y *negritas*: el resto se escribe tal cual, nunca como HTML. */
+  function writeText(target: HTMLElement, text: string) {
+    for (const part of text.split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)*]|\*[^*\n]+\*)/)) {
+      if (/^https?:/.test(part)) target.append(buildLink(part));
+      else if (/^\*[^*\n]+\*$/.test(part)) {
+        const bold = document.createElement('strong');
+        bold.className = 'font-semibold text-ink-950';
+        writeText(bold, part.slice(1, -1));
+        target.append(bold);
+      } else target.append(part);
+    }
+  }
+
+  function buildPhoto(url: string): HTMLImageElement {
+    const img = new Image();
+    img.className = 'w-full aspect-[4/3] object-cover rounded-sm bg-sand-200';
+    img.alt = 'Foto de la propiedad';
+    const path = url.match(/\/media\/.+(?=\.webp$)/i)?.[0];
+    img.addEventListener('error', () => (path && img.src !== url ? (img.src = url) : img.remove()));
+    img.src = path ? `${base}${path}-640.webp` : url;
+    return img;
+  }
+
+  function show({ role, text, photos = [] }: Message): HTMLElement {
+    const box = document.createElement('div');
+    box.className = role === 'user' ? 'ml-auto w-fit max-w-[85%] rounded-md bg-eden-100 px-3.5 py-2 text-eden-950' : 'mr-4';
+    const author = document.createElement('span');
+    author.className = 'sr-only';
+    author.textContent = role === 'user' ? 'Tú: ' : 'Asistente: ';
+    const body = document.createElement('p');
+    body.className = `whitespace-pre-line break-words${role === 'error' ? ' text-red-900' : ''}`;
+    writeText(body, text);
+    box.append(author, body);
+    if (photos.length > 0) {
+      const gallery = document.createElement('div');
+      gallery.className = 'mt-3 grid grid-cols-2 gap-2';
+      gallery.append(...photos.map(buildPhoto));
+      box.append(gallery);
+    }
+    suggestions.before(box);
+    // Una respuesta larga se lee desde su comienzo
+    log.scrollTo({ top: role === 'user' ? log.scrollHeight : box.offsetTop - log.offsetTop - 16 });
+    return box;
+  }
+
+  function toggleSuggestions() {
+    const isNew = chat.messages.length === 0;
+    suggestions.classList.toggle('hidden', !isNew);
+    suggestions.classList.toggle('flex', isNew);
+  }
+
+  /** El teclado del celular tapa la parte de abajo: la ventana ocupa solo lo que queda a la vista. */
+  function fitToScreen() {
+    const { height, offsetTop } = window.visualViewport ?? { height: innerHeight, offsetTop: 0 };
+    const isSheet = chat.isOpen && !isWide.matches;
+    panel.style.height = isSheet ? `${height}px` : '';
+    panel.style.top = isSheet ? `${offsetTop}px` : '';
+    panel.style.bottom = isSheet ? 'auto' : '';
+    document.documentElement.style.overflow = isSheet ? 'hidden' : '';
+  }
+
+  function setOpen(isOpen: boolean, { moveFocus = true } = {}) {
+    chat.isOpen = isOpen;
+    panel.classList.toggle('hidden', !isOpen);
+    panel.classList.toggle('flex', isOpen);
+    openButton.classList.toggle('invisible', isOpen);
+    openButton.setAttribute('aria-expanded', String(isOpen));
+    fitToScreen();
+    if (isOpen) {
+      resizeInput();
+      log.scrollTop = log.scrollHeight;
+    }
+    // En el celular, ir directo a escribir abriria el teclado y taparia las sugerencias
+    if (moveFocus) (isOpen ? (isWide.matches ? input : panel) : openButton).focus();
+    save();
+  }
+
+  function setBusy(isBusy: boolean) {
+    sendButton.disabled = isBusy;
+    form.setAttribute('aria-busy', String(isBusy));
+  }
+
+  async function ask(text: string): Promise<Message> {
+    try {
+      const res = await fetch(root.dataset.api!, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chatId: chat.id,
+          mensaje: text,
+          path: location.pathname,
+          attribution: (window as any).EdenAnalytics?.getAttribution(),
+        }),
+        signal: AbortSignal.timeout(45000),
+      });
+      const { ok, reply, photos, error } = await res.json();
+      return ok ? { role: 'agent', text: reply, photos: photos.slice(0, 2) } : { role: 'error', text: error || FAILED };
+    } catch {
+      return { role: 'error', text: FAILED };
+    }
+  }
+
+  async function send(text: string) {
+    if (!text || sendButton.disabled) return;
+    setBusy(true);
+    const question: Message = { role: 'user', text };
+    chat.messages.push(question);
+    save();
+    show(question);
+    toggleSuggestions();
+    const waiting = show({ role: 'agent', text: 'Escribiendo…' });
+    const answer = await ask(text);
+    waiting.remove();
+    if (answer.role === 'error') chat.messages.pop();
+    else chat.messages.push(answer);
+    save();
+    show(answer);
+    setBusy(false);
+  }
+
+  function resizeInput() {
+    input.style.height = 'auto';
+    input.style.height = `${input.scrollHeight + 2}px`;
+  }
+
+  function submit() {
+    if (sendButton.disabled || !input.value.trim()) return;
+    send(input.value.trim());
+    input.value = '';
+    resizeInput();
+  }
+
+  function start() {
+    try {
+      Object.assign(chat, JSON.parse(sessionStorage.getItem(CHAT_KEY) || '{}'));
+    } catch {}
+    chat.id ||= crypto.randomUUID();
+    show({ role: 'agent', text: root.dataset.greeting! });
+    // Cambio de pagina antes de recibir la respuesta: la pregunta vuelve al cuadro para enviarla otra vez
+    if (chat.messages.at(-1)?.role === 'user') input.value = chat.messages.pop()!.text;
+    chat.messages.forEach(show);
+    toggleSuggestions();
+    root.hidden = false;
+    // En el celular taparia la pagina que la persona acaba de abrir
+    setOpen(chat.isOpen && isWide.matches, { moveFocus: false });
+
+    openButton.addEventListener('click', () => setOpen(true));
+    find('[data-chat-close]').addEventListener('click', () => setOpen(false));
+    panel.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+    input.addEventListener('input', resizeInput);
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+      e.preventDefault();
+      submit();
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      submit();
+    });
+    suggestions.addEventListener('click', (e) => {
+      const button = (e.target as Element).closest('button');
+      if (button) send(button.textContent!.trim());
+    });
+    window.visualViewport?.addEventListener('resize', fitToScreen);
+    window.visualViewport?.addEventListener('scroll', fitToScreen);
+    isWide.addEventListener('change', fitToScreen);
+  }
+
+  try {
+    if (isActive()) start();
+  } catch {
+    // Navegador sin almacenamiento: la pagina sigue igual, sin el chat
+  }
+</script>

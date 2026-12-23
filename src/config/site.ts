@@ -10,10 +10,13 @@ const readPublicEnv = (key: string): string => {
   return String(fromMeta || fromProc || '').trim();
 };
 
-/** El agente recibe los formularios, que anota en la planilla de interesados, y el conteo de visitas de su panel. */
+/** El agente recibe los formularios, que anota en la planilla de interesados, el conteo de visitas y el chat. */
 const AGENT_URL = readPublicEnv('PUBLIC_AGENT_URL') || 'https://eden-agente-whatsapp-production.up.railway.app';
 export const FORM_API_URL = `${AGENT_URL}/api/web-form`;
 export const VISIT_API_URL = `${AGENT_URL}/api/web-visit`;
+export const CHAT_API_URL = `${AGENT_URL}/api/web-chat`;
+/** 'prueba': el chat solo aparece en el navegador donde se abrio la pagina con ?chat=prueba. 'publico': lo ven todos. */
+export const CHAT_MODE: 'prueba' | 'publico' = 'prueba';
 
 export const ANALYTICS = {
   metaPixelId: readPublicEnv('PUBLIC_META_PIXEL_ID'),
