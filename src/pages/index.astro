@@ -8,7 +8,7 @@ import { getComunasSummary, getProperties, getZoneForComuna, getZonesSummary } f
 import { buildRealEstateAgentSchema } from '../lib/schema';
 import { photoSet } from '../lib/photos';
 import { getSiteMedia } from '../lib/siteMedia';
-import { formatNumberCL, getUfValue } from '../lib/uf';
+import { describeUf, getUfValue } from '../lib/uf';
 
 const [properties, uf] = await Promise.all([getProperties(), getUfValue()]);
 const siteMedia = getSiteMedia();
@@ -151,7 +151,7 @@ const selectClass = 'w-full rounded-sm border border-sand-300 bg-white px-3 py-2
     <FeaturedCarousel properties={featured} ufValue={uf.valor} />
 
     <p class="mt-4 text-xs text-ink-500 tabular-nums">
-      {uf.fecha ? `Conversión con la UF al ${uf.fecha.split('-').reverse().join('-')}` : 'Conversión con una UF referencial'}: ${formatNumberCL(uf.valor, 2)}
+      {describeUf(uf)}
     </p>
   </section>
 

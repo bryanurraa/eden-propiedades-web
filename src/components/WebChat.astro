@@ -4,16 +4,17 @@ import { getSiteMedia } from '../lib/siteMedia';
 
 const isProperty = Astro.url.pathname.includes('/propiedad/');
 const suggestions = isProperty
-  ? ['¿Cuándo puedo visitarla?', '¿Qué hay cerca?', '¿Qué gastos tiene?']
+  ? ['¿Qué hay cerca?', '¿Qué gastos tiene?', 'Muéstrame otras parecidas']
   : ['Busco una casa cerca de la playa', 'Estoy interesado en los servicios de tasación', 'Quiero vender mi propiedad'];
 ---
 
-<!-- Lo atiende el mismo agente de WhatsApp. Sin JavaScript no aparece nada -->
+<!-- Ayuda a encontrar una propiedad. Las visitas y las negociaciones siguen por WhatsApp, con un boton bajo la respuesta. Sin JavaScript no aparece nada -->
 <div
   id="web-chat"
   hidden
   data-api={CHAT_API_URL}
   data-base={withBase('/')}
+  data-wa={buildWhatsAppUrl('')}
   data-greeting={`Hola, soy el asistente virtual de Eden Propiedades. ${isProperty ? '¿Qué te gustaría saber de esta propiedad?' : '¿Qué te gustaría saber?'}`}
 >
   <button
@@ -80,7 +81,8 @@ const suggestions = isProperty
 </div>
 
 <script>
-  type Message = { role: 'user' | 'agent' | 'error'; text: string; photos?: string[] };
+  type WhatsApp = { label: string; message: string };
+  type Message = { role: 'user' | 'agent' | 'error'; text: string; photos?: string[]; whatsapp?: WhatsApp };
 
   const CHAT_KEY = 'eden_chat_v1';
   const FAILED = 'No pudimos responder. Inténtalo otra vez o escríbenos por WhatsApp.';
@@ -140,7 +142,20 @@ const suggestions = isProperty
     return img;
   }
 
-  function show({ role, text, photos = [] }: Message): HTMLElement {
+  /** La pagina le agrega de donde llego la persona y cuenta el contacto, igual que a los demas enlaces de WhatsApp. */
+  function buildWhatsAppButton({ label, message }: WhatsApp): HTMLAnchorElement {
+    const link = document.createElement('a');
+    link.className = 'mt-3 flex w-fit items-center rounded-sm bg-eden-900 hover:bg-eden-800 px-4 py-2.5 text-sm font-medium text-white transition-colors';
+    link.href = root.dataset.wa! + encodeURIComponent(message);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.dataset.trackWa = 'chat';
+    link.dataset.waUtm = 'true';
+    link.textContent = label;
+    return link;
+  }
+
+  function show({ role, text, photos = [], whatsapp }: Message): HTMLElement {
     const box = document.createElement('div');
     box.className = role === 'user' ? 'ml-auto w-fit max-w-[85%] rounded-md bg-eden-100 px-3.5 py-2 text-eden-950' : 'mr-4';
     const author = document.createElement('span');
@@ -156,6 +171,7 @@ const suggestions = isProperty
       gallery.append(...photos.map(buildPhoto));
       box.append(gallery);
     }
+    if (whatsapp) box.append(buildWhatsAppButton(whatsapp));
     suggestions.before(box);
     // Una respuesta larga se lee desde su comienzo
     log.scrollTo({ top: role === 'user' ? log.scrollHeight : box.offsetTop - log.offsetTop - 16 });
@@ -212,8 +228,8 @@ const suggestions = isProperty
         }),
         signal: AbortSignal.timeout(45000),
       });
-      const { ok, reply, photos, error } = await res.json();
-      return ok ? { role: 'agent', text: reply, photos: photos.slice(0, 2) } : { role: 'error', text: error || FAILED };
+      const { ok, reply, photos, whatsapp, error } = await res.json();
+      return ok ? { role: 'agent', text: reply, photos: photos.slice(0, 2), whatsapp } : { role: 'error', text: error || FAILED };
     } catch {
       return { role: 'error', text: FAILED };
     }

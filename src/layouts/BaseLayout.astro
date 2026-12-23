@@ -2,9 +2,11 @@
 import '../styles/global.css';
 import { ANALYTICS, SITE, VISIT_API_URL, buildWhatsAppUrl, withBase } from '../config/site';
 import { getSiteMedia } from '../lib/siteMedia';
+import { describeUf, getUfValue } from '../lib/uf';
 import WebChat from '../components/WebChat.astro';
 
 const siteMedia = getSiteMedia();
+const uf = await getUfValue();
 
 interface Props {
   title: string;
@@ -305,12 +307,13 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
       <div class="border-t border-white/10">
         <div
           class:list={[
-            'max-w-7xl mx-auto px-4 sm:px-6 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-eden-100/55',
-            hideFloatingWaOnMobile ? 'pb-24 sm:pb-6' : 'pb-20 sm:pb-6',
+            'max-w-7xl mx-auto px-4 sm:px-6 pt-5 flex flex-col gap-1.5 text-xs text-eden-100/70',
+            // Que el boton del chat y la barra de las fichas no tapen estas lineas
+            hideFloatingWaOnMobile ? 'pb-36 lg:pb-6' : 'pb-20 lg:pb-6',
           ]}
         >
+          <span class="tabular-nums">{describeUf(uf)}. Valores referenciales sujetos a confirmación comercial.</span>
           <span>© {new Date().getFullYear()} {SITE.name}. Todos los derechos reservados.</span>
-          <span>Valores referenciales en UF y pesos sujetos a confirmación comercial.</span>
         </div>
       </div>
     </footer>
@@ -578,7 +581,8 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
                 }
               }
               // Tras enviar el formulario ese contacto ya esta contado
-              if (waEl.getAttribute('data-track-wa') !== 'form-thanks') count({ type: 'contact', via: 'whatsapp' });
+              var placement = waEl.getAttribute('data-track-wa');
+              if (placement !== 'form-thanks') count({ type: 'contact', via: placement === 'chat' ? 'chat' : 'whatsapp' });
               track('Contact', {
                 content_category: 'whatsapp',
                 source_placement: waEl.getAttribute('data-track-wa') || 'web',

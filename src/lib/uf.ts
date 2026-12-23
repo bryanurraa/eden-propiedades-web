@@ -53,6 +53,10 @@ export function formatNumberCL(value: number, maxDecimals = 0): string {
   }).format(value);
 }
 
+/** "UF al 23-12-2026: $41.614,21". Sin fecha si las fuentes no respondieron y se uso el valor de respaldo. */
+export const describeUf = ({ valor, fecha }: UfInfo): string =>
+  `${fecha ? `UF al ${fecha.split('-').reverse().join('-')}` : 'UF referencial'}: $${formatNumberCL(valor, 2)}`;
+
 export function formatPrimaryPrice(
   precio: number,
   moneda: PropertyCurrency,

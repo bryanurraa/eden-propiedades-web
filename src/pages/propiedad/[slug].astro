@@ -4,13 +4,13 @@ import FormFooter from '../../components/FormFooter.astro';
 import FormSender from '../../components/FormSender.astro';
 import PropertyCard from '../../components/PropertyCard.astro';
 import PropertyGallery from '../../components/PropertyGallery.astro';
-import { SITE, publicUrl, withBase } from '../../config/site';
+import { MORTGAGE, SITE, publicUrl, withBase } from '../../config/site';
 import { parseCommercialDescription } from '../../lib/formatDescription';
 import { getTypeGroup, isLandType } from '../../lib/filters';
 import { formatPlaceDistance, getNearbyPlaces } from '../../lib/nearby';
 import { buildPropertyWhatsAppUrl, getProperties } from '../../lib/properties';
 import { buildBreadcrumbSchema, buildPropertyListingSchema } from '../../lib/schema';
-import { formatEquivalentPrice, formatNumberCL, formatPrimaryPrice, getUfValue } from '../../lib/uf';
+import { describeUf, formatEquivalentPrice, formatNumberCL, formatPrimaryPrice, getUfValue } from '../../lib/uf';
 import type { Property } from '../../lib/types';
 
 export async function getStaticPaths() {
@@ -58,6 +58,9 @@ const priceInUf =
       ? property.precio
       : property.precio / uf.valor
     : 0;
+
+// El beneficio es para viviendas con credito: no sirve para un terreno ni para una cesion de derechos
+const canUseSubsidy = !isLandType(property.tipo) && priceInUf <= MORTGAGE.subsidyMaxUf && !/derechos/i.test(`${property.modalidadLegal} ${property.descripcion}`);
 
 // Primero de la misma comuna, y dentro de ella las del mismo tipo
 const typeGroup = getTypeGroup(property.tipo);
@@ -242,16 +245,12 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           </section>
         )}
 
-        <!-- Simulador referencial de dividendo (plegable, solo Venta >= 500 UF) -->
+        <!-- Simulador referencial de dividendo (solo Venta >= 500 UF) -->
         {priceInUf >= 500 && (
-          <details class="pt-8 border-t border-sand-200 group">
-            <summary class="cursor-pointer list-none flex items-center justify-between gap-4">
-              <h2 class="font-heading text-xl font-semibold text-eden-950">¿Cuánto sería el dividendo?</h2>
-              <span class="text-sm font-medium text-eden-900 link-editorial group-open:hidden">Calcular</span>
-              <span class="text-sm font-medium text-eden-900 link-editorial hidden group-open:inline">Cerrar</span>
-            </summary>
+          <section class="pt-8 border-t border-sand-200">
+            <h2 class="font-heading text-xl font-semibold text-eden-950">¿Cuánto sería el dividendo?</h2>
 
-            <div class="mt-5 space-y-4" id="mortgage-calc" data-price-uf={priceInUf.toFixed(2)} data-uf-clp={uf.valor}>
+            <div class="mt-5 space-y-4" id="mortgage-calc" data-price-uf={priceInUf.toFixed(2)} data-uf-clp={uf.valor} data-base-rate={MORTGAGE.rate} data-subsidized-rate={MORTGAGE.subsidizedRate}>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label for="mc-pie" class="block text-xs font-medium text-ink-600 mb-1">Pie (%)</label>
@@ -265,17 +264,21 @@ const breadcrumbSchema = buildBreadcrumbSchema([
                 <div>
                   <label for="mc-years" class="block text-xs font-medium text-ink-600 mb-1">Plazo (años)</label>
                   <select id="mc-years" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2 text-sm">
-                    <option value="15">15 años</option>
-                    <option value="20" selected>20 años</option>
-                    <option value="25">25 años</option>
-                    <option value="30">30 años</option>
+                    {[15, 20, 25, 30].map((years) => <option value={years} selected={years === MORTGAGE.years}>{years} años</option>)}
                   </select>
                 </div>
                 <div>
                   <label for="mc-rate" class="block text-xs font-medium text-ink-600 mb-1">Tasa anual ref. (UF + %)</label>
-                  <input id="mc-rate" type="number" step="0.1" min="2" max="10" value="4.8" class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2 text-sm tabular-nums" />
+                  <input id="mc-rate" type="number" step="0.1" min="2" max="10" value={MORTGAGE.rate} class="w-full rounded-sm border border-sand-200 bg-sand-50 px-3 py-2 text-sm tabular-nums" />
                 </div>
               </div>
+
+              {canUseSubsidy && (
+                <label class="flex items-start gap-2.5 text-sm text-ink-800 cursor-pointer">
+                  <input id="mc-subsidy" type="checkbox" class="mt-0.5 size-4 shrink-0 accent-eden-900" />
+                  <span>Es una vivienda nueva y usaré el beneficio del Estado a la tasa</span>
+                </label>
+              )}
 
               <div class="p-4 rounded-sm bg-white border border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
@@ -284,11 +287,16 @@ const breadcrumbSchema = buildBreadcrumbSchema([
                 </div>
                 <span id="mc-detail" class="text-xs text-ink-600 tabular-nums"></span>
               </div>
-              <p class="text-[11px] text-ink-500">
-                Cálculo referencial con la UF a ${formatNumberCL(uf.valor, 2)}. La tasa y la aprobación dependen del banco.
+              <p class="text-xs text-ink-600 leading-relaxed">
+                Cálculo referencial. {describeUf(uf)}.
+                {canUseSubsidy && ` Con el beneficio del Estado la tasa baja a cerca de ${formatNumberCL(MORTGAGE.subsidizedRate, 1)}%, solo para viviendas nuevas en su primera venta, de hasta UF ${formatNumberCL(MORTGAGE.subsidyMaxUf)}.`}
+                {' '}La tasa final y la aprobación dependen del banco.
+              </p>
+              <p class="text-sm">
+                <a href={MORTGAGE.simulatorUrl} target="_blank" rel="noopener noreferrer" class="font-medium text-eden-900 link-editorial">Más detalles en el simulador hipotecario de la CMF</a>
               </p>
             </div>
-          </details>
+          </section>
         )}
 
         <!-- Mapa referencial de zona -->
@@ -333,6 +341,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           <div class="font-heading text-3xl font-semibold text-eden-950 tabular-nums">{primaryPrice}</div>
           {eqPrice && (
             <div class="text-sm text-ink-600 mt-1 tabular-nums">{eqPrice}</div>
+            <div class="text-xs text-ink-500 mt-1 tabular-nums">{describeUf(uf)}</div>
           )}
 
           <div class="mt-5 space-y-3">
@@ -504,13 +513,14 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       const elPie = document.getElementById('mc-pie');
       const elYears = document.getElementById('mc-years');
       const elRate = document.getElementById('mc-rate');
+      const elSubsidy = document.getElementById('mc-subsidy');
       const elOut = document.getElementById('mc-output');
       const elDet = document.getElementById('mc-detail');
 
       const recalc = () => {
         const piePct = Number(elPie?.value || 20) / 100;
-        const years = Number(elYears?.value || 20);
-        const annualRate = Number(elRate?.value || 4.8) / 100;
+        const years = Number(elYears.value);
+        const annualRate = Number(elRate.value || calcBox.dataset.baseRate) / 100;
         const principalUf = priceUf * (1 - piePct);
         const n = years * 12;
         const r = annualRate / 12;
@@ -521,6 +531,10 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         if (elDet) elDet.textContent = `Aprox. UF ${fmt(pmtUf, 1)} · Crédito UF ${fmt(Math.round(principalUf))}`;
       };
 
+      elSubsidy?.addEventListener('change', () => {
+        elRate.value = elSubsidy.checked ? calcBox.dataset.subsidizedRate : calcBox.dataset.baseRate;
+        recalc();
+      });
       [elPie, elYears, elRate].forEach((el) => el?.addEventListener('input', recalc));
       [elPie, elYears, elRate].forEach((el) => el?.addEventListener('change', recalc));
       recalc();

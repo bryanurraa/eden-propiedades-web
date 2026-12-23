@@ -90,6 +90,20 @@ export const SITE = {
   ],
 } as const;
 
+/**
+ * Valores con que parte la calculadora de dividendo. Las tasas son UF + % anual.
+ * La tasa base queda algo sobre el promedio que informa el Banco Central (4,1 en noviembre de 2026).
+ * Con beneficio: lo que publican los bancos en diciembre para vivienda nueva con subsidio a la tasa y garantia FOGAES
+ * (Banco de Chile 3,53). Leyes 21.748 y 21.836: primera venta, hasta UF 6.000, hasta mayo de 2028 o agotar los cupos.
+ */
+export const MORTGAGE = {
+  rate: 4.5,
+  years: 25,
+  subsidizedRate: 3.5,
+  subsidyMaxUf: 6000,
+  simulatorUrl: 'https://servicios.cmfchile.cl/simuladorhipotecario/aplicacion?indice=101.2.1',
+} as const;
+
 /** En el telefono abre la aplicacion de Google Maps con la ruta hasta la oficina. */
 export const OFFICE_MAPS_URL = `https://www.google.com/maps/dir/?api=1&destination=${SITE.officeCoords.lat},${SITE.officeCoords.lng}`;
 
