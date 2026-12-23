@@ -39,7 +39,7 @@ npm.cmd run build    # Generar carpeta estática dist/ lista para producción
 
 ## Publicación
 
-Cada cambio en `main` publica la web, y además se rehace cada 30 minutos con la planilla (`.github/workflows/deploy-github-pages.yml`). Hoy la dirección oficial es la de GitHub Pages.
+Cada cambio en `main` publica la web, y además se rehace sola con la planilla (`.github/workflows/deploy-github-pages.yml`). Está programada cada 30 minutos, pero GitHub salta muchas ejecuciones: en la práctica pasa cada 4 a 7 horas. Para publicar al tiro: **Actions → Publicar la web → Run workflow**. Hoy la dirección oficial es la de GitHub Pages.
 
 ### Copia en Cloudflare Pages
 

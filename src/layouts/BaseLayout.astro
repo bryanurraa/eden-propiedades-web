@@ -252,7 +252,13 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
 
     <!-- Footer editorial con enlaces locales SEO -->
     <footer class="bg-eden-950 text-eden-100/80 mt-12 sm:mt-16 border-t border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] gap-x-12 lg:gap-x-20 gap-y-12">
+      <div
+        class:list={[
+          'max-w-7xl mx-auto px-4 sm:px-6 pt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr] lg:grid-rows-[auto_1fr] gap-x-12 lg:gap-x-20 gap-y-10 lg:gap-y-5',
+          // Que el boton del chat y la barra de las fichas no tapen las ultimas lineas
+          hideFloatingWaOnMobile ? 'pb-36 lg:pb-10' : 'pb-20 lg:pb-10',
+        ]}
+      >
         <div class="sm:col-span-2 lg:col-span-1 max-w-lg">
           <div class="mb-5">
             <img src={withBase(siteMedia.logo)} alt={SITE.name} class="h-12 w-auto rounded-md bg-white px-3 py-1.5" />
@@ -263,7 +269,7 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
           </p>
         </div>
 
-        <div>
+        <div class="lg:row-span-2">
           <h3 class="text-white font-medium text-sm mb-4">Corretaje</h3>
           <ul class="space-y-2.5 text-sm">
             <li><a href={withBase('/propiedades')} class="hover:text-white transition-colors">Catálogo completo</a></li>
@@ -274,7 +280,7 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
           </ul>
         </div>
 
-        <div>
+        <div class="lg:row-span-2">
           <h3 class="text-white font-medium text-sm mb-4">Contacto</h3>
           <ul class="space-y-2.5 text-sm">
             <li>
@@ -302,16 +308,9 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
             </li>
           </ul>
         </div>
-      </div>
 
-      <div class="border-t border-white/10">
-        <div
-          class:list={[
-            'max-w-7xl mx-auto px-4 sm:px-6 pt-5 flex flex-col gap-1.5 text-xs text-eden-100/70',
-            // Que el boton del chat y la barra de las fichas no tapen estas lineas
-            hideFloatingWaOnMobile ? 'pb-36 lg:pb-6' : 'pb-20 lg:pb-6',
-          ]}
-        >
+        <!-- En pantallas grandes queda bajo el texto de la izquierda; en el telefono, al final -->
+        <div class="sm:col-span-2 lg:col-span-1 lg:col-start-1 lg:row-start-2 flex flex-col gap-1.5 text-xs text-eden-100/70 border-t border-white/10 pt-5 lg:border-0 lg:pt-0">
           <span class="tabular-nums">{describeUf(uf)}. Valores referenciales sujetos a confirmación comercial.</span>
           <span>© {new Date().getFullYear()} {SITE.name}. Todos los derechos reservados.</span>
         </div>
