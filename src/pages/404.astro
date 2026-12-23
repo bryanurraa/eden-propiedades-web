@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { buildWhatsAppUrl, withBase } from '../config/site';
+
+const wa = buildWhatsAppUrl('Hola Eden Propiedades, busqué una propiedad en la página web y no la encontré. ¿Me pueden ayudar?');
+---
+
+<!-- Sin esta pagina, Cloudflare muestra la portada en cualquier direccion que no existe -->
+<BaseLayout title="Página no encontrada" description="Esta página no existe o la propiedad ya no está publicada.">
+  <PageHeader
+    title="No encontramos esta página"
+    text="Puede que la propiedad ya no esté publicada o que la dirección haya cambiado."
+  />
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12">
+    <p class="max-w-2xl text-base text-ink-800 leading-relaxed">
+      Revisa las propiedades disponibles o cuéntanos qué buscas y te ayudamos a encontrarla.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a
+        href={withBase('/propiedades')}
+        class="px-5 py-3 rounded-sm bg-eden-900 hover:bg-eden-800 text-white text-sm font-medium transition-colors"
+      >
+        Ver propiedades
+      </a>
+      <a
+        href={wa}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track-wa="404"
+        data-wa-utm="true"
+        class="px-5 py-3 rounded-sm border border-eden-900 text-eden-900 hover:bg-eden-50 text-sm font-medium transition-colors"
+      >
+        Escribir por WhatsApp
+      </a>
+    </div>
+  </section>
+</BaseLayout>
