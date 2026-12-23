@@ -98,6 +98,9 @@ export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
+/** Direccion completa de una pagina, donde este publicado el sitio hoy: para enlaces que salen de el, como los de WhatsApp. */
+export const publicUrl = (path: string): string => new URL(withBase(path), import.meta.env.SITE || SITE.url).toString();
+
 /**
  * Prefija rutas internas con BASE_URL para funcionar tanto en raiz
  * (eden-propiedades.cl / Cloudflare Pages) como en subruta de GitHub Pages.

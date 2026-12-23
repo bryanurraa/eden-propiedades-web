@@ -1,6 +1,6 @@
 ---
 import type { Property } from '../lib/types';
-import { SITE, withBase } from '../config/site';
+import { SITE, publicUrl, withBase } from '../config/site';
 import { getOperationGroup, getTypeGroup } from '../lib/filters';
 import { stripAllDecorativeEmojis } from '../lib/formatDescription';
 import { smallPhoto } from '../lib/photos';
@@ -35,7 +35,7 @@ const searchIndex = properties.map((p) => ({
   id: p.id,
   slug: p.slug,
   detailUrl: withBase(`/propiedad/${p.slug}`),
-  publicUrl: `${SITE.url}/propiedad/${p.slug}`,
+  publicUrl: publicUrl(`/propiedad/${p.slug}`),
   titulo: p.titulo,
   operacion: getOperationGroup(p.operacion),
   operacionLabel: p.operacion,

@@ -4,7 +4,7 @@ import FormFooter from '../../components/FormFooter.astro';
 import FormSender from '../../components/FormSender.astro';
 import PropertyCard from '../../components/PropertyCard.astro';
 import PropertyGallery from '../../components/PropertyGallery.astro';
-import { SITE, withBase } from '../../config/site';
+import { SITE, publicUrl, withBase } from '../../config/site';
 import { parseCommercialDescription } from '../../lib/formatDescription';
 import { getTypeGroup, isLandType } from '../../lib/filters';
 import { buildPropertyWhatsAppUrl, getProperties } from '../../lib/properties';
@@ -430,10 +430,9 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       propTitle: property.titulo,
       propType: property.tipo,
       propComuna: property.comuna,
-      propSlug: property.slug,
       propPriceLabel: primaryPrice,
       propPriceClp: priceClpValue,
-      siteUrl: SITE.url,
+      propUrl: publicUrl(`/propiedad/${property.slug}`),
     }}
   >
     // Evento Meta Pixel / GA4: ViewContent para retargeting dinamico Home Listings
@@ -473,7 +472,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       extra: { tipoConsulta: 'Consulta Propiedad', propiedadId: propId, comuna: propComuna },
       thanks: 'Recibimos tu consulta. Te contactaremos en nuestro horario de atención.',
       toWhatsApp: (d) =>
-        `Hola Eden Propiedades, soy ${d.nombre} (${d.telefono}). Me interesa la propiedad: ${propTitle} (${propPriceLabel} · ${propComuna}) ${siteUrl}/propiedad/${propSlug}.${d.mensaje ? ` Comentario: ${d.mensaje}` : ''}`,
+        `Hola Eden Propiedades, soy ${d.nombre} (${d.telefono}). Me interesa la propiedad: ${propTitle} (${propPriceLabel} · ${propComuna}) ${propUrl} ${d.mensaje ? `Comentario: ${d.mensaje}` : ''}`,
       toEvent: () => ({ content_ids: [propId], content_type: 'home_listing', content_name: propTitle, city: propComuna, value: propPriceClp || undefined, currency: 'CLP' }),
     });
 

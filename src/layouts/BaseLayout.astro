@@ -354,6 +354,19 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
           }
         }
 
+        var referrerHost = '';
+        try {
+          referrerHost = new URL(document.referrer).hostname;
+        } catch (e) {}
+
+        function nameReferrer() {
+          if (/google\./.test(referrerHost)) return 'Google';
+          if (/instagram/.test(referrerHost)) return 'Instagram';
+          if (/facebook/.test(referrerHost)) return 'Facebook';
+          return /bing\.|duckduckgo|yahoo|ecosia/.test(referrerHost) ? 'Otro buscador' : '';
+        }
+
+        // Se recuerda la ultima forma conocida de llegar: volver despues escribiendo la direccion no la borra
         function captureAttribution() {
           try {
             var qs = new URLSearchParams(window.location.search);
@@ -368,18 +381,10 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
               }
             });
 
-            var current = readAttribution();
-            if (hasNew || !current.landing_page) {
-              var merged = Object.assign({}, current, incoming, {
-                landing_page: hasNew ? window.location.pathname : current.landing_page || window.location.pathname,
-                referrer: current.referrer || document.referrer || '',
-                captured_at: new Date().toISOString(),
-              });
-              if (!merged.utm_source) {
-                if (merged.fbclid) merged.utm_source = 'meta';
-                else if (merged.gclid) merged.utm_source = 'google_ads';
-              }
-              var serialized = JSON.stringify(merged);
+            var source = incoming.utm_source || (incoming.gclid && 'google_ads') || nameReferrer() || (incoming.fbclid && 'meta');
+            if (source) incoming.utm_source = source;
+            if (hasNew || source) {
+              var serialized = JSON.stringify(incoming);
               sessionStorage.setItem(ATTR_KEY, serialized);
               localStorage.setItem(ATTR_KEY, serialized);
             }
@@ -421,11 +426,8 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
 
         function formatCampaignTag() {
           var attr = readAttribution();
-          var parts = [];
-          if (attr.utm_source) parts.push(attr.utm_source);
-          if (attr.utm_campaign) parts.push(attr.utm_campaign);
-          if (parts.length === 0) return '';
-          return ' [Ref: ' + parts.join(' / ') + ']';
+          var parts = [attr.utm_source, attr.utm_medium, attr.utm_campaign].filter(Boolean);
+          return parts.length ? ' [Ref: ' + parts.join(' / ') + ']' : '';
         }
 
         // Conteo anonimo para las estadisticas del panel: sin cookies ni identificador
@@ -442,14 +444,10 @@ const gaInitId = ANALYTICS.ga4Id || ANALYTICS.googleAdsId;
         }
 
         function countPage() {
-          var from = '';
-          try {
-            from = new URL(document.referrer).hostname;
-          } catch (e) {}
           count({
             type: 'page',
-            isVisit: from !== window.location.hostname,
-            referrer: from,
+            isVisit: referrerHost !== window.location.hostname,
+            referrer: referrerHost,
             source: query.get('utm_source'),
             medium: query.get('utm_medium'),
             gclid: query.has('gclid'),

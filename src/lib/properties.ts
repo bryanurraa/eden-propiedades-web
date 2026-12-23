@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import seedProperties from '../data/properties.seed.json';
-import { buildWhatsAppUrl, SITE } from '../config/site';
+import { buildWhatsAppUrl, publicUrl } from '../config/site';
 import { listPlaces } from './filters';
 import { loadPropertiesFromGoogleSheets } from './sheets';
 import { getSiteMedia } from './siteMedia';
@@ -209,6 +209,6 @@ export function getUniqueOperations(properties: Property[]): string[] {
  */
 export function buildPropertyWhatsAppUrl(p: Property): string {
   const priceLabel = formatPrimaryPrice(p.precio, p.moneda, p.precioUnidad);
-  const msg = `Hola Eden Propiedades, vi esta propiedad en su web: ${p.titulo} (${priceLabel} · ${p.comuna}) ${SITE.url}/propiedad/${p.slug} y me gustaría recibir más información o coordinar una visita.`;
+  const msg = `Hola Eden Propiedades, vi esta propiedad en su web: ${p.titulo} (${priceLabel} · ${p.comuna}) ${publicUrl(`/propiedad/${p.slug}`)} y me gustaría recibir más información o coordinar una visita.`;
   return buildWhatsAppUrl(msg);
 }

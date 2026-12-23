@@ -5,7 +5,7 @@ import FormFooter from '../components/FormFooter.astro';
 import FormSender from '../components/FormSender.astro';
 import { buildWhatsAppUrl } from '../config/site';
 
-const wa = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría vender o arrendar mi propiedad. ¿Me pueden orientar?');
+const wa = buildWhatsAppUrl('Hola Eden Propiedades, vengo desde la página web y me gustaría vender o arrendar mi propiedad. ¿Me pueden orientar?');
 
 const steps = [
   { title: 'Conversamos', text: 'Nos cuentas cómo es, dónde está y qué esperas de la venta o del arriendo.' },
@@ -122,7 +122,7 @@ const steps = [
       form: document.getElementById('captacion-form'),
       thanks: 'Recibimos los datos de tu propiedad. Te contactaremos en nuestro horario de atención.',
       toWhatsApp: (d) =>
-        `Hola Eden Propiedades, quiero encargar mi propiedad:\n• Gestión: ${d.tipoConsulta}\n• Tipo: ${d.propiedadTipo}\n• Comuna: ${d.comuna}\n• Nombre: ${d.nombre}\n• Teléfono: ${d.telefono}\n• Detalles: ${d.mensaje}`,
+        `Hola Eden Propiedades, vengo desde la página web y quiero encargar mi propiedad:\n• Gestión: ${d.tipoConsulta}\n• Tipo: ${d.propiedadTipo}\n• Comuna: ${d.comuna}\n• Nombre: ${d.nombre}\n• Teléfono: ${d.telefono}\n• Detalles: ${d.mensaje}`,
       toEvent: (d) => ({ content_category: 'owner_captacion', content_name: `${d.tipoConsulta} - ${d.propiedadTipo}`, city: d.comuna }),
     });
   </script>

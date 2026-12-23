@@ -10,7 +10,7 @@ import { getSiteMedia } from '../lib/siteMedia';
 
 const siteMedia = getSiteMedia();
 const siteOrigin = (Astro.site?.toString() || SITE.url).replace(/\/$/, '');
-const waDirect = buildWhatsAppUrl('Hola Eden Propiedades, me gustaría hacer una consulta general.');
+const waDirect = buildWhatsAppUrl('Hola Eden Propiedades, vengo desde la página web y me gustaría hacer una consulta general.');
 const agentSchema = buildRealEstateAgentSchema(siteOrigin, siteMedia.logo);
 ---
 
@@ -128,7 +128,7 @@ const agentSchema = buildRealEstateAgentSchema(siteOrigin, siteMedia.logo);
     window.EdenForms.connect({
       form: document.getElementById('contact-form'),
       thanks: 'Recibimos tu mensaje. Te responderemos en nuestro horario de atención.',
-      toWhatsApp: (d) => `Hola Eden Propiedades (${d.tipoConsulta}):\nNombre: ${d.nombre}\nTeléfono: ${d.telefono}\nMensaje: ${d.mensaje}`,
+      toWhatsApp: (d) => `Hola Eden Propiedades, vengo desde la página web (${d.tipoConsulta}):\nNombre: ${d.nombre}\nTeléfono: ${d.telefono}\nMensaje: ${d.mensaje}`,
       toEvent: (d) => ({ content_category: 'contact_form', content_name: d.tipoConsulta }),
     });
   </script>
