@@ -37,17 +37,26 @@ npm.cmd run build    # Generar carpeta estática dist/ lista para producción
 
 ---
 
-## Publicación en Cloudflare Pages (Costo USD 0/mes)
+## Publicación
 
-1. Sube esta carpeta a un repositorio privado en **GitHub**.
-2. En **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**, elige el repositorio:
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-3. Quedará publicada inmediatamente en una URL de pruebas (`https://eden-propiedades.pages.dev`) para que la corredora valide cada ficha desde su celular.
-4. **Conectar Google Sheets + Drive:**
-   - Sube `Base_Maestra_Eden_Propiedades.xlsx` a Google Drive, guárdalo como Google Sheets e importa `data/propiedades_migradas_para_sheets.csv` en la pestaña `Propiedades`.
-   - Configura las variables de `.env.example` en **Cloudflare Pages → Settings → Environment variables** cambiando `DATA_SOURCE=google`.
-   - Crea un **Deploy Hook** en Cloudflare Pages y pégalo en `scripts/google-apps-script-publicar.gs` dentro de Google Sheets (*Extensiones → Apps Script*).
-5. **Conectar dominio `eden-propiedades.cl` (IMPORTANTE — proteger correos):**
-   - **Antes** de cambiar DNS en NIC Chile (`nic.cl`), audita y respalda el correo `contacto@eden-propiedades.cl` (migrar a Cloudflare Email Routing, Zoho Mail o Google Workspace si hoy vive en el cPanel de Go Creative).
-   - Apunta los Name Servers de `nic.cl` a Cloudflare y vincula `eden-propiedades.cl` en **Cloudflare Pages → Custom domains**.
+Cada cambio en `main` publica la web, y además se rehace cada 30 minutos con la planilla (`.github/workflows/deploy-github-pages.yml`). Hoy la dirección oficial es la de GitHub Pages.
+
+### Copia en Cloudflare Pages
+
+Se activa sola al crear estos datos en GitHub, en **Settings → Secrets and variables → Actions**:
+
+| Tipo | Nombre | Valor |
+| --- | --- | --- |
+| Secret | `CLOUDFLARE_API_TOKEN` | Token de Cloudflare con el permiso *Account · Cloudflare Pages · Edit* |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | Identificador de la cuenta de Cloudflare |
+| Variable | `CLOUDFLARE_PROJECT` | `eden-propiedades` |
+
+Queda en `https://eden-propiedades.pages.dev`, sin aparecer en Google (`public/_headers`). Solo se vuelve a subir si algo cambió.
+
+### Conectar `eden-propiedades.cl`
+
+1. **Proteger el correo.** El dominio y `contacto@eden-propiedades.cl` están en el mismo servidor del hosting antiguo. Respalda los correos y no canceles ese hosting hasta moverlos.
+2. En Cloudflare, agrega el dominio y revisa que copie todos los registros. El MX debe apuntar a `mail.eden-propiedades.cl`, sin proxy, y no al dominio raíz.
+3. En `nic.cl`, reemplaza los servidores de nombre por los dos que entrega Cloudflare.
+4. En **Cloudflare Pages → Custom domains**, agrega `eden-propiedades.cl` y `www`.
+5. En GitHub, crea la variable `CLOUDFLARE_SITE_URL` con `https://eden-propiedades.cl`, y en el agente cambia `SITE_URL` a la misma dirección.

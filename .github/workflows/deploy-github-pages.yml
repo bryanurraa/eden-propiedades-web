@@ -1,4 +1,4 @@
-name: Publicar vista previa en GitHub Pages
+name: Publicar la web
 
 on:
   push:
@@ -62,7 +62,8 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: npm run sync:google
 
-      - name: Compilar Astro para GitHub Pages
+      # Dos copias: la de GitHub Pages va en una subcarpeta y la de Cloudflare, en la raiz del dominio
+      - name: Compilar Astro
         env:
           DATA_SOURCE: ${{ vars.DATA_SOURCE || 'seed' }}
           GOOGLE_SHEET_CSV_URL: ${{ vars.GOOGLE_SHEET_CSV_URL }}
@@ -76,12 +77,38 @@ jobs:
           PUBLIC_GOOGLE_ADS_CONVERSION_LABEL: ${{ vars.PUBLIC_GOOGLE_ADS_CONVERSION_LABEL }}
           SITE_URL: https://${{ github.repository_owner }}.github.io
           BASE_PATH: /${{ github.event.repository.name }}/
-        run: npm run build
+          CLOUDFLARE_PROJECT: ${{ vars.CLOUDFLARE_PROJECT }}
+          CLOUDFLARE_SITE_URL: ${{ vars.CLOUDFLARE_SITE_URL || format('https://{0}.pages.dev', vars.CLOUDFLARE_PROJECT) }}
+        run: |
+          npm run build
+          if [ -n "$CLOUDFLARE_PROJECT" ]; then
+            SITE_URL="$CLOUDFLARE_SITE_URL" BASE_PATH=/ npm run build -- --outDir dist-cloudflare
+          fi
 
       - name: Subir artefacto estático
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
+
+      # Mientras la direccion oficial sea la de GitHub, un problema en Cloudflare no detiene la publicacion.
+      # Solo sube si algo cambio: la web se arma cada 30 minutos y casi siempre queda igual
+      - name: Publicar en Cloudflare Pages
+        if: vars.CLOUDFLARE_PROJECT != ''
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PROJECT: ${{ vars.CLOUDFLARE_PROJECT }}
+        run: |
+          version=$(cd dist-cloudflare && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-64)
+          if [ "$(curl -fsS --max-time 20 "https://$CLOUDFLARE_PROJECT.pages.dev/version.txt" 2>/dev/null)" = "$version" ]; then
+            echo "Sin cambios: no se vuelve a subir."
+            exit 0
+          fi
+          echo "$version" > dist-cloudflare/version.txt
+          npx --yes wrangler@4 pages project list --json | grep -q "\"$CLOUDFLARE_PROJECT\"" ||
+            npx --yes wrangler@4 pages project create "$CLOUDFLARE_PROJECT" --production-branch main
+          npx --yes wrangler@4 pages deploy dist-cloudflare --project-name "$CLOUDFLARE_PROJECT" --branch main --commit-dirty=true
 
   deploy:
     environment:

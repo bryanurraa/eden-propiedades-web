@@ -1,0 +1,6 @@
+# Solo Cloudflare lee este archivo. La direccion provisoria no debe aparecer en Google: compite con la oficial
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
