@@ -3,7 +3,6 @@ import path from 'node:path';
 import seedProperties from '../data/properties.seed.json';
 import { buildWhatsAppUrl, publicUrl } from '../config/site';
 import { listPlaces } from './filters';
-import { loadPropertiesFromGoogleSheets } from './sheets';
 import { getSiteMedia } from './siteMedia';
 import { formatPrimaryPrice } from './uf';
 import type { Property } from './types';
@@ -45,8 +44,8 @@ function readMediaManifest(): Record<string, string[]> {
 
 /**
  * Carga el inventario activo de propiedades:
- * - Si DATA_SOURCE=google y existen credenciales/URL en .env, lee directo desde Google Sheets.
- * - Si Google falla, la publicacion se detiene y sigue en linea la version anterior: el catalogo migrado
+ * - Si DATA_SOURCE=google, usa lo que dejo `npm run sync:google`.
+ * - Si no esta, la publicacion se detiene y sigue en linea la version anterior: el catalogo migrado
  *   (`properties.seed.json`) tiene todo como disponible y haria reaparecer propiedades vendidas o arrendadas.
  * - Sin DATA_SOURCE=google (pruebas en el computador) usa el catalogo migrado.
  */
@@ -56,24 +55,10 @@ export async function getProperties(): Promise<Property[]> {
   const source = (process.env.DATA_SOURCE || 'seed').toLowerCase();
   const manifest = readMediaManifest();
 
-  // Si `npm run sync:google` ya sincronizo Google Sheets + Drive, leemos directo el snapshot vivo
-  const liveFile = path.resolve(process.cwd(), 'src/data/properties.live.json');
-  if (source === 'google' && fs.existsSync(liveFile)) {
-    try {
-      const liveProps = JSON.parse(fs.readFileSync(liveFile, 'utf8')) as Property[];
-      if (Array.isArray(liveProps) && liveProps.length > 0) {
-        cachedProperties = sanitizePropertiesList(liveProps);
-        return cachedProperties;
-      }
-    } catch (err) {
-      console.warn('[Eden] Error leyendo properties.live.json:', err);
-    }
-  }
-
   if (source === 'google') {
-    const fromSheets = await loadPropertiesFromGoogleSheets(manifest);
-    if (!fromSheets?.length) throw new Error('[Eden] DATA_SOURCE=google sin credenciales o sin propiedades publicables: no se publica.');
-    cachedProperties = sanitizePropertiesList(fromSheets);
+    const live = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/data/properties.live.json'), 'utf8')) as Property[];
+    if (!live.length) throw new Error('[Eden] La planilla no tiene propiedades publicables: no se publica.');
+    cachedProperties = sanitizePropertiesList(live);
     return cachedProperties;
   }
 

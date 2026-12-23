@@ -7,7 +7,7 @@ Sitio web moderno y publicable para **Eden Propiedades** (`eden-propiedades.cl`)
 ## Estructura del Proyecto
 
 - `src/config/site.ts`: **Archivo central de configuración** con los 20 supuestos (`S-01` a `S-20`: teléfonos, correo, dirección, redes, servicios). Al validar con la corredora, todo se ajusta aquí.
-- `src/lib/sheets.ts`: Conector oficial a **Google Sheets** (Service Account, API Key o CSV publicado). Descarta en servidor las columnas privadas (`Direccion_Exacta_Privada` y `Notas_Internas_NO_COMPARTIR`) para que **nunca** lleguen al navegador.
+- `scripts/property-sheet.mjs`: cómo se lee la pestaña `Propiedades`. Busca las columnas por su título, no pide las privadas (`Direccion_Exacta_Privada`, `Notas_Internas_NO_COMPARTIR`, comisiones), oculta lo que no se entiende y, si la hoja parece dañada, detiene la publicación. Es el mismo archivo que `src/propertySheet.mjs` del asistente: si se cambia uno, se copia al otro.
 - `src/lib/properties.ts`: Capa dual `DATA_SOURCE=seed` (39 propiedades migradas en `src/data/properties.seed.json`) o `DATA_SOURCE=google` (lectura en vivo desde Google Sheets + fotos R2).
 - `src/lib/uf.ts`: Conversor automático **UF ↔ CLP** con el valor oficial del día que publica el SII (respaldo: `findic.cl`).
 - `src/config/site.ts` → `MORTGAGE`: tasa y plazo con que parte la calculadora de dividendo, y la tasa con beneficio del Estado. Se cambian a mano: conviene revisarlas de vez en cuando.

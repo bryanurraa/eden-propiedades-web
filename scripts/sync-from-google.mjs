@@ -6,7 +6,8 @@
  *
  * - Si DATA_SOURCE !== 'google': no hace nada (la web sigue usando properties.seed.json).
  * - Si DATA_SOURCE === 'google':
- *   1. Lee la pestana `Propiedades` desde Google Sheets (descartando columnas privadas).
+ *   1. Lee la pestana `Propiedades` desde Google Sheets (las columnas privadas no se piden). Si la planilla parece danada,
+ *      no publica nada y sigue en linea la version anterior: ver `property-sheet.mjs`.
  *   2. Si existe GOOGLE_DRIVE_ROOT_FOLDER_ID:
  *      a) Lee `00_Sitio_Web_Portadas/` (hero, nosotros, logo y subcarpeta zonas/) -> `src/data/site-media.json`.
  *      b) Lee `Fotos_Propiedades/EDEN-XXX/`, optimiza a WebP ligero (usando cache por md5Checksum)
@@ -17,6 +18,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { HEADER_RANGE, SheetError, isOffered, joinColumns, planColumns, readProperties } from './property-sheet.mjs';
 import { publishPhoto } from './small-photos.mjs';
 
 function loadDotEnv() {
@@ -44,9 +46,6 @@ if (DATA_SOURCE !== 'google') {
 
 const {
   GOOGLE_SHEET_ID,
-  GOOGLE_SHEET_TAB = 'Propiedades',
-  GOOGLE_SHEET_CSV_URL,
-  GOOGLE_API_KEY,
   GOOGLE_SERVICE_ACCOUNT_JSON,
   GOOGLE_DRIVE_ROOT_FOLDER_ID,
   R2_ACCOUNT_ID,
@@ -96,7 +95,6 @@ async function optimizeImageBuffer(buf, origName) {
 }
 
 async function getGoogleAccessToken() {
-  if (!GOOGLE_SERVICE_ACCOUNT_JSON) return null;
   const sa = JSON.parse(GOOGLE_SERVICE_ACCOUNT_JSON);
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
@@ -206,81 +204,29 @@ async function driveDownloadCached(token, file, cacheIndex) {
   return { ...optimized, cacheFile: destCache, fromCache: false };
 }
 
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let cell = '';
-  let inQ = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    const next = text[i + 1];
-    if (inQ) {
-      if (ch === '"' && next === '"') { cell += '"'; i++; }
-      else if (ch === '"') inQ = false;
-      else cell += ch;
-    } else if (ch === '"') inQ = true;
-    else if (ch === ',') { row.push(cell); cell = ''; }
-    else if (ch === '\n' || ch === '\r') {
-      if (ch === '\r' && next === '\n') i++;
-      row.push(cell);
-      if (row.some((c) => c.trim() !== '')) rows.push(row);
-      row = []; cell = '';
-    } else cell += ch;
-  }
-  if (cell.length > 0 || row.length > 0) {
-    row.push(cell);
-    if (row.some((c) => c.trim() !== '')) rows.push(row);
-  }
-  return rows;
+async function readRanges(token, ranges) {
+  const query = ranges.map((r) => `ranges=${encodeURIComponent(r)}`).join('&');
+  const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(GOOGLE_SHEET_ID)}/values:batchGet?${query}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 400) throw new SheetError('No está la hoja Propiedades. Revisa que su nombre siga igual');
+  if (!res.ok) throw new Error(`Google Sheets respondió con error ${res.status}`);
+  return (await res.json()).valueRanges || [];
 }
 
-function slugify(input) {
-  return String(input || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 90);
-}
-
-function parseNum(v) {
-  if (v === null || v === undefined) return null;
-  const s = String(v).replace(/[^\d.,-]/g, '').trim();
-  if (!s) return null;
-  if (/^\d{1,3}(\.\d{3})+$/.test(s)) return Number(s.replace(/\./g, ''));
-  const n = Number(s.replace(/\./g, '').replace(',', '.'));
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
-function parseCoords(raw) {
-  if (!raw) return null;
-  const parts = String(raw).split(',').map((p) => Number(p.trim()));
-  if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1])) {
-    return { lat: Number(parts[0].toFixed(4)), lng: Number(parts[1].toFixed(4)) };
+/** Codigo y precio de lo que esta publicado: sirve para notar si la planilla perdio filas o se desordeno. */
+async function readPublished() {
+  const [owner, repo] = (process.env.GITHUB_REPOSITORY || '').split('/');
+  if (!repo) return {};
+  try {
+    const res = await fetch(`https://${owner}.github.io/${repo}/feeds/meta-propiedades.csv`, { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rows = (await res.text()).split('\n').map((line) => line.match(/^([^",]+),.*?,(\d+) CLP,/)).filter(Boolean);
+    return Object.fromEntries(rows.map(([, id, clp]) => [id, Number(clp)]));
+  } catch (err) {
+    console.warn(`[sync-from-google] No se pudo comparar con lo publicado: ${err.message}`);
+    return {};
   }
-  return null;
-}
-
-async function fetchSheetRows(token) {
-  if (GOOGLE_SHEET_ID && token) {
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(GOOGLE_SHEET_ID)}/values/${encodeURIComponent(`${GOOGLE_SHEET_TAB}!A1:AB500`)}`;
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-    if (!res.ok) throw new Error(`Sheets API error (${res.status}): ${await res.text()}`);
-    return (await res.json()).values || [];
-  }
-  if (GOOGLE_SHEET_ID && GOOGLE_API_KEY) {
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(GOOGLE_SHEET_ID)}/values/${encodeURIComponent(`${GOOGLE_SHEET_TAB}!A1:AB500`)}?key=${encodeURIComponent(GOOGLE_API_KEY)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Sheets API Key error (${res.status})`);
-    return (await res.json()).values || [];
-  }
-  if (GOOGLE_SHEET_CSV_URL) {
-    const res = await fetch(GOOGLE_SHEET_CSV_URL);
-    if (!res.ok) throw new Error(`Sheets CSV error (${res.status})`);
-    return parseCsv((await res.text()).replace(/^\uFEFF/, ''));
-  }
-  return null;
 }
 
 async function syncDriveMedia(token) {
@@ -391,104 +337,43 @@ async function syncDriveMedia(token) {
   return { manifest, siteMedia };
 }
 
+/** El registro de GitHub es publico: no se copia lo que dice la celda. El detalle se ve en el panel del asistente. */
+const hideQuotes = (text) => text.replace(/"[^"]*"/g, '"…"');
+
 async function main() {
   const token = await getGoogleAccessToken();
-  const rows = await fetchSheetRows(token);
-  if (!rows || rows.length < 2) {
-    // Se detiene la publicacion y sigue en linea la version anterior: el respaldo mostraria propiedades ya vendidas
-    throw new Error('Google Sheets no devolvio propiedades.');
-  }
+  // Seed solo como respaldo de enlaces y de fotos para propiedades que aun no tengan carpeta en Drive
+  const seed = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'src/data/properties.seed.json'), 'utf8'));
+  const seedById = Object.fromEntries(seed.map((p) => [p.id, p]));
+
+  const [titles] = await readRanges(token, [HEADER_RANGE]);
+  const plan = planColumns(titles.values?.[0], { skip: ['quienMuestra'] });
+  const rows = joinColumns(plan.keys, await readRanges(token, plan.ranges));
+  const slugs = Object.fromEntries(seed.map((p) => [p.id, p.slug]));
+  const { properties: found, problems } = readProperties(rows, { known: await readPublished(), slugs });
+  for (const { text } of [...plan.problems, ...problems]) console.warn(`[sync-from-google] AVISO: ${hideQuotes(text)}`);
 
   const { manifest, siteMedia } = await syncDriveMedia(token);
 
-  // Cargar seed solo como respaldo de fotos para propiedades que aun no tengan carpeta subida a Drive
-  const seedPath = path.resolve(process.cwd(), 'src/data/properties.seed.json');
-  const seedById = fs.existsSync(seedPath)
-    ? Object.fromEntries(JSON.parse(fs.readFileSync(seedPath, 'utf8')).map((p) => [p.id, p]))
-    : {};
-
-  const headers = rows[0].map((h) => String(h || '').trim());
-  const idx = (name) => headers.findIndex((h) => h.toLowerCase() === name.toLowerCase());
-  const get = (r, name) => {
-    const i = idx(name);
-    return i >= 0 && i < r.length ? String(r[i] ?? '').trim() : '';
-  };
-
-  // NOTA DE SEGURIDAD: Direccion_Exacta_Privada y Notas_Internas_NO_COMPARTIR se ignoran intencionalmente.
-  const properties = [];
-  for (let i = 1; i < rows.length; i++) {
-    const r = rows[i];
-    const id = get(r, 'ID');
-    const titulo = get(r, 'Titulo');
-    if (!id || !titulo) continue;
-
-    const estado = get(r, 'Estado') || 'Disponible';
-    if (!['Disponible', 'Reservada'].includes(estado)) continue;
-
-    const operacion = ['Venta', 'Arriendo', 'Arriendo Temporada'].includes(get(r, 'Operacion'))
-      ? get(r, 'Operacion')
-      : 'Venta';
-    const moneda = get(r, 'Moneda').toUpperCase() === 'CLP' ? 'CLP' : 'UF';
-    const carpeta = get(r, 'Carpeta_Fotos_Drive') || id;
-
-    const driveFotos = manifest[carpeta] || [];
-    const fallbackFotos = seedById[id]?.fotos || [];
-    const fotos = driveFotos.length > 0 ? driveFotos : fallbackFotos;
-
-    const slugAntiguo = get(r, 'Slug_Antiguo_Web');
-    const slugFromOld = slugAntiguo.replace(/^\/?property\//i, '').replace(/^\/+|\/+$/g, '');
-    const slug = slugFromOld || slugify(`${titulo}-${id}`);
-
-    const descripcion = get(r, 'Descripcion_Comercial');
-    const lowerDesc = `${titulo} ${descripcion}`.toLowerCase();
-    const modalidadLegal =
-      get(r, 'Modalidad_Legal') ||
-      (/cesi[oó]n\s+de\s+derechos/.test(lowerDesc)
-        ? 'Cesión de derechos'
-        : /rol\s+propio/.test(lowerDesc)
-          ? 'Rol propio'
-          : '');
-
-    const sector = get(r, 'Sector')
-      .split(',')
-      .map((s) => s.trim())
-      .filter((s) => s && !/^\d{1,5}$/.test(s))
-      .join(', ');
-
-    properties.push({
-      id,
-      slug,
-      slugAntiguo: slugAntiguo || undefined,
-      estado,
-      operacion,
-      tipo: get(r, 'Tipo') || 'Casa',
-      titulo,
-      comuna: get(r, 'Comuna') || 'Papudo',
-      sector,
-      precio: parseNum(get(r, 'Precio')) || 0,
-      moneda,
-      precioUnidad: operacion === 'Arriendo Temporada' ? 'por noche' : operacion === 'Arriendo' ? 'mensual' : '',
-      gastosComunesClp: parseNum(get(r, 'Gastos_Comunes_CLP')),
-      contribucionesClp: parseNum(get(r, 'Contribuciones_CLP')),
-      m2Construidos: parseNum(get(r, 'M2_Construidos')),
-      m2Terreno: parseNum(get(r, 'M2_Terreno')),
-      dormitorios: parseNum(get(r, 'Dormitorios')),
-      banos: parseNum(get(r, 'Banos')),
-      estacionamientos: parseNum(get(r, 'Estacionamientos')),
-      caracteristicas: get(r, 'Caracteristicas').split(',').map((s) => s.trim()).filter(Boolean),
-      mascotas: get(r, 'Mascotas'),
-      disponibleDesde: get(r, 'Disponible_Desde') || 'Inmediata',
-      descripcion,
-      carpetaFotosDrive: carpeta,
-      fotoPortada: fotos[0] || siteMedia.hero || '/images/hero-papudo.jpg',
-      fotos: fotos.length > 0 ? fotos : [siteMedia.hero || '/images/hero-papudo.jpg'],
-      coordenadas: parseCoords(get(r, 'Coordenadas_Referenciales')),
-      observacionesPublicas: get(r, 'Observaciones_Publicas'),
-      modalidadLegal,
-      destacada: /^s[ií]|true|1$/i.test(get(r, 'Destacada')),
-      fechaPublicacion: get(r, 'Fecha_Publicacion') || seedById[id]?.fechaPublicacion || new Date().toISOString().slice(0, 10),
-    });
-  }
+  const properties = found.filter(isOffered).map(({ quienMuestra, slugAntiguo, ...p }) => {
+    const photos = manifest[p.carpetaFotosDrive] || manifest[p.id] || seedById[p.id]?.fotos || [];
+    const fotos = photos.length > 0 ? photos : [siteMedia.hero || '/images/hero-papudo.jpg'];
+    const text = `${p.titulo} ${p.descripcion}`.toLowerCase();
+    return {
+      ...p,
+      ...(slugAntiguo && { slugAntiguo }),
+      sector: p.sector
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => s && !/^\d{1,5}$/.test(s))
+        .join(', '),
+      precioUnidad: { 'Arriendo Temporada': 'por noche', Arriendo: 'mensual' }[p.operacion] || '',
+      fotoPortada: fotos[0],
+      fotos,
+      modalidadLegal: p.modalidadLegal || (/cesi[oó]n\s+de\s+derechos/.test(text) ? 'Cesión de derechos' : /rol\s+propio/.test(text) ? 'Rol propio' : ''),
+      fechaPublicacion: seedById[p.id]?.fechaPublicacion || new Date().toISOString().slice(0, 10),
+    };
+  });
 
   fs.writeFileSync(path.resolve(process.cwd(), 'src/data/properties.live.json'), JSON.stringify(properties, null, 2), 'utf8');
   fs.writeFileSync(path.resolve(process.cwd(), 'src/data/media-manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
@@ -497,6 +382,12 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('[sync-from-google] ERROR:', err);
+  // Seguiria fallando cada 30 minutos, con un correo de GitHub por cada vez: el asistente ya le avisa a la corredora
+  if (err instanceof SheetError && process.env.GITHUB_EVENT_NAME === 'schedule') {
+    console.warn(`::warning::No se publica, sigue en línea la versión anterior. ${hideQuotes(err.message)}`);
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, 'held=true\n');
+    return;
+  }
+  console.error('[sync-from-google] ERROR:', err instanceof SheetError ? hideQuotes(err.message) : err);
   process.exit(1);
 });
