@@ -13,7 +13,7 @@ Sitio web moderno y publicable para **Eden Propiedades** (`eden-propiedades.cl`)
 - `public/_redirects`: **100 reglas de redirección 301** desde las antiguas URLs de WordPress (`/property/<slug>/`, `/status/venta/`, `/city/...`) hacia las nuevas rutas limpias.
 - Estadísticas: `BaseLayout.astro` avisa al agente cada visita, búsqueda y contacto, sin cookies ni datos personales. Se ven en el panel del agente, en `/estadisticas`.
 - `scripts/small-photos.mjs`: al sincronizar con Drive crea copias livianas de cada foto. `photoSet()` (`src/lib/photos.ts`) hace que cada pantalla baje la que necesita.
-- `src/components/WebChat.astro`: chat que responde el agente (`CHAT_API_URL`). Con `CHAT_MODE = 'prueba'` en `site.ts` solo aparece en el navegador donde se abrió la página con `?chat=prueba` (`?chat=no` lo quita). Para que lo vean todos, cambiar a `'publico'`.
+- `src/components/WebChat.astro`: chat de la página, que responde el agente (`CHAT_API_URL`). El tope de gasto diario se ajusta en el agente con `WEB_CHAT_DAILY_CLP`; con `0`, el chat invita a escribir por WhatsApp.
 - `src/components/FormSender.astro`: envía los tres formularios (ficha, `/vende-o-arrienda` y `/contacto`) al agente (`FORM_API_URL` en `site.ts`), que los anota en la planilla de interesados y avisa a la corredora. Si no responde, ofrece mandar lo mismo por WhatsApp.
 - `scripts/sync-drive-to-r2.mjs`: Sincronizador de carpetas de fotos desde **Google Drive → Cloudflare R2** (evita errores 403 por *hotlinking* directo de Drive).
 - `scripts/google-apps-script-publicar.gs`: Código para agregar el botón **"🏡 Eden Propiedades → 🚀 Publicar cambios en la página web"** dentro de Google Sheets.

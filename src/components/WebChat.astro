@@ -1,20 +1,19 @@
 ---
-import { CHAT_API_URL, CHAT_MODE, buildWhatsAppUrl, withBase } from '../config/site';
+import { CHAT_API_URL, SITE, buildWhatsAppUrl, withBase } from '../config/site';
+import { getSiteMedia } from '../lib/siteMedia';
 
 const isProperty = Astro.url.pathname.includes('/propiedad/');
-const isTest = CHAT_MODE === 'prueba';
 const suggestions = isProperty
   ? ['¿Cuándo puedo visitarla?', '¿Qué hay cerca?', '¿Qué gastos tiene?']
-  : ['Busco una casa cerca de la playa', '¿Tienen parcelas en venta?', 'Quiero vender mi propiedad'];
+  : ['Busco una casa cerca de la playa', 'Estoy interesado en los servicios de tasación', 'Quiero vender mi propiedad'];
 ---
 
-<!-- Lo atiende el mismo agente de WhatsApp. Sin JavaScript, o si no esta activado, no aparece nada -->
+<!-- Lo atiende el mismo agente de WhatsApp. Sin JavaScript no aparece nada -->
 <div
   id="web-chat"
   hidden
   data-api={CHAT_API_URL}
   data-base={withBase('/')}
-  data-mode={CHAT_MODE}
   data-greeting={`Hola, soy el asistente virtual de Eden Propiedades. ${isProperty ? '¿Qué te gustaría saber de esta propiedad?' : '¿Qué te gustaría saber?'}`}
 >
   <button
@@ -23,10 +22,11 @@ const suggestions = isProperty
     aria-expanded="false"
     aria-controls="web-chat-panel"
     class:list={[
-      'fixed z-40 inline-flex items-center bg-eden-900 hover:bg-eden-800 text-white text-sm font-medium rounded-md shadow-md transition-colors cursor-pointer',
+      'fixed z-40 inline-flex items-center gap-2.5 bg-eden-900 hover:bg-eden-800 text-white text-sm font-medium rounded-md shadow-md transition-colors cursor-pointer',
       isProperty ? 'right-4 bottom-22 px-4 py-2.5 lg:right-6 lg:bottom-6 lg:px-5 lg:py-3' : 'right-20 bottom-5 h-10 px-4 sm:right-6 sm:bottom-6 sm:h-auto sm:px-5 sm:py-3',
     ]}
   >
+    <img src={withBase('/images/simbolo-eden.webp')} alt="" width="28" height="28" loading="lazy" class="-ml-1.5 size-7 rounded-full bg-white p-0.5" />
     Haz una pregunta
   </button>
 
@@ -35,20 +35,18 @@ const suggestions = isProperty
     role="dialog"
     aria-labelledby="web-chat-title"
     tabindex="-1"
-    class="hidden fixed z-50 inset-0 sm:inset-auto sm:right-6 sm:bottom-6 sm:w-[25rem] sm:max-h-[min(38rem,calc(100dvh-3rem))] flex-col bg-white sm:border sm:border-sand-200 sm:rounded-md shadow-xl overflow-hidden outline-none"
+    class="hidden fixed z-50 inset-0 sm:inset-auto sm:right-6 sm:bottom-6 sm:w-[26rem] sm:h-[min(42rem,calc(100dvh-3rem))] flex-col bg-white sm:border sm:border-sand-200 sm:rounded-md shadow-xl overflow-hidden outline-none"
   >
-    <header class="shrink-0 bg-eden-950 text-white pl-4 pr-2 py-2.5 flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <h2 id="web-chat-title" class="text-base font-semibold leading-tight">Asistente virtual</h2>
-        {isTest && <p class="text-xs text-eden-100/75">Versión de prueba: solo la ves tú</p>}
-      </div>
+    <header class="shrink-0 bg-eden-950 text-white pl-4 pr-2 py-3 flex items-center gap-3">
+      <img src={withBase(getSiteMedia().logo)} alt={SITE.name} class="shrink-0 w-30 h-12 object-cover rounded-sm bg-white" />
+      <h2 id="web-chat-title" class="flex-1 min-w-0 text-base font-semibold leading-tight">Asistente virtual</h2>
       <button type="button" data-chat-close class="shrink-0 px-3 py-2 text-sm text-eden-100 hover:text-white cursor-pointer">Cerrar</button>
     </header>
 
     <div data-chat-log role="log" aria-live="polite" tabindex="0" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 space-y-4 text-[0.9375rem] leading-relaxed text-ink-800 outline-none">
-      <div data-chat-suggestions class="hidden flex-col items-start gap-1.5">
+      <div data-chat-suggestions class="hidden flex-col items-stretch gap-2">
         {suggestions.map((text) => (
-          <button type="button" class="text-left font-medium text-eden-800 hover:text-eden-950 underline underline-offset-4 decoration-eden-800/30 py-1 cursor-pointer">{text}</button>
+          <button type="button" class="text-left font-medium text-eden-900 rounded-sm border border-sand-300 hover:border-eden-800 hover:bg-eden-50 px-3.5 py-2.5 transition-colors cursor-pointer">{text}</button>
         ))}
       </div>
     </div>
@@ -66,7 +64,6 @@ const suggestions = isProperty
     </form>
 
     <p class="shrink-0 px-4 pb-3 text-xs text-ink-600 leading-relaxed">
-      Puede equivocarse: confirma lo importante con nosotros.
       <a href={withBase('/privacidad')} class="underline">Privacidad</a>
       {' · '}
       <a
@@ -85,7 +82,6 @@ const suggestions = isProperty
 <script>
   type Message = { role: 'user' | 'agent' | 'error'; text: string; photos?: string[] };
 
-  const ACTIVE_KEY = 'eden_chat_prueba';
   const CHAT_KEY = 'eden_chat_v1';
   const FAILED = 'No pudimos responder. Inténtalo otra vez o escríbenos por WhatsApp.';
 
@@ -100,16 +96,6 @@ const suggestions = isProperty
   const sendButton = find<HTMLButtonElement>('button[type="submit"]');
   const isWide = window.matchMedia('(min-width: 640px)');
   const base = root.dataset.base!.replace(/\/$/, '');
-
-  /** En modo de prueba lo activa el enlace ?chat=prueba y lo apaga ?chat=no, en ese navegador. */
-  function isActive(): boolean {
-    if (!crypto.randomUUID) return false;
-    if (root.dataset.mode === 'publico') return true;
-    const choice = new URLSearchParams(location.search).get('chat');
-    if (choice === 'prueba') localStorage.setItem(ACTIVE_KEY, '1');
-    else if (choice) localStorage.removeItem(ACTIVE_KEY);
-    return Boolean(localStorage.getItem(ACTIVE_KEY));
-  }
 
   // Se conserva al pasar de una pagina a otra y se borra al cerrar la pestana
   const chat: { id: string; messages: Message[]; isOpen: boolean } = { id: '', messages: [], isOpen: false };
@@ -300,7 +286,7 @@ const suggestions = isProperty
   }
 
   try {
-    if (isActive()) start();
+    if (crypto.randomUUID) start();
   } catch {
     // Navegador sin almacenamiento: la pagina sigue igual, sin el chat
   }
